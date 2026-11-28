@@ -81,6 +81,9 @@ The UI uses the same functions the tests use. There is no second, weaker renderi
 | `/handoff/tasks` | Work order board | Static |
 | `/handoff/feedback` | Feedback status and consent contract | Static |
 
+Each module is also reachable inside the 3D collaboration centre; the same components are rendered through a lazily
+loaded station dialog.
+
 Build output: hub 115 kB first load, project page 131 kB, decisions 135 kB, reviews 127 kB, shared JS 103 kB. These are
 build-reported figures, not Lighthouse measurements.
 
@@ -106,9 +109,18 @@ Handoff pages are ordinary App Router pages. They do not import Three.js, the wo
 visiting `/handoff` does not initialise the 3D campus. The largest client component is the Decision Court (selectors and
 comparison panels); the review workbench carries the code excerpts.
 
-## 8. What was deliberately not built
+## 8. 3D collaboration centre
 
-- No 3D collaboration centre or station interaction.
+The campus facility `collaboration` (`FAC-06 / HND`) renders `components/handoff/CollaborationCentre.tsx`. It is a
+canonical facility: `data/facilities.ts` supplies its pad, collision, map pin and camera framing, and `WorldScene` maps
+the id to the component. Seven terminals register through `useInteractionRegistry`; their ids, labels, routes and
+dialog titles come from `lib/handoff/collaborationStations.ts`, which the tests also consume.
+
+Station payloads are loaded with `next/dynamic` inside `StationModal`, so the world does not download the Handoff
+interface until a station is opened. The world route stayed at 365 kB / 606 kB first load after the facility was added.
+
+## 9. What was deliberately not built
+
 - No server-side persistence or admin editor for ownership records.
 - No GitHub issue creation, reaction or write API.
 - No video hosting or transcoding.

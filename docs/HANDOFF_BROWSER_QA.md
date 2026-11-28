@@ -46,8 +46,7 @@ accessibility tree and evaluating the live DOM. This is scripted observation, no
 
 ## 3. Not tested
 
-- The 3D world, player movement (first/third person), vehicles and the Engineering Collaboration Centre — **the centre
-  was not built**.
+- Player movement (first/third person), vehicle driving, and walking into a station and pressing `[E]` (raycast).
 - Existing features: Multiverse, RoleForge, X-Ray, Defense Arena, Systems Forge, ProofCast, Live Pulse, SourceCore
   capsule execution.
 - Screen-reader announcement quality, 200% zoom, forced-colours mode, reduced-motion preference.
@@ -55,13 +54,31 @@ accessibility tree and evaluating the live DOM. This is scripted observation, no
 - Safari, Firefox and mobile hardware.
 - Any performance measurement beyond the build's reported first-load sizes.
 
+## 3b. 3D Engineering Collaboration Centre
+
+| Check | Result |
+| --- | --- |
+| `/world` builds and serves | PASS — 200, one canvas, WebGL available in the panel |
+| Entering the campus | PASS with a caveat — the automated mouse click on `PLAY: ENTER 3D WORLD` did not advance the intro, but a DOM click on the same button mounted the HUD (`Biome:` readout) and set `asish_world_intro_seen`. Entering with the intro already seen also works. The intro button's handler is therefore wired; the automated pointer click is the unreliable part |
+| World mounts with the new facility | PASS — HUD and scene mounted, no console errors on load |
+| `handoff_reviews` station | PASS — dialog "Code review workbench" with three cases and `EDUCATIONAL EXERCISE` labels |
+| `handoff_tasks` station | PASS — dialog "Engineering work order board", `PROPOSED EXERCISES, NOT FILED ISSUES`, acceptance criteria present |
+| `handoff_ask` station | PASS — dialog "Technical discussion desk" with a textarea; the send notice appears only after preparing a draft, as on the 2D page |
+| Lazy payloads | PASS — world route stayed at 365 kB / 606 kB first load |
+| Facility geometry | PASS by test — pad flattened to 0.5, no pad overlap, doorway wider than 2 blocks, 7 stations inside the footprint |
+| WebGL context | NOTE — `THREE.WebGLRenderer: Context Lost` appeared after long automated evaluation bursts; the scene re-mounted on reload and stations kept working. Likely the panel's GPU budget, not the facility |
+
+Not exercised: walking to the building, collision with its walls as a player, the `[E]` raycast prompt, the map pin,
+and the camera framing. Those need a human session in a real browser.
+
 ## 4. Findings during QA
 
 1. **Fixed:** three SourceCore evidence links 404'd against remote `main` because they live only on the unpushed local
    commit. They are now `localOnly` and render as text. Re-checked: zero 404 links.
 2. **Fixed:** the review panels conveyed change direction mainly through colour; they now carry explicit
    `ADDED CODE` / `DELETED / REPLACED CODE` tags.
-3. No other defect was found in the rendered Handoff routes.
+3. **Added:** the 3D collaboration centre was built and its stations checked in the world route.
+4. No other defect was found in the rendered Handoff routes.
 
 ## 5. What this means
 

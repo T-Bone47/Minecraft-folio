@@ -23,7 +23,7 @@ Nothing here is rounded up: an untested item is not a pass, and a human-dependen
 | Accessible 2D experience | PASS (browser-checked) | `HANDOFF_BROWSER_QA.md` |
 | Candidate participation package | PASS | `HANDOFF_CANDIDATE_PARTICIPATION.md` |
 | TypeScript | PASS | `tsc --noEmit` exit 0 |
-| Unit tests | PASS | 213 pass / 0 fail |
+| Unit tests | PASS | 220 pass / 0 fail |
 | Browser QA | PASS for the 2D slice | not a full 57-step pass |
 | Production build | PASS | `next build` exit 0, 11 handoff URLs |
 
@@ -52,7 +52,7 @@ Nothing here is rounded up: an untested item is not a pass, and a human-dependen
 | SourceCore integration | PARTIAL | capsule status consumed; execution not re-run |
 | Time Machine integration | FAIL | not implemented |
 | Evidence Passport integration | FAIL | not implemented |
-| 3D collaboration centre | FAIL | **not built** |
+| 3D collaboration centre | PASS (with caveats) | facility `collaboration` built; 7 stations open real modules; walking raycast not exercised |
 | Accessible 2D interface | PASS | browser-checked |
 | Mobile layouts | PARTIAL | 390 px on four routes only |
 | Keyboard navigation | PARTIAL | skip link + focus ring checked; full traversal not done |
@@ -61,8 +61,8 @@ Nothing here is rounded up: an untested item is not a pass, and a human-dependen
 | Existing engineering features functional | NOT TESTED | not re-run |
 | TypeScript | PASS | |
 | ESLint | PASS | `npm run lint` — no warnings or errors |
-| Automated tests | PASS | 213/213 |
-| Browser QA | PARTIAL | see above |
+| Automated tests | PASS | 220/220 |
+| Browser QA | PARTIAL | 2D routes checked; 3D facility and stations opened, movement not exercised |
 | Production build | PASS | |
 | GitHub Actions | FAIL | branch not pushed; `main` runs #31/#32 cancelled |
 | Performance measured | PARTIAL | build first-load sizes only; no runtime profile |
@@ -74,7 +74,7 @@ Nothing here is rounded up: an untested item is not a pass, and a human-dependen
 | Command | Result |
 | --- | --- |
 | `npx tsc --noEmit` | exit 0 |
-| `npm test` | 213 tests, 213 pass, 0 fail |
+| `npm test` | 220 tests, 220 pass, 0 fail |
 | `npm run build` | exit 0; `/handoff` 115 kB, `/handoff/[project]` 131 kB, decisions 135 kB, reviews 127 kB first load; shared 103 kB |
 | `next start` + route checks | 10 routes 200, unknown project 404 |
 | `npm run lint` | exit 0, no warnings |
@@ -97,7 +97,7 @@ nothing personal is asserted without approval.
 **Full release / merge to `main`: NO-GO**, because:
 
 - `main` CI is red (two cancelled runs), and the branch has no CI result yet;
-- the 3D Collaboration Centre is not built, so the spatial entry point described in the brief does not exist;
+- the 3D centre exists, but walking into it and pressing `[E]` at each terminal was not exercised in a browser;
 - RoleForge, Time Machine and Evidence Passport integrations are not implemented;
 - no historical review case is verified;
 - every personal ownership claim is still withheld, which is intentional but means the feature demonstrates evidence

@@ -20,11 +20,25 @@ import { WorkforceDialogueModal } from "@/components/npc/WorkforceDialogueModal"
 import { useNPCWorkforceStore } from "@/state/npcWorkforceStore";
 import { useMissionStore } from "@/state/missionStore";
 import { worldSound } from "@/lib/audio";
+import dynamic from "next/dynamic";
+import { HANDOFF_STATION_TITLES, isHandoffStation } from "@/lib/handoff/collaborationStations";
 import {
   FileText,
   Compass,
   ArrowRight,
 } from "lucide-react";
+
+// Handoff station payloads are large and rarely opened; load them on demand so
+// entering the 3D world does not download the whole engineering interface.
+const HandoffStationContent = dynamic(
+  () => import("@/components/handoff/HandoffStationContent").then((m) => m.HandoffStationContent),
+  {
+    ssr: false,
+    loading: () => (
+      <p className="font-mono text-xs text-zinc-400">Opening the engineering station…</p>
+    ),
+  }
+);
 
 export const StationModal: React.FC = () => {
   const { activeStationModal, openStationModal } = useInteractionRegistry();
@@ -127,6 +141,16 @@ export const StationModal: React.FC = () => {
       </StationDialog>
     );
 
+
+  if (isHandoffStation(activeStationModal))
+    return (
+      <StationDialog
+        title={HANDOFF_STATION_TITLES[activeStationModal] ?? "FRONTIER HANDOFF"}
+        onClose={() => openStationModal(null)}
+      >
+        <HandoffStationContent stationId={activeStationModal} />
+      </StationDialog>
+    );
 
   const handleClose = () => {
     worldSound.playClick();

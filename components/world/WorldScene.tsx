@@ -20,6 +20,7 @@ import { WorldMissionHighlights } from "../roleforge/WorldMissionHighlights";
 import { RoleForgeKiosk } from "../roleforge/RoleForgeKiosk";
 import { DefenseArenaKiosk } from "../defense/DefenseArenaKiosk";
 import { CentralPlaza } from "./CentralPlaza";
+import { CollaborationCentre } from "../handoff/CollaborationCentre";
 import { BlockHighlight } from "./BlockHighlight";
 import { ThreeDiagnosticsTracker } from "../diagnostics/ThreeDiagnosticsTracker";
 import { DriveableF1Car } from "../vehicles/DriveableF1Car";
@@ -53,6 +54,7 @@ const FACILITY_COMPONENTS: Record<
   operations: TeamOperationsHQ,
   aiml: AIMLLab,
   hq: EngineeringHQ,
+  collaboration: CollaborationCentre,
 };
 
 function Facility({ id }: { id: string }): React.ReactElement | null {
@@ -100,8 +102,8 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ quality }) => {
       {/* 4d. 45-Second Recruiter Drone Tour Spline Rig */}
       <DroneTourCamera />
 
-      {/* 5–10. Facilities, positioned from canonical data.
-              garage · telemetry · simulation · operations · aiml · hq */}
+      {/* 5–11. Facilities, positioned from canonical data.
+              garage · telemetry · simulation · operations · aiml · hq · collaboration */}
       {Object.keys(FACILITY_COMPONENTS).map((id) => (
         <Facility key={id} id={id} />
       ))}

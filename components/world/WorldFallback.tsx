@@ -55,7 +55,7 @@ export const WorldFallback: React.FC = () => {
           </span>
         </div>
         <span className="text-[10px] font-semibold bg-[#f59e0b]/20 px-2 py-0.5 border border-[#f59e0b]/30">
-          ALL 6 FACILITIES OPERATIONAL
+          ALL 7 FACILITIES OPERATIONAL
         </span>
       </div>
 
@@ -472,7 +472,7 @@ export const WorldFallback: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION: COMPLETE ALL 6 FACILITIES DIRECTORY */}
+      {/* SECTION: COMPLETE CAMPUS FACILITIES DIRECTORY */}
       <section className="mb-14">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-sm uppercase tracking-widest text-[#71717a] flex items-center gap-2 font-bold">

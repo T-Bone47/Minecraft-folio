@@ -129,8 +129,8 @@ so it has no remote CI result.
   the portfolio itself.
 - Handoff does **not** call GitHub at runtime. Repository metadata is static and revision-pinned; no public visitor can
   create an issue through this feature.
-- No 3D collaboration facility was built. The accessible routes are the delivered interface; the 3D station integration
-  remains outstanding (see `HANDOFF_RELEASE_READINESS.md`).
+- The 3D collaboration facility was added after this audit: `collaboration` (`FAC-06 / HND`) with seven stations. See
+  `HANDOFF_COLLABORATION_CENTRE.md`.
 
 ## 7. Known defects carried forward
 
