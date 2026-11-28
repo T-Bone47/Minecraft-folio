@@ -318,8 +318,9 @@ export function compileMission(options: {
 
     const willFit = accumulatedTime + item.candidate.estimatedDurationSeconds <= budgetSeconds;
 
-    // Always take at least the highest-scoring step
-    if (willFit || selectedSteps.length === 0) {
+    // A mission that breaches its budget is worse than a shorter mission: a
+    // step that does not fit is never selected, not even as the first step.
+    if (willFit) {
       selectedSteps.push({
         stepIndex: selectedSteps.length + 1,
         id: item.candidate.id,

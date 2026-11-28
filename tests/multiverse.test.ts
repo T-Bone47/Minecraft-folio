@@ -39,14 +39,14 @@ test("Project Registry contains exactly 4 canonical production projects", () => 
 test("Each project has valid repository metadata and verifiable commit SHAs", () => {
   for (const p of multiverseProjects) {
     assert.ok(p.repositoryUrl.startsWith("https://github.com/T-Bone47/"));
-    assert.match(p.commitSha, /^[0-9a-f]{7,}$/i);
+    assert.match(p.commitSha, /^[0-9a-f]{40}$/i);
     assert.ok(p.themeColor.startsWith("#"));
     assert.equal(p.portalOffset.length, 3);
     assert.ok(p.keyMetrics.length >= 4);
     for (const m of p.keyMetrics) {
       assert.ok(m.label.length > 0);
       assert.ok(m.value.length > 0);
-      assert.equal(m.verified, true);
+      assert.equal(m.verified, false, `"${m.label}" must not claim verification without per-metric evidence`);
     }
   }
 });

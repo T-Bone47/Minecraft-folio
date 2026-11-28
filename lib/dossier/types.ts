@@ -4,7 +4,10 @@ export interface DossierMetric {
   label: string;
   value: string;
   subtext: string;
-  verificationLevel: "PRODUCTION_VERIFIED" | "BENCHMARK_PROVED" | "CRYPTOGRAPHIC_AUDIT";
+  verificationLevel:
+    | "PORTFOLIO_MEASURED"
+    | "REPOSITORY_DOCUMENTED"
+    | "UNVERIFIED";
 }
 
 export interface DossierProjectProof {
