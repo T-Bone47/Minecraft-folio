@@ -2,7 +2,7 @@
 ### An Explorable 3D Voxel Universe & Verified Engineering Defense System
 
 [![Production Status](https://img.shields.io/badge/Production-READY%20%26%20ALIASED-success?style=for-the-badge&logo=vercel)](https://asish-engineering-world.vercel.app)
-[![Tests Passing](https://img.shields.io/badge/Unit%20Tests-167%2F167%20PASSING-emerald?style=for-the-badge&logo=node.js)](tests/)
+[![Tests Passing](https://img.shields.io/badge/Unit%20Tests-186%2F186%20PASSING-emerald?style=for-the-badge&logo=node.js)](tests/)
 [![Next.js 15](https://img.shields.io/badge/Next.js-15.5.29%20App%20Router-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![Physics Rate](https://img.shields.io/badge/Physics%20Step-60.0%20Hz%20RK4-blue?style=for-the-badge)](lib/frontier/drive.ts)
 [![Accessibility](https://img.shields.io/badge/WCAG-2.2%20AA%20Compliant-purple?style=for-the-badge)](docs/ACCESSIBILITY.md)
@@ -33,6 +33,7 @@ Every major facility runs live client-side physical and numerical computations:
 | **Voxel Redstone-to-Silicon Gates** | [`/silicon`](https://asish-engineering-world.vercel.app/silicon) | Interactive switchboard levers, truth tables, redstone conduits, and embedded AutoSAR C++ firmware for ABS and DRS systems. | Bridges Minecraft redstone visual logic directly to real automotive silicon and production firmware. |
 | **Frontier Systems Forge** | [`/forge`](https://asish-engineering-world.vercel.app/forge) | Executable architectural topology builder with node connections, latency analysis, and throughput verification. | Proves distributed systems architecture and causal graph evaluation. |
 | **Frontier ProofCast Documentary** | [`/proofcast`](https://asish-engineering-world.vercel.app/proofcast) | Interactive 60-second and 3-minute engineering documentary player with verified GitHub provenance and code snippets. | Narrative clarity and engineering communication for technical recruiters and executives. |
+| **Frontier SourceCore Vault** | [`/sourcecore`](https://asish-engineering-world.vercel.app/sourcecore) | Executes original pinned Python modules (RaceMind `undercut.py`, Live F1 `dedup.py`) in a WebAssembly CPython 3.13 runtime, then compares the browser output field-by-field against a native CPython reference. 13/13 approved fixtures conform at `1e-9`. | Proves source-level execution with audited commit SHAs, sha256-pinned bytes and zero JavaScript re-implementation — see [`docs/SOURCECORE_IMPLEMENTATION_REPORT.md`](docs/SOURCECORE_IMPLEMENTATION_REPORT.md). |
 | **Frontier Live Pulse Observatory** | [`/observatory`](https://asish-engineering-world.vercel.app/observatory) | Real GitHub engineering observatory inspecting 5 repositories, commit trends, and release cadence. | Demonstrates production software delivery and continuous open-source contribution. |
 
 ---
@@ -60,7 +61,7 @@ $$\text{MemAllocated}(t) \le B_{\max} \cdot \text{sizeof}(\text{Packet}) + M_{\t
 - **3D Graphics & Simulation:** Three.js 0.180, React Three Fiber 9, GLSL Shaders, WebGL 2.0
 - **State & Ingest Architecture:** Zustand Monolithic Store, Circular Ring Buffers, Web Audio API
 - **Motorsport Engineering:** FastF1 / OpenF1 GPS Telemetry Parser, Runge-Kutta 4th Order Lap Simulator, Pacejka Tire Model
-- **Testing & Quality:** Node.js Native Test Runner (`node:test`), 167 unit tests across 16 test suites
+- **Testing & Quality:** Node.js Native Test Runner (`node:test`), 186 unit tests across 22 test suites
 - **Deployment:** Vercel Production Infrastructure (Automated CI/CD, Edge CDN, Statically Pre-rendered)
 
 ---
@@ -75,7 +76,7 @@ cd Minecraft-folio
 # Install locked dependencies
 npm ci
 
-# Run the 167-test automated verification suite
+# Run the 186-test automated verification suite
 npm test
 
 # Run Next.js production build (compiles all 86 static routes)

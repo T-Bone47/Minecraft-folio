@@ -1,0 +1,119 @@
+{
+  "racemind-undercut": [
+    {
+      "id": "rm-baseline",
+      "label": "Baseline undercut window",
+      "description": "2.4 s behind, 0.6 s per lap of fresh-tyre pace, rival pits in 5 laps.",
+      "params": { "gap_to_rival_s": 2.4, "fresh_tyre_advantage_s_per_lap": 0.6, "assumed_laps_until_rival_pits": 5 }
+    },
+    {
+      "id": "rm-tight-margin",
+      "label": "Tight margin",
+      "description": "1.9 s behind, 0.5 s per lap, 4 laps: a 0.1 s margin separates viable from not viable.",
+      "params": { "gap_to_rival_s": 1.9, "fresh_tyre_advantage_s_per_lap": 0.5, "assumed_laps_until_rival_pits": 4 }
+    },
+    {
+      "id": "rm-not-viable",
+      "label": "Insufficient pace delta",
+      "description": "3.5 s behind with only 0.4 s per lap over 6 laps cannot recover the gap.",
+      "params": { "gap_to_rival_s": 3.5, "fresh_tyre_advantage_s_per_lap": 0.4, "assumed_laps_until_rival_pits": 6 }
+    },
+    {
+      "id": "rm-zero-gap",
+      "label": "Zero gap to rival",
+      "description": "Already alongside: any positive fresh-tyre advantage clears the margin.",
+      "params": { "gap_to_rival_s": 0.0, "fresh_tyre_advantage_s_per_lap": 0.45, "assumed_laps_until_rival_pits": 4 }
+    },
+    {
+      "id": "rm-zero-advantage",
+      "label": "Zero fresh-tyre advantage",
+      "description": "No pace delta means no projected gain, so the margin is the negative gap.",
+      "params": { "gap_to_rival_s": 1.5, "fresh_tyre_advantage_s_per_lap": 0.0, "assumed_laps_until_rival_pits": 6 }
+    },
+    {
+      "id": "rm-zero-laps",
+      "label": "Zero laps until rival pits",
+      "description": "The rival stops immediately, so the fresh-tyre window collapses to zero laps.",
+      "params": { "gap_to_rival_s": 2.0, "fresh_tyre_advantage_s_per_lap": 0.8, "assumed_laps_until_rival_pits": 0 }
+    },
+    {
+      "id": "rm-large-bounded",
+      "label": "Large bounded values",
+      "description": "Maximum approved magnitudes for overflow and rounding behaviour.",
+      "params": { "gap_to_rival_s": 12.0, "fresh_tyre_advantage_s_per_lap": 1.75, "assumed_laps_until_rival_pits": 20 }
+    },
+    {
+      "id": "rm-precision",
+      "label": "Fractional precision",
+      "description": "One-third of a second per lap over three laps exercises binary floating-point rounding.",
+      "params": { "gap_to_rival_s": 0.1, "fresh_tyre_advantage_s_per_lap": 0.333, "assumed_laps_until_rival_pits": 3 }
+    }
+  ],
+  "livef1-dedup": [
+    {
+      "id": "lfd-basic",
+      "label": "Repeated pit-window event",
+      "description": "A purple-sector event re-derived by two polling cycles, plus two distinct events.",
+      "params": { "capacity": 3 },
+      "events": [
+        { "sessionId": "2025-monza-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L5" },
+        { "sessionId": "2025-monza-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L5" },
+        { "sessionId": "2025-monza-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" },
+        { "sessionId": "2025-monza-race", "eventType": "PURPLE_SECTOR", "identity": "1|S3|L6" }
+      ]
+    },
+    {
+      "id": "lfd-eviction",
+      "label": "Eviction then re-observation",
+      "description": "Capacity 2: after a third key evicts the first, the original event is accepted as new again.",
+      "params": { "capacity": 2 },
+      "events": [
+        { "sessionId": "2025-monza-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L5" },
+        { "sessionId": "2025-monza-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" },
+        { "sessionId": "2025-monza-race", "eventType": "PIT_ENTRY", "identity": "16|L32" },
+        { "sessionId": "2025-monza-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L5" }
+      ],
+      "derivedFrom": "backend/tests/test_events_engine.py (test_dedupe_eviction_allows_repeat, capacity 100 / k0 after k149)"
+    },
+    {
+      "id": "lfd-capacity-one",
+      "label": "Capacity 1 cache",
+      "description": "Every new key immediately evicts the previous one, so only adjacent repeats are suppressed.",
+      "params": { "capacity": 1 },
+      "events": [
+        { "sessionId": "2025-spa-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" },
+        { "sessionId": "2025-spa-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" },
+        { "sessionId": "2025-spa-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" }
+      ]
+    },
+    {
+      "id": "lfd-ordering",
+      "label": "Interleaved re-observation",
+      "description": "Duplicates are not adjacent: ordering alone must not break key identity or LRU refresh.",
+      "params": { "capacity": 3 },
+      "events": [
+        { "sessionId": "2025-spa-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L5" },
+        { "sessionId": "2025-spa-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" },
+        { "sessionId": "2025-spa-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L5" },
+        { "sessionId": "2025-spa-race", "eventType": "PIT_ENTRY", "identity": "16|L32" },
+        { "sessionId": "2025-spa-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" }
+      ]
+    },
+    {
+      "id": "lfd-full-cache",
+      "label": "Saturating cache",
+      "description": "Eight approved keys with capacity 4, alternating new insertions and repeats.",
+      "params": { "capacity": 4 },
+      "events": [
+        { "sessionId": "2025-silverstone-race", "eventType": "PURPLE_SECTOR", "identity": "1|S1|L2" },
+        { "sessionId": "2025-silverstone-race", "eventType": "PURPLE_SECTOR", "identity": "1|S2|L3" },
+        { "sessionId": "2025-silverstone-race", "eventType": "PURPLE_SECTOR", "identity": "1|S3|L4" },
+        { "sessionId": "2025-silverstone-race", "eventType": "PACE_DROP", "identity": "4|W5|BUCKET3" },
+        { "sessionId": "2025-silverstone-race", "eventType": "PURPLE_SECTOR", "identity": "1|S1|L2" },
+        { "sessionId": "2025-silverstone-race", "eventType": "PIT_ENTRY", "identity": "16|L32" },
+        { "sessionId": "2025-silverstone-race", "eventType": "PURPLE_SECTOR", "identity": "1|S3|L4" },
+        { "sessionId": "2025-silverstone-race", "eventType": "DECISION", "identity": "UNDERCUT|L33" }
+      ]
+    }
+  ]
+}
