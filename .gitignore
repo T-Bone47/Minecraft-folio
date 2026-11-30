@@ -21,3 +21,7 @@ public/world/spawn-mclaren-garage.jpg
 
 .vercel
 .env*
+
+# Python bytecode from the SourceCore native reference harness
+__pycache__/
+*.pyc

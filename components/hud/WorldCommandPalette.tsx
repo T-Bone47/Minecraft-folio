@@ -441,6 +441,25 @@ export const WorldCommandPalette: React.FC = () => {
       },
     },
     {
+      command: "/handoff-centre",
+      category: "NAVIGATION",
+      title: "FRONTIER HANDOFF COLLABORATION CENTRE",
+      description: "Travel to the engineering ownership, review and handover facility",
+      action: () => {
+        travelTo("collaboration");
+      },
+    },
+    {
+      command: "/handoff-stations",
+      category: "SYSTEMS",
+      title: "FRONTIER HANDOFF STATIONS",
+      description: "Open the project handover terminal (ownership, decisions, reviews, work orders)",
+      action: () => {
+        setCommandPaletteOpen(false);
+        openStationModal("handoff_hub");
+      },
+    },
+    {
       command: "/map",
       category: "NAVIGATION",
       title: "CARTOGRAPHER MAP",

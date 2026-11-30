@@ -9,6 +9,7 @@ import {
   multiverseProjects,
   getMultiverseProjectBySlug,
 } from "@/lib/multiverse/projectRegistry";
+import { capsulesForProject, capsuleHref } from "@/lib/sourcecore/evidenceAdapter";
 import { RaceMindDemoView } from "@/components/multiverse/demos/RaceMindDemoView";
 import { LiveF1DemoView } from "@/components/multiverse/demos/LiveF1DemoView";
 import { SentinelDemoView } from "@/components/multiverse/demos/SentinelDemoView";
@@ -31,6 +32,7 @@ import {
   Layers,
   Cpu,
   FileCode2,
+  Terminal,
 } from "lucide-react";
 
 interface PageProps {
@@ -132,6 +134,20 @@ export default async function MultiverseProjectPage({ params }: PageProps) {
               >
                 GITHUB REPO
               </VoxelButton>
+
+              {/* Only rendered when an approved SourceCore capsule exists for this project. */}
+              {capsulesForProject(project.id).map((capsule) => (
+                <VoxelButton
+                  key={capsule.id}
+                  variant="emerald"
+                  href={capsuleHref(capsule.id)}
+                  icon={<Terminal className="w-3.5 h-3.5" />}
+                >
+                  {capsule.id === "racemind-undercut"
+                    ? "EXECUTE ORIGINAL UNDERCUT ENGINE"
+                    : "EXECUTE ORIGINAL DEDUPLICATOR"}
+                </VoxelButton>
+              ))}
             </div>
           </div>
         </VoxelPanel>

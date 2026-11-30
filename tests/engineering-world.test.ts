@@ -88,9 +88,9 @@ describe("1. Content Integrity & Validation", () => {
 });
 
 describe("2. Campus Facilities & Geometry", () => {
-  test("All 6 canonical campus facilities exist and match architectural specs", () => {
-    const facilityIds = ["garage", "telemetry", "simulation", "operations", "aiml", "hq"];
-    assert.equal(facilities.length, 6);
+  test("All 7 canonical campus facilities exist and match architectural specs", () => {
+    const facilityIds = ["garage", "telemetry", "simulation", "operations", "aiml", "hq", "collaboration"];
+    assert.equal(facilities.length, 7);
 
     for (const id of facilityIds) {
       const fac = getFacilityById(id);

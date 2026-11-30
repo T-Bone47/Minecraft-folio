@@ -250,7 +250,7 @@ test("Mission compiler strictly obeys time budgets with deterministic output", (
 
   assert.ok(mission90s.steps.length >= 1, "90s mission must have at least 1 step");
   assert.ok(
-    mission90s.totalDurationSeconds <= BUDGET_LIMITS_SECONDS.QUICK_90S * 1.15,
+    mission90s.totalDurationSeconds <= BUDGET_LIMITS_SECONDS.QUICK_90S,
     `Duration ${mission90s.totalDurationSeconds}s exceeds 90s budget limit`
   );
 
@@ -267,7 +267,7 @@ test("Mission compiler strictly obeys time budgets with deterministic output", (
     "5m mission should include at least as many steps as 90s mission"
   );
   assert.ok(
-    mission5m.totalDurationSeconds <= BUDGET_LIMITS_SECONDS.PROFESSIONAL_5M * 1.15,
+    mission5m.totalDurationSeconds <= BUDGET_LIMITS_SECONDS.PROFESSIONAL_5M,
     `Duration ${mission5m.totalDurationSeconds}s exceeds 300s budget limit`
   );
 
@@ -275,6 +275,28 @@ test("Mission compiler strictly obeys time budgets with deterministic output", (
   const validation = validateCompiledMission(mission5m);
   assert.equal(validation.valid, true, "Mission must pass validation");
   assert.equal(validation.errors.length, 0, "Mission must have zero validation errors");
+
+  // Regression: no individual step may exceed the budget either. Before the fix,
+  // the first selected step bypassed the ceiling entirely.
+  for (const budget of ["QUICK_90S", "PROFESSIONAL_5M", "DEEP_DIVE"] as const) {
+    const mission = compileMission({
+      roleTitle: backendPreset.title,
+      roleSlug: backendPreset.slug,
+      requirements: reqs,
+      budget,
+    });
+    const ceiling = BUDGET_LIMITS_SECONDS[budget];
+    assert.ok(
+      mission.totalDurationSeconds <= ceiling,
+      `${budget} mission duration ${mission.totalDurationSeconds}s breaches the ${ceiling}s ceiling`
+    );
+    for (const step of mission.steps) {
+      assert.ok(
+        step.estimatedDurationSeconds <= ceiling,
+        `step ${step.id} alone breaches the ${ceiling}s ceiling`
+      );
+    }
+  }
 });
 
 test("Mission steps include verified coordinates and trial challenge references", () => {

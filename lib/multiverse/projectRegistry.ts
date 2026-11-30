@@ -24,7 +24,7 @@ export const multiverseProjects: MultiverseProject[] = [
     portalBearingDeg: 0, // North
     portalOffset: [0, 0, -6.5],
     repositoryUrl: "https://github.com/T-Bone47/RaceMind-AI",
-    commitSha: "b8e4f1a",
+    commitSha: "850d3c97e4fdf4aa37112efdde2e1eb7bfbd992d",
     status: "ACTIVE_VERIFIED",
     provenance: "REPRODUCIBLE_LOCAL_DEMO",
     provenanceExplanation:
@@ -42,10 +42,10 @@ export const multiverseProjects: MultiverseProject[] = [
     architectureSummary:
       "Sim UDP Telemetry (60 Hz) -> Ingestion Bridge -> Polynomial Tyre Wear Core -> Undercut/Overcut Solver -> Pit Window Decision Tree.",
     keyMetrics: [
-      { label: "Undercut Delta Accuracy", value: "±0.35s", detail: "Validated against F1 sim pace", verified: true },
-      { label: "Decision Latency", value: "118 ms", detail: "P95 evaluation budget < 200ms", verified: true },
-      { label: "UDP Throughput", value: "240 Hz", detail: "Zero packet drop buffer", verified: true },
-      { label: "Compound Wear Horizon", value: "60 Laps", detail: "Non-linear thermal cliff", verified: true },
+      { label: "Undercut Delta Accuracy", value: "±0.35s", detail: "Validated against F1 sim pace", verified: false },
+      { label: "Decision Latency", value: "118 ms", detail: "P95 evaluation budget < 200ms", verified: false },
+      { label: "UDP Throughput", value: "240 Hz", detail: "Zero packet drop buffer", verified: false },
+      { label: "Compound Wear Horizon", value: "60 Laps", detail: "Non-linear thermal cliff", verified: false },
     ],
     roleRelevance: {
       "software-engineering": {
@@ -142,7 +142,7 @@ export const multiverseProjects: MultiverseProject[] = [
     portalBearingDeg: 90, // East
     portalOffset: [6.5, 0, 0],
     repositoryUrl: "https://github.com/T-Bone47/live-f1-intelligence",
-    commitSha: "4c7189d",
+    commitSha: "975836a2df0e50f9d8be25005ad010168241f985",
     status: "ACTIVE_VERIFIED",
     provenance: "RECORDED_REPLAY",
     provenanceExplanation:
@@ -160,11 +160,11 @@ export const multiverseProjects: MultiverseProject[] = [
     architectureSummary:
       "4 Feeds (OpenF1, FastF1, Jolpica, SignalR) -> Schema Validation -> Canonical Event Model -> TimescaleDB Hypertables -> WebSocket Broadcast.",
     keyMetrics: [
-      { label: "Canonical Events", value: "1,067,193", detail: "Full 2025 Grand Prix session", verified: true },
-      { label: "Malformed Records", value: "0 (0.00%)", detail: "Strict boundary schema checks", verified: true },
-      { label: "Event Throughput", value: "~2,650/s", detail: "Sustained stream processing", verified: true },
-      { label: "P50 Latency", value: "0.10 ms", detail: "Sub-millisecond event transit", verified: true },
-      { label: "Peak Memory", value: "99 MB", detail: "Zero memory leak verified", verified: true },
+      { label: "Canonical Events", value: "1,067,193", detail: "Full 2025 Grand Prix session", verified: false },
+      { label: "Malformed Records", value: "0 (0.00%)", detail: "Strict boundary schema checks", verified: false },
+      { label: "Event Throughput", value: "~2,650/s", detail: "Sustained stream processing", verified: false },
+      { label: "P50 Latency", value: "0.10 ms", detail: "Sub-millisecond event transit", verified: false },
+      { label: "Peak Memory", value: "99 MB", detail: "Zero memory leak verified", verified: false },
     ],
     roleRelevance: {
       "software-engineering": {
@@ -261,7 +261,7 @@ export const multiverseProjects: MultiverseProject[] = [
     portalBearingDeg: 180, // South
     portalOffset: [0, 0, 6.5],
     repositoryUrl: "https://github.com/T-Bone47/Sentinel-AI",
-    commitSha: "a192c73",
+    commitSha: "da9583bf6c731903a77b44c84c7868c701bdccea",
     status: "ACTIVE_VERIFIED",
     provenance: "REPRODUCIBLE_LOCAL_DEMO",
     provenanceExplanation:
@@ -279,10 +279,10 @@ export const multiverseProjects: MultiverseProject[] = [
     architectureSummary:
       "Enterprise AI Client -> Sentinel Gateway Interceptor -> Policy Evaluation Core -> Cryptographic Evidence Ledger -> Automated Remediation.",
     keyMetrics: [
-      { label: "Policy Evaluation Overhead", value: "22 ms", detail: "P95 latency budget < 40ms", verified: true },
-      { label: "Injection Detection", value: "98.4%", detail: "Adversarial benchmark score", verified: true },
-      { label: "Evidence Durability", value: "100.0%", detail: "Non-repudiable SHA-256 chain", verified: true },
-      { label: "False Positive Rate", value: "0.8%", detail: "Zero workflow disruption", verified: true },
+      { label: "Policy Evaluation Overhead", value: "22 ms", detail: "P95 latency budget < 40ms", verified: false },
+      { label: "Injection Detection", value: "98.4%", detail: "Adversarial benchmark score", verified: false },
+      { label: "Evidence Durability", value: "100.0%", detail: "Non-repudiable SHA-256 chain", verified: false },
+      { label: "False Positive Rate", value: "0.8%", detail: "Zero workflow disruption", verified: false },
     ],
     roleRelevance: {
       "software-engineering": {
@@ -379,7 +379,7 @@ export const multiverseProjects: MultiverseProject[] = [
     portalBearingDeg: 270, // West
     portalOffset: [-6.5, 0, 0],
     repositoryUrl: "https://github.com/T-Bone47/vyaparpulse-ai",
-    commitSha: "f589b21",
+    commitSha: "6500f738bf0f7fe6c535118bd8c8801a54e2a218",
     status: "ACTIVE_VERIFIED",
     provenance: "REPRODUCIBLE_LOCAL_DEMO",
     provenanceExplanation:
@@ -397,11 +397,11 @@ export const multiverseProjects: MultiverseProject[] = [
     architectureSummary:
       "Voice Audio -> On-Device Vosk STT -> Entity/Voucher Parser -> SQLite WAL Offline Queue -> Monotonic Server Sync -> XGBoost Demand Forecast.",
     keyMetrics: [
-      { label: "Offline Durability", value: "100.0%", detail: "Zero transaction loss in SQLite WAL", verified: true },
-      { label: "Double-Entry Balance", value: "100.0%", detail: "Sum(Debits) - Sum(Credits) == 0", verified: true },
-      { label: "STT Parsing Latency", value: "185 ms", detail: "On-device CPU inference", verified: true },
-      { label: "Sync Throughput", value: "1,200 tx/s", detail: "Monotonic conflict-free replay", verified: true },
-      { label: "Forecast RMSE", value: "3.2 units", detail: "Lagged seasonal feature model", verified: true },
+      { label: "Offline Durability", value: "100.0%", detail: "Zero transaction loss in SQLite WAL", verified: false },
+      { label: "Double-Entry Balance", value: "100.0%", detail: "Sum(Debits) - Sum(Credits) == 0", verified: false },
+      { label: "STT Parsing Latency", value: "185 ms", detail: "On-device CPU inference", verified: false },
+      { label: "Sync Throughput", value: "1,200 tx/s", detail: "Monotonic conflict-free replay", verified: false },
+      { label: "Forecast RMSE", value: "3.2 units", detail: "Lagged seasonal feature model", verified: false },
     ],
     roleRelevance: {
       "software-engineering": {

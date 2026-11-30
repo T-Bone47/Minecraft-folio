@@ -15,7 +15,8 @@ describe("Hiring Committee Dossier Engine", () => {
     }
   });
 
-  it("every track contains verified production metrics with verification levels", () => {
+  it("every track declares an honest evidence level for every metric", () => {
+    const allowed = new Set(["PORTFOLIO_MEASURED", "REPOSITORY_DOCUMENTED", "UNVERIFIED"]);
     for (const track of canonicalTracks) {
       const profile = DOSSIER_PROFILES[track];
       assert.equal(profile.keyMetrics.length, 4, `Track ${track} must declare 4 key metrics`);
@@ -24,23 +25,31 @@ describe("Hiring Committee Dossier Engine", () => {
         assert.ok(metric.label.length > 0);
         assert.ok(metric.value.length > 0);
         assert.ok(metric.subtext.length > 0);
-        assert.match(
-          metric.verificationLevel,
-          /^(PRODUCTION_VERIFIED|BENCHMARK_PROVED|CRYPTOGRAPHIC_AUDIT)$/
+        assert.ok(
+          allowed.has(metric.verificationLevel),
+          `Unsupported verification level "${metric.verificationLevel}" on ${metric.label}`
         );
+        assert.doesNotMatch(metric.verificationLevel, /PRODUCTION_VERIFIED|BENCHMARK_PROVED|CRYPTOGRAPHIC_AUDIT/);
       }
     }
   });
 
-  it("featured projects declare verifiable Git commit SHAs and 6-layer evidence", () => {
+  it("featured projects declare resolvable full commit SHAs and canonical repositories", () => {
+    const canonicalRepos = new Set([
+      "https://github.com/T-Bone47/RaceMind-AI",
+      "https://github.com/T-Bone47/live-f1-intelligence",
+      "https://github.com/T-Bone47/Sentinel-AI",
+      "https://github.com/T-Bone47/vyaparpulse-ai",
+      "https://github.com/T-Bone47/Minecraft-folio",
+    ]);
     for (const track of canonicalTracks) {
       const profile = DOSSIER_PROFILES[track];
       assert.ok(profile.featuredProjects.length >= 2, `Track ${track} must have at least 2 featured projects`);
 
       for (const proj of profile.featuredProjects) {
         assert.ok(proj.name.length > 0);
-        assert.match(proj.commitSha, /^[0-9a-f]{7,40}$/i, `Project ${proj.name} must declare valid commit SHA`);
-        assert.ok(proj.repoUrl.startsWith("https://github.com/T-Bone47"), "Must reference canonical GitHub");
+        assert.match(proj.commitSha, /^[0-9a-f]{40}$/i, `Project ${proj.name} must declare a full 40-character commit SHA`);
+        assert.ok(canonicalRepos.has(proj.repoUrl), `Project ${proj.name} must reference a canonical repository`);
         assert.equal(proj.evidenceLayerCount, 6, "Must specify 6-layer evidence framework");
         assert.ok(proj.keyInvariants.length >= 2, "Must specify key invariants");
       }

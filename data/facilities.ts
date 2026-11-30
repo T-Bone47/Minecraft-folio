@@ -209,6 +209,41 @@ export const facilities: FacilityLocation[] = [
       { minX: -21, maxX: -20, minZ: -18.5, maxZ: -16 },
     ],
   },
+  {
+    id: "collaboration",
+    name: "Frontier Handoff — Engineering Collaboration Centre",
+    code: "FAC-06 / HND",
+    tagline: "Engineering Ownership, Code Review & Developer Handover",
+    discipline: "Engineering Ownership, Review & Maintainability",
+    coordinates: [-26, 0, -2],
+    approachPosition: [-26, 0, 5.6],
+    approachLookAt: [-26, 1.8, -2],
+    cameraPosition: [-17, 6, 6],
+    cameraTarget: [-26, 2, -2],
+    colorAccent: "#f9cf59",
+    accentRgb: [0.976, 0.812, 0.349],
+    description:
+      "Chrome collaboration facility housing the developer handover terminal, the ownership archive, the decision court, the code review workbench, the walkthrough library and the work order board. Every station opens the same evidence the accessible /handoff routes use.",
+    features: [
+      "Project Handover Terminal (RaceMind, Sentinel, EA FC)",
+      "Ownership Archive — withheld claims and their reasons",
+      "Engineering Decision Court",
+      "Code Review Workbench with before/after source",
+      "Work Order Board with acceptance criteria",
+      "Technical Discussion Desk — drafts only, never auto-sends",
+    ],
+    pad: [-33, -19, -10, 7],
+    collision: [
+      // North (blueprint) wall.
+      { minX: -32, maxX: -20, minZ: -8.8, maxZ: -8 },
+      // South entrance wall with a doorway onto the campus path.
+      { minX: -32, maxX: -27.6, minZ: 3.8, maxZ: 4.6 },
+      { minX: -24.4, maxX: -20, minZ: 3.8, maxZ: 4.6 },
+      // West and east walls.
+      { minX: -32, maxX: -31.2, minZ: -8, maxZ: 4.6 },
+      { minX: -20.8, maxX: -20, minZ: -8, maxZ: 4.6 },
+    ],
+  },
 ];
 
 export const getFacilityById = (id: string): FacilityLocation | undefined =>

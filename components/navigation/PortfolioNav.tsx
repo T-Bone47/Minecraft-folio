@@ -24,6 +24,7 @@ import {
   Zap,
   Wrench,
   Flame,
+  Fingerprint,
 } from "lucide-react";
 
 export const PortfolioNav: React.FC = () => {
@@ -78,6 +79,8 @@ export const PortfolioNav: React.FC = () => {
     { href: "/silicon", label: "VOXEL SILICON", icon: Cpu, desc: "Redstone-to-silicon logic gates & vehicle ALU" },
     { href: "/proofcast", label: "PROOFCAST", icon: Film, desc: "Interactive 60s engineering documentary" },
     { href: "/forge", label: "SYSTEMS FORGE", icon: Cpu, desc: "Executable software architecture builder" },
+    { href: "/handoff", label: "FRONTIER HANDOFF", icon: User, desc: "Join a project as an engineer · ownership, decisions, reviews" },
+    { href: "/sourcecore", label: "SOURCECORE VAULT", icon: Fingerprint, desc: "Execute pinned original Python source from real projects" },
     { href: "/observatory", label: "LIVE PULSE", icon: Activity, desc: "5-repository GitHub observatory" },
     { href: "/", label: "HOME OVERVIEW", icon: Terminal, desc: "Portfolio summary & story" },
     { href: "/roleforge?tab=defense", label: "DEFENSE ARENA", icon: Shield, desc: "Challenge engineering claims" },
