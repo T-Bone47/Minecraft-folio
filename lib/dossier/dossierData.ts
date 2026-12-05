@@ -1,6 +1,7 @@
 import { CandidateDossierManifest, DossierTrackProfile, DossierTrackId } from "./types";
 import { siteIdentity } from "@/data/site";
 import { education } from "@/data/experience";
+import { siteCounts } from "@/lib/siteFacts";
 
 export const DOSSIER_PROFILES: Record<DossierTrackId, DossierTrackProfile> = {
   motorsport: {
@@ -341,7 +342,7 @@ export const DOSSIER_PROFILES: Record<DossierTrackId, DossierTrackProfile> = {
         slug: "engineering-world",
         repoUrl: "https://github.com/T-Bone47/Minecraft-folio",
         commitSha: "d943caf7e3ef61d6ea60541c499bcb5625cc2fc9",
-        roleSummary: "Full-scale 3D interactive engineering world with 7 campus facilities, drivable F1 car, and voxel design system.",
+        roleSummary: `Full-scale 3D interactive engineering world with ${siteCounts.facilities} campus facilities, drivable F1 car, and voxel design system.`,
         impactMetrics: ["80 static routes", "60Hz physics in Three.js", "WCAG 2.2 AA compliant"],
         keyInvariants: ["Deterministic collision resolution", "Zero WebGL context loss", "Strict keyboard accessibility"],
         evidenceLayerCount: 6,
