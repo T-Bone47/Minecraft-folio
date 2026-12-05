@@ -1,3 +1,19 @@
+const productionOrigin = "https://asish-engineering-world.vercel.app";
+
+/**
+ * Files this project serves from /public. Generated documents and terminal
+ * output must reference these instead of typing a filename, so a rename cannot
+ * leave a 404 behind a "download resume" button.
+ */
+export const siteAssets = {
+  resumePdf: "/Asish_Oliver_M_Resume.pdf",
+} as const;
+
+export const siteUrls = {
+  productionOrigin,
+  resume: `${productionOrigin}${siteAssets.resumePdf}`,
+} as const;
+
 export const siteIdentity = {
   name: "ASISH OLIVER M",
   productName: "ASISH: THE ENGINEERING FRONTIER",
@@ -8,6 +24,7 @@ export const siteIdentity = {
     email: "dreamteamoliver@gmail.com",
     github: "https://github.com/T-Bone47",
     linkedin: "https://www.linkedin.com/in/asish-oliver-56b454324",
+    resumeUrl: siteUrls.resume,
   },
 };
 

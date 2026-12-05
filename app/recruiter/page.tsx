@@ -5,6 +5,7 @@ import { siteIdentity } from "@/data/site";
 import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
 import { siteCounts } from "@/lib/siteFacts";
+import { hiringFacts } from "@/data/hiring";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -145,6 +146,32 @@ export default function RecruiterPage() {
             </a>
           </div>
         </header>
+
+        {/* 1b. HIRING LOGISTICS — what a screening call opens with */}
+        <section className="mc-gui-box p-5 sm:p-6 space-y-3 font-mono">
+          <div className="flex items-center justify-between border-b-2 border-[#121214] pb-2 gap-2">
+            <h2 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow uppercase flex items-center gap-2">
+              <Clock className="w-4 h-4 text-emerald-400" />
+              <span>HIRING LOGISTICS</span>
+            </h2>
+            <a
+              href="/resume.txt"
+              className="font-pixel text-[9px] text-sky-300 hover:text-white mc-text-shadow flex items-center gap-1"
+            >
+              <FileText className="w-3 h-3" />
+              <span>PLAIN-TEXT RESUME (ATS)</span>
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+            {hiringFacts.map((fact) => (
+              <div key={fact.label} className="mc-slot-box p-2.5">
+                <span className="text-zinc-500 block text-[9px] font-pixel uppercase">{fact.label}</span>
+                <strong className="font-pixel text-[10px] text-emerald-300 mc-text-shadow">{fact.value}</strong>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* 2. TOP 3 FLAGSHIP ENGINEERING SYSTEMS */}
         <section className="space-y-4 font-mono">

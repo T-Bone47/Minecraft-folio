@@ -6,6 +6,7 @@
  * matched role requirements, Defense Arena invariant audits, and disclosed boundaries.
  */
 
+import { siteAssets, siteIdentity } from "@/data/site";
 import { ENGINEERING_EVIDENCE_GRAPH, VERIFIED_REPOSITORY_COMMITS } from "./evidenceGraph";
 import { generateEvidenceManifest, type EvidenceManifest } from "./evidenceAuthority";
 import { getAllDefenseTracks } from "../defense/scenarioRegistry";
@@ -105,12 +106,12 @@ export function generateEvidencePassport(targetPreset?: CuratedRolePreset): Evid
     passportId,
     generatedAt: new Date().toISOString(),
     candidate: {
-      name: "Asish Kumar Panda",
-      headline: "Software Engineer & Distributed Systems / Motorsport Simulation Architect",
-      githubUrl: "https://github.com/T-Bone47",
+      name: siteIdentity.name,
+      headline: siteIdentity.primaryRole.join(" · "),
+      githubUrl: siteIdentity.social.github,
       portfolioUrl: "https://asish-engineering-world.vercel.app",
-      resumePdfUrl: "/Asish_Kumar_Panda_Resume.pdf",
-      email: "asishpandaofficial@gmail.com",
+      resumePdfUrl: siteAssets.resumePdf,
+      email: siteIdentity.social.email,
     },
     executiveSummary: targetPreset
       ? `Authoritative evidence passport compiled for the "${targetPreset.title}" profile. Demonstrates 16 verified implementation nodes, 0 fabricated claims, and formal invariant defense contracts.`

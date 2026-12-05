@@ -1,4 +1,5 @@
 import { CLICommandDefinition, CLICommandContext, CLICommandResult } from "./types";
+import { siteIdentity } from "../../data/site";
 import { GARAGE_CIRCUITS, SETUP_PRESETS, DEFAULT_SETUP_PARAMETERS } from "../garage/circuits";
 import { simulateVehicleSetup } from "../garage/vehicleSetupEngine";
 import { MONZA_2024_PROFILE, SILVERSTONE_2024_PROFILE, computeTelemetryCorrelation } from "../digitalTwin/fastF1Telemetry";
@@ -342,7 +343,7 @@ export const CLI_COMMANDS: Record<string, CLICommandDefinition> = {
             `Target Roles: ${track.targetRoles.join(", ")}`,
             `Executive Summary: ${track.executiveSummary}`,
             `Direct Portfolio Link: https://asish-engineering-world.vercel.app/dossier?track=${track.id}`,
-            `Official Resume: https://asish-engineering-world.vercel.app/resume.pdf`,
+            `Official Resume: ${siteIdentity.social.resumeUrl}`,
           ].join("\n"),
         };
       }
@@ -453,7 +454,7 @@ export const CLI_COMMANDS: Record<string, CLICommandDefinition> = {
           "FRAMEWORKS  : Next.js 15, React, Three.js, PyTorch, FastF1, Docker, Kafka",
           "",
           "DOWNLOAD FULL 2-PAGE RESUME PDF:",
-          "  https://asish-engineering-world.vercel.app/resume.pdf",
+          `  ${siteIdentity.social.resumeUrl}`,
           "=======================================================================",
         ].join("\n"),
       };

@@ -6,6 +6,7 @@
  * detailing verified evidence, GitHub permalinks, and disclosed gaps.
  */
 
+import { siteIdentity, siteUrls } from "@/data/site";
 import { summarizeEvidenceMatches } from "./evidenceMatcher";
 import type { CompiledMission, RoleForgeEvidenceBrief } from "./types";
 
@@ -113,10 +114,10 @@ export function generateEvidenceBrief(
     disclosedGaps,
     verifiedRepositories: finalRepositories,
     candidateLinks: {
-      github: "https://github.com/T-Bone47",
-      portfolio: "https://asish-engineering-world.vercel.app",
-      resumePdf: "https://github.com/T-Bone47/Minecraft-folio/blob/main/public/resume.pdf",
-      email: "mailto:asish.contact@engineering.frontier",
+      github: siteIdentity.social.github,
+      portfolio: siteUrls.productionOrigin,
+      resumePdf: siteUrls.resume,
+      email: `mailto:${siteIdentity.social.email}`,
     },
   };
 }

@@ -27,6 +27,34 @@ function generateResumePdf() {
     return `${lineWidth} w ${r} ${g} ${b} RG ${x1} ${y1} m ${x2} ${y2} l S\n`;
   };
 
+  // Helvetica advance widths in 1/1000 em for printable ASCII (chars 32-126).
+  // Used only to size link rectangles under text we draw ourselves, so the
+  // box cannot drift away from the glyphs.
+  const HELVETICA_ADVANCES = [
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556,
+    278, 278, 584, 584, 584, 556, 1015,
+    667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667,
+    778, 722, 667, 611, 722, 667, 944, 667, 667, 611,
+    278, 278, 278, 469, 556, 333,
+    556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556,
+    556, 333, 500, 278, 556, 500, 722, 500, 500, 500,
+    334, 260, 334, 584,
+  ];
+
+  const measureHelvetica = (text, size) => {
+    let width = 0;
+    for (const char of text) {
+      const code = char.charCodeAt(0);
+      const advance = code >= 32 && code <= 126 ? HELVETICA_ADVANCES[code - 32] : 556;
+      width += advance;
+    }
+    return (width * size) / 1000;
+  };
+
+  // Link annotations collected while drawing; written out as PDF objects below.
+  const annotations = [];
+
   let pageStream = "";
 
   // Page background: pristine white
@@ -39,9 +67,38 @@ function generateResumePdf() {
   pageStream += drawText("ASISH OLIVER M", 36, 752, "F2", 20, 0.08, 0.08, 0.1);
   pageStream += drawText("MOTORSPORT SOFTWARE ENGINEER  |  AI / ML ENGINEER", 36, 730, "F2", 9.5, 0.2, 0.4, 0.7);
 
-  // Contact line
-  const contact = "Trichy, Tamil Nadu, India  *  dreamteamoliver@gmail.com  *  github.com/T-Bone47  *  linkedin.com/in/asish-oliver-56b454324";
-  pageStream += drawText(contact, 36, 716, "F1", 8, 0.35, 0.35, 0.4);
+  // Contact line, drawn in segments so each address carries its own clickable
+  // link annotation. A downloaded resume is usually forwarded to a hiring
+  // manager, who will not retype an address by hand.
+  const contactSegments = [
+    { text: "Trichy, Tamil Nadu, India", uri: null },
+    { text: "  *  ", uri: null },
+    { text: "dreamteamoliver@gmail.com", uri: "mailto:dreamteamoliver@gmail.com" },
+    { text: "  *  ", uri: null },
+    { text: "github.com/T-Bone47", uri: "https://github.com/T-Bone47" },
+    { text: "  *  ", uri: null },
+    { text: "linkedin.com/in/asish-oliver-56b454324", uri: "https://www.linkedin.com/in/asish-oliver-56b454324" },
+  ];
+  let contactX = 36;
+  for (const segment of contactSegments) {
+    const isLink = Boolean(segment.uri);
+    pageStream += drawText(
+      segment.text,
+      contactX,
+      716,
+      "F1",
+      8,
+      isLink ? 0.05 : 0.35,
+      isLink ? 0.3 : 0.35,
+      isLink ? 0.7 : 0.4
+    );
+    const width = measureHelvetica(segment.text, 8);
+    if (segment.uri) {
+      annotations.push({ rect: [contactX, 713, contactX + width, 724], uri: segment.uri });
+      pageStream += drawLine(contactX, 713.4, contactX + width, 713.4, 0.05, 0.3, 0.7, 0.6);
+    }
+    contactX += width;
+  }
 
   // Divider line
   pageStream += drawLine(36, 706, 576, 706, 0.85, 0.85, 0.88, 1);
@@ -231,11 +288,21 @@ function generateResumePdf() {
   const objects = [];
   objects.push(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
   objects.push(`2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`);
-  objects.push(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> >>\nendobj\n`);
+  const annotationStart = 8;
+  const annotsRef = annotations.length
+    ? ` /Annots [${annotations.map((_, index) => `${annotationStart + index} 0 R`).join(" ")}]`
+    : "";
+  objects.push(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >>${annotsRef} >>\nendobj\n`);
   objects.push(`4 0 obj\n<< /Length ${streamBuf.length} >>\nstream\n${pageStream}\nendstream\nendobj\n`);
   objects.push(`5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`);
   objects.push(`6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n`);
   objects.push(`7 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>\nendobj\n`);
+
+  for (const [index, annotation] of annotations.entries()) {
+    objects.push(
+      `${annotationStart + index} 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${annotation.rect.join(" ")}] /Border [0 0 0] /A << /S /URI /URI (${annotation.uri}) >> >>\nendobj\n`
+    );
+  }
 
   let offset = 9; // "%PDF-1.4\n"
   const xref = ["0000000000 65535 f \n"];
