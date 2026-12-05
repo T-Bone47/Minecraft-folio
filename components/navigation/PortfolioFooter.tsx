@@ -52,7 +52,7 @@ export const PortfolioFooter: React.FC = () => {
               </li>
               <li>
                 <Link href="/work" className="mc-item-chip px-2.5 py-1 text-[11px] block hover:text-white hover:border-[#ff8000] transition-colors">
-                  &gt; Seven Canonical Systems
+                  &gt; 7 Canonical Systems
                 </Link>
               </li>
               <li>
