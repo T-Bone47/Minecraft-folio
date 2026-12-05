@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { worldSound } from "@/lib/audio";
+import { siteCounts } from "@/lib/siteFacts";
 
 export interface Advancement {
   id: string;
@@ -63,7 +64,7 @@ export const ADVANCEMENTS: Record<string, Advancement> = {
   GRAND_PRIX_ENGINEER: {
     id: "GRAND_PRIX_ENGINEER",
     title: "Grand Prix Engineer",
-    description: "Discovered and inspected all 7 campus facilities",
+    description: `Discovered and inspected all ${siteCounts.facilities} campus facilities`,
     icon: "🏆",
     category: "mastery",
   },

@@ -1,0 +1,41 @@
+name: Production verification
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: Origin to verify (defaults to the production alias)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-verification
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # Runs after a successful production deployment reported by the Vercel Git
+    # integration, or on demand. Every earlier copy regression in this project
+    # was found by hand after a deploy; this makes that check automatic.
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Verify the deployed copy
+        env:
+          PROD_ORIGIN: ${{ github.event.inputs.origin || github.event.deployment_status.environment_url }}
+        run: node scripts/verify-production.mjs "$PROD_ORIGIN"

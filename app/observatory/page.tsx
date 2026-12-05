@@ -10,15 +10,15 @@ import { VoxelBadge } from "@/components/ui/voxel";
 import { canonicalUrl } from "@/lib/siteMetadata";
 import { Activity, ShieldCheck, Film, Cpu, ArrowRight } from "lucide-react";
 
+const snapshot = getLivePulseSnapshot();
+
 export const metadata: Metadata = {
   alternates: canonicalUrl("/observatory") ? { canonical: canonicalUrl("/observatory") } : undefined,
   title: "Frontier Live Pulse — Multi-Repository Engineering Observatory",
-  description:
-    "Real-time engineering observatory monitoring commit telemetry, CI health, release tags, and incident recovery across Asish's 5 software repositories.",
+  description: `Engineering observatory covering commit telemetry, CI health, release tags, and incident recovery across ${snapshot.totalRepositories} public repositories. Published as a build-time snapshot, not a live feed.`,
 };
 
 export default function ObservatoryPage() {
-  const snapshot = getLivePulseSnapshot();
 
   return (
     <div className="technical-grid-bg min-h-screen text-zinc-100 flex flex-col font-sans selection:bg-red-500 selection:text-white">
@@ -46,8 +46,12 @@ export default function ObservatoryPage() {
                 Multi-Repository CI, Release & Incident Engineering Observatory
               </p>
               <p className="text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed max-w-2xl bg-black/40 p-3.5 border-l-2 border-red-500 shadow-sm">
-                Observe live operational health across 5 public GitHub repositories. Inspect commit feeds,
-                verified benchmarks, passing CI workflow matrices, and transparent incident post-mortems.
+                Operational health across {snapshot.totalRepositories} public GitHub repositories, published as a
+                build-time snapshot. Inspect commit feeds, verified benchmarks, passing CI workflow matrices, and
+                transparent incident post-mortems.
+              </p>
+              <p className="text-[11px] font-mono text-amber-300">
+                BUILD-TIME SNAPSHOT · CAPTURED {snapshot.fetchedAt.slice(0, 10)} · NOT A LIVE FEED
               </p>
             </div>
 

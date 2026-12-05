@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import { siteIdentity } from "@/data/site";
 import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
+import { siteCounts } from "@/lib/siteFacts";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -153,7 +154,7 @@ export default function RecruiterPage() {
               <span>TOP 3 CANONICAL ENGINEERING SYSTEMS</span>
             </h2>
             <Link href="/work" className="font-pixel text-[9px] text-yellow-400 hover:text-white mc-text-shadow flex items-center gap-1">
-              <span>ALL 7 SYSTEMS</span>
+              <span>ALL {siteCounts.systems} SYSTEMS</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>

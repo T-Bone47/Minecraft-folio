@@ -32,7 +32,7 @@ export function EngineeringObservatory({ snapshot }: EngineeringObservatoryProps
           <div className="text-xs font-mono text-zinc-500 uppercase mb-1">MONITORED REPOS</div>
           <div className="text-2xl font-bold font-retro text-white">{snapshot.totalRepositories}</div>
           <div className="text-xs font-mono text-emerald-400 mt-1 flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3" /> All 5 Active
+            <CheckCircle2 className="w-3 h-3" /> All {snapshot.totalRepositories} Active
           </div>
         </div>
 
@@ -51,10 +51,10 @@ export function EngineeringObservatory({ snapshot }: EngineeringObservatoryProps
         </div>
 
         <div className="p-4 bg-zinc-950 border border-zinc-800 rounded-xl">
-          <div className="text-xs font-mono text-zinc-500 uppercase mb-1">DATA FRESHNESS</div>
-          <div className="text-2xl font-bold font-mono text-white">LIVE</div>
+          <div className="text-xs font-mono text-zinc-500 uppercase mb-1">DATA CAPTURE</div>
+          <div className="text-2xl font-bold font-mono text-white">SNAPSHOT</div>
           <div className="text-xs font-mono text-zinc-400 mt-1">
-            Snapshot: {snapshot.fetchedAt.slice(0, 10)}
+            Captured {snapshot.fetchedAt.slice(0, 10)} · not a live feed
           </div>
         </div>
       </div>

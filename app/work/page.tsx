@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { projects } from "@/data/projects";
 import { canonicalUrl } from "@/lib/siteMetadata";
+import { countWord } from "@/lib/siteFacts";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -21,11 +22,16 @@ import {
   Sparkles,
 } from "lucide-react";
 
+const systemNames = projects.map((project) => project.shortTitle || project.title);
+const systemList =
+  systemNames.length > 1
+    ? `${systemNames.slice(0, -1).join(", ")}, and ${systemNames[systemNames.length - 1]}`
+    : systemNames[0] ?? "";
+
 export const metadata: Metadata = {
   alternates: canonicalUrl("/work") ? { canonical: canonicalUrl("/work") } : undefined,
   title: "Canonical Systems & Projects — Asish Oliver M",
-  description:
-    "Explore the seven canonical engineering systems: Live F1 Intelligence, F1 Lap-Time Simulator, RaceMind-AI, F1 Race Manager, EA FC Intelligence, SAKSHAM, and VyaparPulse.",
+  description: `Explore the ${countWord(projects.length)} canonical engineering systems: ${systemList}.`,
 };
 
 export default function WorkPage() {

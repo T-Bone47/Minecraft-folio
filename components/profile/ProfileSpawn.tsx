@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { profileData } from "@/data/profile";
+import { countWord, siteCounts } from "@/lib/siteFacts";
 import { useWorldStore } from "@/state/worldStore";
 import { useCameraStore } from "@/state/cameraStore";
 import { worldSound } from "@/lib/audio";
@@ -276,7 +277,7 @@ export const ProfileSpawn: React.FC<ProfileSpawnProps> = ({ onEnterWorld }) => {
                 <span>CAMPUS BADGE: 47</span>
               </span>
               <span className="text-[9px] font-mono text-zinc-400 font-bold">
-                CAMPUS: SEVEN ENGINEERING FACILITIES
+                CAMPUS: {countWord(siteCounts.facilities).toUpperCase()} ENGINEERING FACILITIES
               </span>
             </div>
             {/* XP Progress Bar */}

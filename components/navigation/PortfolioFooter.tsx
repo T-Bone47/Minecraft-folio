@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { siteIdentity } from "@/data/site";
+import { siteCounts } from "@/lib/siteFacts";
 import { Github, Linkedin, Mail, MapPin, Box, ArrowUpRight, ShieldCheck, Sparkles, Terminal } from "lucide-react";
 
 export const PortfolioFooter: React.FC = () => {
@@ -52,7 +53,7 @@ export const PortfolioFooter: React.FC = () => {
               </li>
               <li>
                 <Link href="/work" className="mc-item-chip px-2.5 py-1 text-[11px] block hover:text-white hover:border-[#ff8000] transition-colors">
-                  &gt; 7 Canonical Systems
+                  &gt; {siteCounts.systems} Canonical Systems
                 </Link>
               </li>
               <li>
