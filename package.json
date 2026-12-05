@@ -2,7 +2,9 @@
   "name": "asish-engineering-world",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "description": "ASISH OLIVER M — Engineering World: Interactive Minecraft-inspired 3D motorsport & software systems portfolio",
   "scripts": {
     "dev": "next dev",
@@ -49,10 +51,12 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.5"
+      "minimatch": "11.0.10"
     },
     "next": {
       "postcss": "8.5.32"
-    }
+    },
+    "ws": "8.23.1",
+    "cross-spawn": "7.1.2"
   }
 }
