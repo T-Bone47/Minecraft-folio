@@ -183,7 +183,7 @@ export default function AboutPage() {
               Ready to explore the campus?
             </div>
             <div className="text-xs text-zinc-400 mt-1">
-              Walk the 3D circuit, inspect the McLaren F1 car, and trigger all 6 facilities.
+              Walk the 3D circuit, inspect the McLaren F1 car, and trigger all 7 facilities.
             </div>
           </div>
           <div className="flex items-center gap-3">
