@@ -1,0 +1,13 @@
+# This repository is checked out on Windows with core.autocrlf=true. Without
+# these rules git treats the resume PDF as text, so a fresh clone can rewrite
+# its line endings; the PDF's object table stores byte offsets and /Length
+# values, so that silently corrupts the file.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
