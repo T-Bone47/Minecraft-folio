@@ -5,6 +5,7 @@ import { siteIdentity } from "@/data/site";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
+import { ContactForm } from "@/components/contact/ContactForm";
 import {
   Mail,
   Github,
@@ -157,6 +158,8 @@ export default function ContactPage() {
             </a>
           </div>
         </div>
+
+        <ContactForm />
 
         {/* Command Block Transmission Panel */}
         <section className="mc-command-block p-6 sm:p-8 space-y-4 font-mono shadow-[0_0_24px_rgba(157,113,184,0.3)]">
