@@ -1,5 +1,6 @@
 import { CLICommandDefinition, CLICommandContext, CLICommandResult } from "./types";
 import { siteIdentity } from "../../data/site";
+import { resumeBriefLines, whoamiLines } from "../resumeBrief";
 import { GARAGE_CIRCUITS, SETUP_PRESETS, DEFAULT_SETUP_PARAMETERS } from "../garage/circuits";
 import { simulateVehicleSetup } from "../garage/vehicleSetupEngine";
 import { MONZA_2024_PROFILE, SILVERSTONE_2024_PROFILE, computeTelemetryCorrelation } from "../digitalTwin/fastF1Telemetry";
@@ -126,15 +127,7 @@ export const CLI_COMMANDS: Record<string, CLICommandDefinition> = {
     execute: () => {
       return {
         status: "success",
-        output: [
-          "CANDIDATE: ASISH OLIVER M",
-          "SPECIALIZATION: Motorsport Software Engineer · AI/ML Systems Architect",
-          "LOCATION: Trichy, Tamil Nadu, India [10.7905° N, 78.7047° E]",
-          "AFFILIATION: VIT-AP University (B.Tech Computer Science & Engineering)",
-          "PRODUCTION PORTFOLIO: https://asish-engineering-world.vercel.app",
-          "GITHUB IDENTITY: https://github.com/T-Bone47",
-          "STATUS: Available for Elite Motorsport & High-Scale Systems Roles",
-        ].join("\n"),
+        output: whoamiLines().join("\n"),
       };
     },
   },
@@ -445,18 +438,7 @@ export const CLI_COMMANDS: Record<string, CLICommandDefinition> = {
     execute: () => {
       return {
         status: "success",
-        output: [
-          "==================== ASISH OLIVER M — RESUME BRIEF ====================",
-          "EDUCATION   : B.Tech Computer Science & Engineering (VIT-AP University)",
-          "EXPERIENCE  : Motorsport Software Engineer · AI/ML Systems Specialist",
-          "DOMAINS     : Real-Time Telemetry, Numerical Vehicle Sim, Edge AI Inference",
-          "LANGUAGES   : TypeScript, Python, C++, Rust, SQL, GLSL Shaders",
-          "FRAMEWORKS  : Next.js 15, React, Three.js, PyTorch, FastF1, Docker, Kafka",
-          "",
-          "DOWNLOAD FULL 2-PAGE RESUME PDF:",
-          `  ${siteIdentity.social.resumeUrl}`,
-          "=======================================================================",
-        ].join("\n"),
+        output: resumeBriefLines().join("\n"),
       };
     },
   },
