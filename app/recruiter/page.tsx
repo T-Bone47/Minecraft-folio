@@ -153,7 +153,7 @@ export default function RecruiterPage() {
               <span>TOP 3 CANONICAL ENGINEERING SYSTEMS</span>
             </h2>
             <Link href="/work" className="font-pixel text-[9px] text-yellow-400 hover:text-white mc-text-shadow flex items-center gap-1">
-              <span>ALL 6 SYSTEMS</span>
+              <span>ALL 7 SYSTEMS</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>

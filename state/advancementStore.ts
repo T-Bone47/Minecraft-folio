@@ -63,7 +63,7 @@ export const ADVANCEMENTS: Record<string, Advancement> = {
   GRAND_PRIX_ENGINEER: {
     id: "GRAND_PRIX_ENGINEER",
     title: "Grand Prix Engineer",
-    description: "Discovered and inspected all 6 campus facilities",
+    description: "Discovered and inspected all 7 campus facilities",
     icon: "🏆",
     category: "mastery",
   },

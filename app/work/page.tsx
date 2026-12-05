@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   alternates: canonicalUrl("/work") ? { canonical: canonicalUrl("/work") } : undefined,
   title: "Canonical Systems & Projects — Asish Oliver M",
   description:
-    "Explore the six canonical engineering systems: Live F1 Intelligence, F1 Lap-Time Simulator, RaceMind-AI, F1 Race Manager, EA FC Intelligence, and VyaparPulse.",
+    "Explore the seven canonical engineering systems: Live F1 Intelligence, F1 Lap-Time Simulator, RaceMind-AI, F1 Race Manager, EA FC Intelligence, SAKSHAM, and VyaparPulse.",
 };
 
 export default function WorkPage() {
@@ -75,7 +75,7 @@ export default function WorkPage() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <span className="font-pixel text-[9px] text-amber-200/80 mc-text-shadow-gold">
-              TOTAL SPECIFICATIONS: 6 CANONICAL REPOSITORIES
+              TOTAL SPECIFICATIONS: {projects.length} CANONICAL REPOSITORIES
             </span>
           </div>
         </header>

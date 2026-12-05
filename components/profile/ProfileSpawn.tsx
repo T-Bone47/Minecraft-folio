@@ -276,7 +276,7 @@ export const ProfileSpawn: React.FC<ProfileSpawnProps> = ({ onEnterWorld }) => {
                 <span>CAMPUS BADGE: 47</span>
               </span>
               <span className="text-[9px] font-mono text-zinc-400 font-bold">
-                CAMPUS: SIX ENGINEERING FACILITIES
+                CAMPUS: SEVEN ENGINEERING FACILITIES
               </span>
             </div>
             {/* XP Progress Bar */}
