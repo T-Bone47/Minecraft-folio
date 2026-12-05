@@ -1,6 +1,15 @@
-# Canonical origin and indexing — 8 November 2026
+# Canonical origin and indexing — 8 November 2026, setting recorded 5 December 2026
 
-The production domain is **not confirmed**. The application no longer assumes that `asish.engineering` belongs to this release. `data/site.ts` holds shared identity/content only; server metadata reads validated configuration through `lib/siteMetadata.ts`, with a pure resolver in `lib/siteOrigin.ts`.
+## Current production setting
+
+| Setting | Value |
+| --- | --- |
+| `SITE_ORIGIN` (Vercel, Production scope only) | `https://asish-engineering-world.vercel.app` |
+| Preview/development scope | unset — previews stay `noindex` |
+
+The confirmed origin is the Vercel production alias the site actually serves on. If a custom domain is added later, change `SITE_ORIGIN` and redeploy; the build reads it at build time, so a redeploy is required either way. Setting the variable does not by itself prove DNS or TLS ownership of that host; the alias was verified by loading it.
+
+The application does not assume any domain it was not configured with. `data/site.ts` holds shared identity/content only; server metadata reads validated configuration through `lib/siteMetadata.ts`, with a pure resolver in `lib/siteOrigin.ts`.
 
 ## Environment contract
 

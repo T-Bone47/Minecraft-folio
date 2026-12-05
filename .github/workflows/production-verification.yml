@@ -1,7 +1,11 @@
 name: Production verification
 
 on:
-  deployment_status:
+  schedule:
+    # Vercel's Git integration does not emit GitHub deployment_status events, so
+    # no run ever fired from that trigger. A scheduled check is what actually
+    # catches a copy regression after a deploy.
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       origin:
@@ -18,13 +22,9 @@ concurrency:
 
 jobs:
   verify:
-    # Runs after a successful production deployment reported by the Vercel Git
-    # integration, or on demand. Every earlier copy regression in this project
-    # was found by hand after a deploy; this makes that check automatic.
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       github.event.deployment_status.environment == 'Production')
+    # Verifies the live production alias every six hours and on demand. Every
+    # earlier copy regression in this project was found by hand after a deploy;
+    # this makes that check automatic without depending on host webhooks.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -37,5 +37,5 @@ jobs:
           cache: npm
       - name: Verify the deployed copy
         env:
-          PROD_ORIGIN: ${{ github.event.inputs.origin || github.event.deployment_status.environment_url }}
+          PROD_ORIGIN: ${{ github.event.inputs.origin }}
         run: node scripts/verify-production.mjs "$PROD_ORIGIN"
