@@ -255,7 +255,7 @@ export default function HomePage() {
 
             {/* World Navigation Quick Link */}
             <div className="pt-2 border-t border-zinc-800 flex items-center justify-between text-[10px]">
-              <span className="text-zinc-400 font-mono">6 INTERACTIVE FACILITIES</span>
+              <span className="text-zinc-400 font-mono">7 INTERACTIVE FACILITIES</span>
               <Link href="/world" className="text-[#ff8000] hover:text-white font-pixel text-[9px] flex items-center gap-1 mc-text-shadow transition-colors">
                 <span>LAUNCH 3D WORLD</span>
                 <ChevronRight className="w-3.5 h-3.5" />
