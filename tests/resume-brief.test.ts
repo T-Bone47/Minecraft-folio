@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { CLI_COMMANDS } from "../lib/cli/commandRegistry";
 import {
   affiliationLine,
+  contactLines,
   resumeBriefLines,
   technologyFrequency,
   whoamiLines,
 } from "../lib/resumeBrief";
+import { siteIdentity } from "../data/site";
 import { education } from "../data/experience";
 import { projects } from "../data/projects";
 import { siteUrls } from "../data/site";
@@ -56,6 +58,16 @@ test("the CLI resume command is the shared brief, not a copy", async () => {
   const output = await CLI_COMMANDS.resume.execute({ args: [], flags: {}, rawInput: "resume" });
   assert.equal(output.status, "success");
   assert.equal(output.output, brief);
+});
+
+test("the CLI contact command reads email, GitHub, LinkedIn and location from data", async () => {
+  const output = await CLI_COMMANDS.contact.execute({ args: [], flags: {}, rawInput: "contact" });
+  assert.equal(output.status, "success");
+  assert.equal(output.output, contactLines().join("\n"));
+  assert.ok(String(output.output).includes(siteIdentity.social.email));
+  assert.ok(String(output.output).includes(siteIdentity.social.github));
+  assert.ok(String(output.output).includes(siteIdentity.social.linkedin));
+  assert.ok(String(output.output).includes("Trichy, Tamil Nadu, India"));
 });
 
 test("the CLI whoami command is the shared identity lines", async () => {

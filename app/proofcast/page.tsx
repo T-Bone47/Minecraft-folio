@@ -5,6 +5,7 @@ import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { ProofCastPlayer } from "@/components/proofcast/ProofCastPlayer";
+import { JdEvidenceMatcher } from "@/components/proofcast/JdEvidenceMatcher";
 import { getAvailableProofCastRoles } from "@/lib/proofcast/storyCompiler";
 import { VoxelCard, VoxelBadge } from "@/components/ui/voxel";
 import { canonicalUrl } from "@/lib/siteMetadata";
@@ -68,6 +69,14 @@ export default function ProofCastPage() {
         {/* Embedded ProofCast Player */}
         <section aria-label="Interactive ProofCast documentary player">
           <ProofCastPlayer initialRole="motorsport" initialMode="RECRUITER_60S" />
+        </section>
+
+        {/* Paste-a-JD evidence matching */}
+        <section
+          aria-label="Evidence matching against a pasted job description"
+          className="space-y-4 pt-6 border-t-2 border-zinc-800/60"
+        >
+          <JdEvidenceMatcher />
         </section>
 
         {/* Role Matrix */}

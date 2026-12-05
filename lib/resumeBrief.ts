@@ -77,6 +77,18 @@ export function resumeBriefLines(): string[] {
   ];
 }
 
+export function contactLines(): string[] {
+  return [
+    "---------------- DIRECT COMMUNICATION CHANNELS ----------------",
+    `${pad("EMAIL")}${siteIdentity.social.email}`,
+    `${pad("GITHUB")}${siteIdentity.social.github}`,
+    `${pad("LINKEDIN")}${siteIdentity.social.linkedin}`,
+    `${pad("LOCATION")}${hiringFact("Based in") ?? "—"}`,
+    `${pad("RESPONSE")}Available for interviews and technical discussions within 24 hours.`,
+    "----------------------------------------------------------------",
+  ];
+}
+
 export function whoamiLines(): string[] {
   return [
     `${pad("CANDIDATE")}${siteIdentity.name}`,

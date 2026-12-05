@@ -1,6 +1,6 @@
 import { CLICommandDefinition, CLICommandContext, CLICommandResult } from "./types";
 import { siteIdentity } from "../../data/site";
-import { resumeBriefLines, whoamiLines } from "../resumeBrief";
+import { contactLines, resumeBriefLines, whoamiLines } from "../resumeBrief";
 import { GARAGE_CIRCUITS, SETUP_PRESETS, DEFAULT_SETUP_PARAMETERS } from "../garage/circuits";
 import { simulateVehicleSetup } from "../garage/vehicleSetupEngine";
 import { MONZA_2024_PROFILE, SILVERSTONE_2024_PROFILE, computeTelemetryCorrelation } from "../digitalTwin/fastF1Telemetry";
@@ -452,15 +452,7 @@ export const CLI_COMMANDS: Record<string, CLICommandDefinition> = {
     execute: () => {
       return {
         status: "success",
-        output: [
-          "---------------- DIRECT COMMUNICATION CHANNELS ----------------",
-          "EMAIL    : dreamteamoliver@gmail.com",
-          "GITHUB   : https://github.com/T-Bone47",
-          "LINKEDIN : https://www.linkedin.com/in/asish-oliver-56b454324",
-          "LOCATION : Trichy, Tamil Nadu, India",
-          "RESPONSE : Available for interviews and technical discussions within 24 hours.",
-          "----------------------------------------------------------------",
-        ].join("\n"),
+        output: contactLines().join("\n"),
       };
     },
   },
