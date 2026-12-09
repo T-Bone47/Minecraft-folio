@@ -7,6 +7,17 @@ const productionOrigin = "https://asish-engineering-world.vercel.app";
  */
 export const siteAssets = {
   resumePdf: "/Asish_Oliver_M_Resume.pdf",
+  /** Role-targeted versions sent by the candidate on 9 December 2026. */
+  roleResumes: {
+    "ai-ml": {
+      pdf: "/Asish_Oliver_M_AI_ML_Intern_Resume_2026.pdf",
+      text: "/resume/ai-ml.txt",
+    },
+    "software-engineering": {
+      pdf: "/Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf",
+      text: "/resume/software-engineering.txt",
+    },
+  },
 } as const;
 
 export const siteUrls = {

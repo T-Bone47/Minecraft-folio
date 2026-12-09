@@ -6,6 +6,7 @@ import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
 import { siteCounts } from "@/lib/siteFacts";
 import { hiringFacts } from "@/data/hiring";
+import { roleResumes } from "@/data/roleResumes";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -28,6 +29,8 @@ import {
   Layers,
   ChevronRight,
   FileText,
+  Brain,
+  Code2,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -111,14 +114,17 @@ export default function RecruiterPage() {
               <FileText className="w-4 h-4 text-black" />
               <span>EXPORT HIRING COMMITTEE DOSSIER (2-PAGE PDF)</span>
             </Link>
-            <a
-              href="/Asish_Oliver_M_Resume.pdf"
-              download="Asish_Oliver_M_Resume.pdf"
-              className="mc-btn px-4 py-2 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.3)]"
-            >
-              <FileText className="w-4 h-4 text-sky-200" />
-              <span>DOWNLOAD RESUME (PDF)</span>
-            </a>
+            {roleResumes.map((resume) => (
+              <a
+                key={resume.id}
+                href={resume.pdfHref}
+                download={resume.fileName}
+                className="mc-btn px-4 py-2 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.3)]"
+              >
+                <FileText className="w-4 h-4 text-sky-200" />
+                <span>{resume.shortLabel} (PDF)</span>
+              </a>
+            ))}
             <a
               href={`mailto:${siteIdentity.social.email}`}
               className="mc-btn-emerald px-4 py-2 text-xs font-pixel flex items-center gap-2"
@@ -169,6 +175,78 @@ export default function RecruiterPage() {
                 <span className="text-zinc-500 block text-[9px] font-pixel uppercase">{fact.label}</span>
                 <strong className="font-pixel text-[10px] text-emerald-300 mc-text-shadow">{fact.value}</strong>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 1c. ROLE-TARGETED RESUMES — one document per role family */}
+        <section id="role-resumes" className="space-y-4 font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121214] pb-2">
+            <h2 className="font-pixel text-xs sm:text-sm uppercase tracking-wider text-white flex items-center gap-2 mc-text-shadow">
+              <FileText className="w-4 h-4 text-[#ff8000]" />
+              <span>ROLE-TARGETED RESUMES</span>
+            </h2>
+            <span className="font-pixel text-[9px] text-zinc-400 mc-text-shadow">
+              TWO VERSIONS · SAME VERIFIED FACTS
+            </span>
+          </div>
+
+          <p className="text-[11px] text-zinc-400 leading-relaxed max-w-3xl">
+            Each version is written for one role family. Download the one that matches your opening, or take the plain-text
+            copy for an ATS.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {roleResumes.map((resume) => (
+              <article
+                key={resume.id}
+                className="mc-gui-box p-5 flex flex-col justify-between gap-3 hover:border-[#ff8000] transition-colors"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-sky-950 border border-sky-600 text-sky-300 font-pixel text-[8px] uppercase">
+                      {resume.id === "ai-ml" ? <Brain className="w-3 h-3" /> : <Code2 className="w-3 h-3" />}
+                      <span>{resume.shortLabel}</span>
+                    </span>
+                    <span className="font-pixel text-[8px] text-zinc-500 uppercase">PDF + ATS TEXT</span>
+                  </div>
+
+                  <h3 className="font-pixel text-[10px] text-white mc-text-shadow leading-relaxed uppercase">
+                    {resume.headline}
+                  </h3>
+
+                  <p className="text-[11px] text-zinc-300 leading-relaxed">{resume.summary}</p>
+
+                  <div className="grid grid-cols-2 gap-2 text-[10px]">
+                    <div className="mc-slot-box p-2">
+                      <span className="text-zinc-500 block text-[8px] font-pixel uppercase">BEST FOR</span>
+                      <strong className="font-pixel text-[9px] text-emerald-300 mc-text-shadow">{resume.roleTarget}</strong>
+                    </div>
+                    <div className="mc-slot-box p-2">
+                      <span className="text-zinc-500 block text-[8px] font-pixel uppercase">MEASURED PROOF</span>
+                      <strong className="font-pixel text-[9px] text-yellow-400 mc-text-shadow">{resume.proof}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#121214]">
+                  <a
+                    href={resume.pdfHref}
+                    download={resume.fileName}
+                    className="mc-btn-gold px-3 py-1.5 text-[10px] font-pixel flex items-center gap-1.5"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>DOWNLOAD PDF</span>
+                  </a>
+                  <a
+                    href={resume.textHref}
+                    className="mc-btn-stone px-3 py-1.5 text-[9px] font-pixel flex items-center gap-1.5 text-zinc-200"
+                  >
+                    <Terminal className="w-3 h-3" />
+                    <span>ATS PLAIN TEXT</span>
+                  </a>
+                </div>
+              </article>
             ))}
           </div>
         </section>
@@ -309,7 +387,7 @@ export default function RecruiterPage() {
               </h2>
             </div>
             <span className="mc-btn-stone px-2 py-0.5 text-[8px] text-sky-300">
-              2022 — 2027
+              EXPECTED 2029
             </span>
           </div>
 
@@ -321,7 +399,7 @@ export default function RecruiterPage() {
               VIT-AP University, Andhra Pradesh, India
             </div>
             <p className="text-xs text-zinc-300 pt-1 leading-relaxed">
-              5-year integrated masters degree program. Core focus on distributed systems, real-time concurrency, numerical methods, and machine learning architectures. (No grades or marks cited; evaluated on demonstrable project deliverables).
+              Integrated masters degree program. Core focus on distributed systems, real-time concurrency, numerical methods, and machine learning architectures. (No grades or marks cited; evaluated on demonstrable project deliverables).
             </p>
           </div>
         </section>
@@ -342,14 +420,17 @@ export default function RecruiterPage() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <a
-              href="/Asish_Oliver_M_Resume.pdf"
-              download="Asish_Oliver_M_Resume.pdf"
-              className="mc-btn px-4 py-2.5 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400"
-            >
-              <FileText className="w-4 h-4 text-sky-200" />
-              <span>DOWNLOAD RESUME (PDF)</span>
-            </a>
+            {roleResumes.map((resume) => (
+              <a
+                key={resume.id}
+                href={resume.pdfHref}
+                download={resume.fileName}
+                className="mc-btn px-4 py-2.5 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400"
+              >
+                <FileText className="w-4 h-4 text-sky-200" />
+                <span>{resume.shortLabel} (PDF)</span>
+              </a>
+            ))}
 
             <a
               href={`mailto:${siteIdentity.social.email}`}

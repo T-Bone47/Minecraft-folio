@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { roleResumes } from "../data/roleResumes";
+import { buildRoleResumeText } from "../lib/roleResumeText";
 import { CLI_COMMANDS } from "../lib/cli/commandRegistry";
 import {
   affiliationLine,
@@ -11,7 +15,7 @@ import {
 import { siteIdentity } from "../data/site";
 import { education } from "../data/experience";
 import { projects } from "../data/projects";
-import { siteUrls } from "../data/site";
+import { siteAssets, siteUrls } from "../data/site";
 
 const brief = resumeBriefLines().join("\n");
 const whoami = whoamiLines().join("\n");
@@ -74,6 +78,52 @@ test("the CLI whoami command is the shared identity lines", async () => {
   const output = await CLI_COMMANDS.whoami.execute({ args: [], flags: {}, rawInput: "whoami" });
   assert.equal(output.status, "success");
   assert.equal(output.output, whoami);
+});
+
+test("both role-targeted resumes exist as real PDF files in public", () => {
+  for (const resume of roleResumes) {
+    const filePath = path.resolve(process.cwd(), "public", resume.fileName);
+    assert.ok(fs.existsSync(filePath), `public/${resume.fileName} must exist`);
+    const buffer = fs.readFileSync(filePath);
+    assert.equal(buffer.subarray(0, 5).toString("utf-8"), "%PDF-");
+    assert.ok(buffer.length > 3000, `${resume.fileName} must carry a full page of content`);
+    const body = buffer.toString("latin1");
+    assert.ok(body.includes("/Type /Page "), "PDF must declare at least one page");
+    assert.ok(body.includes("ASISH OLIVER M"), "PDF must print the candidate name");
+    assert.ok(!body.includes("???"), "PDF text must not fall back to placeholder characters");
+  }
+});
+
+test("role-targeted resumes are ranked for one role each and share the verified facts", () => {
+  const aiMl = buildRoleResumeText(roleResumes[0]);
+  const software = buildRoleResumeText(roleResumes[1]);
+
+  assert.match(roleResumes[0].headline, /AI\/ML ENGINEERING/);
+  assert.match(roleResumes[1].headline, /SOFTWARE ENGINEERING/);
+  assert.ok(aiMl.includes("SELECTED AI/ML PROJECTS"));
+  assert.ok(software.includes("SELECTED ENGINEERING PROJECTS"));
+
+  for (const text of [aiMl, software]) {
+    assert.ok(text.includes("ASISH OLIVER M"));
+    assert.ok(text.includes("IGNICT"));
+    assert.ok(text.includes("VIT-AP University"));
+    assert.ok(text.includes("Expected 2029"));
+    assert.ok(text.includes(siteIdentity.social.email));
+    assert.ok(!text.includes("B.Tech"), "resume text must not invent a B.Tech");
+    assert.ok(!/page/i.test(text), "resume text must not claim a page count");
+  }
+
+  assert.ok(aiMl.includes("grounded LLM assistants"), "AI/ML summary comes from the supplied document");
+  assert.ok(software.includes("MCP protocol evaluation"), "SWE summary comes from the supplied document");
+});
+
+test("role resume links resolve to the files the app serves", () => {
+  for (const resume of roleResumes) {
+    assert.equal(resume.pdfHref, siteAssets.roleResumes[resume.id].pdf);
+    assert.equal(resume.textHref, siteAssets.roleResumes[resume.id].text);
+    assert.ok(resume.pdfHref.endsWith(".pdf"), "PDF link must end in .pdf");
+    assert.equal(resume.textHref, `/resume/${resume.id}.txt`);
+  }
 });
 
 function riskStackLine(): string[] {

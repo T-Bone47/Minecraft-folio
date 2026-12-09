@@ -1,0 +1,143 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Annots [8 0 R 9 0 R 10 0 R 11 0 R] >>
+endobj
+4 0 obj
+<< /Length 9113 >>
+stream
+0.9 0.5 0 rg 36 742 540 2 re f
+BT /F2 20 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 752 Tm (ASISH OLIVER M) Tj ET
+BT /F2 8.4 Tf 0.05 0.3 0.7 rg 1 0 0 1 36 733 Tm (SOFTWARE ENGINEERING  |  AI AGENTS & AUTOMATION  |  PYTHON & TYPESCRIPT) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 36 718 Tm (Trichy, Tamil Nadu, India) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 124.912 718 Tm (   *   ) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 141.368 718 Tm (+91 9500980297) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 201.64 718 Tm (   *   ) Tj ET
+BT /F1 8 Tf 0.05 0.3 0.7 rg 1 0 0 1 218.09599999999998 718 Tm (dreamteamoliver@gmail.com) Tj ET
+0.6 w 0.05 0.3 0.7 RG 218.09599999999998 716.6 m 322.23199999999997 716.6 l S
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 322.23199999999997 718 Tm (   *   ) Tj ET
+BT /F1 8 Tf 0.05 0.3 0.7 rg 1 0 0 1 338.688 718 Tm (github.com/T-Bone47) Tj ET
+0.6 w 0.05 0.3 0.7 RG 338.688 716.6 m 415.168 716.6 l S
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 415.168 718 Tm (   *   ) Tj ET
+BT /F1 8 Tf 0.05 0.3 0.7 rg 1 0 0 1 431.624 718 Tm (asish-engineering-world.vercel.app) Tj ET
+0.6 w 0.05 0.3 0.7 RG 431.624 716.6 m 555.664 716.6 l S
+BT /F1 8 Tf 0.05 0.3 0.7 rg 1 0 0 1 36 707 Tm (linkedin.com/in/asish-oliver-56b454324) Tj ET
+0.6 w 0.05 0.3 0.7 RG 36 705.6 m 174.272 705.6 l S
+1.2 w 0.9 0.5 0 RG 36 698 m 576 698 l S
+BT /F2 10 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 677 Tm (PROFESSIONAL SUMMARY) Tj ET
+1.4 w 0.9 0.5 0 RG 36 672 m 576 672 l S
+BT /F1 8.6 Tf 0.2 0.2 0.24 rg 1 0 0 1 36 659 Tm (Integrated M.Tech CSE student \(expected 2029\) and IGNICT AI/ML & software development intern building Python/TypeScript APIs,) Tj ET
+BT /F1 8.6 Tf 0.2 0.2 0.24 rg 1 0 0 1 36 647.648 Tm (PostgreSQL systems, and LLM-assisted applications. Experience with agent tool calling, grounded retrieval, MCP protocol evaluation,) Tj ET
+BT /F1 8.6 Tf 0.2 0.2 0.24 rg 1 0 0 1 36 636.296 Tm (business-data workflows, and tested full-stack web delivery.) Tj ET
+BT /F2 10 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 616.9440000000001 Tm (TECHNICAL SKILLS) Tj ET
+1.4 w 0.9 0.5 0 RG 36 611.9440000000001 m 576 611.9440000000001 l S
+BT /F2 8.4 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 598.9440000000001 Tm (Programming & fundamentals) Tj ET
+BT /F1 8.2 Tf 0.2 0.2 0.24 rg 1 0 0 1 46 588.5440000000001 Tm (Python, TypeScript, JavaScript, SQL, Java; object-oriented programming, data structures and algorithms) Tj ET
+BT /F2 8.4 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 575.2200000000001 Tm (AI agents & automation) Tj ET
+BT /F1 8.2 Tf 0.2 0.2 0.24 rg 1 0 0 1 46 564.8200000000002 Tm (Claude/Groq APIs, LLM prompting, typed tool calling, structured outputs, grounded retrieval/RAG, context memory, MCP integration testing) Tj ET
+BT /F2 8.4 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 551.4960000000002 Tm (Backend & data) Tj ET
+BT /F1 8.2 Tf 0.2 0.2 0.24 rg 1 0 0 1 46 541.0960000000002 Tm (FastAPI, Node.js/Fastify, REST APIs, PostgreSQL, Prisma, SQLAlchemy, pgvector, pandas, embeddings, WebSockets) Tj ET
+BT /F2 8.4 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 527.7720000000003 Tm (Frontend, testing & tools) Tj ET
+BT /F1 8.2 Tf 0.2 0.2 0.24 rg 1 0 0 1 46 517.3720000000003 Tm (React, Angular, HTML/CSS, Docker, Pytest, Playwright, Git/GitHub, Vercel) Tj ET
+BT /F2 10 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 498.0480000000003 Tm (EXPERIENCE) Tj ET
+1.4 w 0.9 0.5 0 RG 36 493.0480000000003 m 576 493.0480000000003 l S
+BT /F2 9 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 480.0480000000003 Tm (IGNICT) Tj ET
+BT /F1 8.2 Tf 0.4 0.4 0.45 rg 1 0 0 1 505.3488 480.0480000000003 Tm (Aug 2026 - Present) Tj ET
+BT /F3 8.6 Tf 0.05 0.3 0.7 rg 1 0 0 1 36 469.44800000000026 Tm (AI/ML & Software Development Intern) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 457.84800000000024 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 457.84800000000024 Tm (Built applicant-to-opportunity semantic retrieval and profile-aware ranking with Python, sentence-transformers and PostgreSQL/pgvector;) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 446.7600000000002 Tm (measured NDCG@3, MRR and Precision@1 of 1.0 on 32 documented deterministic test cases.) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 435.6720000000002 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 435.6720000000002 Tm (Contributed to Interniate backend migration: Fastify REST APIs, Prisma/PostgreSQL data models, Docker configuration and) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 424.5840000000002 Tm (ATS/resume-intelligence integration, with automated validation.) Tj ET
+BT /F2 10 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 403.49600000000015 Tm (SELECTED ENGINEERING PROJECTS) Tj ET
+1.4 w 0.9 0.5 0 RG 36 398.49600000000015 m 576 398.49600000000015 l S
+BT /F2 8.8 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 385.49600000000015 Tm (Football Intelligence OS) Tj ET
+BT /F3 8.2 Tf 0.05 0.3 0.7 rg 1 0 0 1 144.2496 385.49600000000015 Tm (|  LLM Agent & Tool Integration) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 558.208 385.49600000000015 Tm (2026) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 374.49600000000015 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 374.49600000000015 Tm (Built a grounded AI copilot with typed, permission-checked tool calling, document retrieval, evidence provenance and numeric-claim) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 363.40800000000013 Tm (validation; developed a 12-case live Groq evaluation harness identifying schema, tool-selection and grounding failures.) Tj ET
+BT /F2 8.8 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 349.3200000000001 Tm (Sentinel AI) Tj ET
+BT /F3 8.2 Tf 0.05 0.3 0.7 rg 1 0 0 1 89.4784 349.3200000000001 Tm (|  Compliance Automation Copilot) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 558.208 349.3200000000001 Tm (2026) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 338.3200000000001 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 338.3200000000001 Tm (Implemented database-grounded compliance Q&A using structured context, NVIDIA NIM prompt integration, source/ID validation and) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 327.2320000000001 Tm (deterministic fallback logic; tested provider failure cases with mocks.) Tj ET
+BT /F2 8.8 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 313.14400000000006 Tm (VyaparPulse) Tj ET
+BT /F3 8.2 Tf 0.05 0.3 0.7 rg 1 0 0 1 96.8264 313.14400000000006 Tm (|  Financial Intelligence & Workflow Automation) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 558.208 313.14400000000006 Tm (2026) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 302.14400000000006 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 302.14400000000006 Tm (Integrated ML revenue forecasting and voice-driven transaction entry across frontend/backend workflows for micro-business finance; team) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 291.05600000000004 Tm (reached the Smart India Hackathon 2026 final round.) Tj ET
+BT /F2 8.8 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 276.968 Tm (RaceMind AI) Tj ET
+BT /F3 8.2 Tf 0.05 0.3 0.7 rg 1 0 0 1 96.8088 276.968 Tm (|  Context-Aware AI Assistant) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 558.208 276.968 Tm (2026) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 265.968 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 265.968 Tm (Built FastAPI/PostgreSQL telemetry services and Gemini-backed contextual Q&A with bounded session memory; separated LLM guidance) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 254.88000000000002 Tm (from deterministic strategy logic.) Tj ET
+BT /F2 8.8 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 240.79200000000003 Tm (RailConnect) Tj ET
+BT /F3 8.2 Tf 0.05 0.3 0.7 rg 1 0 0 1 95.3392 240.79200000000003 Tm (|  Deployed Angular Web Application) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 558.208 240.79200000000003 Tm (2026) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 229.79200000000003 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 229.79200000000003 Tm (Developed and publicly deployed a multilingual railway-reservation demo on Vercel; validated user workflows with automated browser tests.) Tj ET
+BT /F2 8.8 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 215.70400000000004 Tm (FortyGuard) Tj ET
+BT /F3 8.2 Tf 0.05 0.3 0.7 rg 1 0 0 1 91.916 215.70400000000004 Tm (|  MCP & API Technical Evaluation) Tj ET
+BT /F1 8 Tf 0.4 0.4 0.45 rg 1 0 0 1 558.208 215.70400000000004 Tm (2026) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 42 204.70400000000004 Tm (-) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 204.70400000000004 Tm (Tested a third-party MCP server with live authenticated Claude Code tool calls; verified tool schemas, REST consistency and validation) Tj ET
+BT /F1 8.4 Tf 0.2 0.2 0.24 rg 1 0 0 1 50 193.61600000000004 Tm (behavior, documenting reproducible contract issues.) Tj ET
+BT /F2 10 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 173.52800000000005 Tm (EDUCATION & LEADERSHIP) Tj ET
+1.4 w 0.9 0.5 0 RG 36 168.52800000000005 m 576 168.52800000000005 l S
+BT /F2 9 Tf 0.1 0.1 0.12 rg 1 0 0 1 36 155.52800000000005 Tm (VIT-AP University) Tj ET
+BT /F1 8.2 Tf 0.4 0.4 0.45 rg 1 0 0 1 521.2978 155.52800000000005 Tm (Expected 2029) Tj ET
+BT /F1 8.6 Tf 0.2 0.2 0.24 rg 1 0 0 1 36 144.92800000000005 Tm (Integrated M.Tech, Computer Science & Engineering \(Core\)) Tj ET
+BT /F1 8.2 Tf 0.4 0.4 0.45 rg 1 0 0 1 36 134.32800000000006 Tm (CSI, VIT-AP: Associate Lead | GDG VIT-AP: AI/ML Team Member) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [218.09599999999998 716 322.23199999999997 726] /Border [0 0 0] /A << /S /URI /URI (mailto:dreamteamoliver@gmail.com) >> >>
+endobj
+9 0 obj
+<< /Type /Annot /Subtype /Link /Rect [338.688 716 415.168 726] /Border [0 0 0] /A << /S /URI /URI (https://github.com/T-Bone47) >> >>
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Link /Rect [431.624 716 555.664 726] /Border [0 0 0] /A << /S /URI /URI (https://asish-engineering-world.vercel.app) >> >>
+endobj
+11 0 obj
+<< /Type /Annot /Subtype /Link /Rect [36 705 174.272 715] /Border [0 0 0] /A << /S /URI /URI (https://www.linkedin.com/in/asish-oliver-56b454324) >> >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000297 00000 n 
+0000009462 00000 n 
+0000009559 00000 n 
+0000009661 00000 n 
+0000009766 00000 n 
+0000009942 00000 n 
+0000010091 00000 n 
+0000010256 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+10424
+%%EOF
