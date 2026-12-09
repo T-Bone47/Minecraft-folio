@@ -1,17 +1,16 @@
 /**
- * Draws the pixel-art cursors the site uses instead of the system pointer.
+ * Draws the Minecraft x Chrome Era pixel-art cursor suite.
  *
  *   node scripts/generate-cursors.mjs
  *
- * Each cursor is 16x16 art scaled by 2 to a 32x32 PNG. 32x32 is the size every
- * browser and OS cursor path is built around, it stays far below the 128px cap
- * that Firefox and Chromium enforce, and it decodes in a few hundred bytes.
- * The art is white with a black outline so it reads on both the dark UI and the
- * bright 3D world, the same way the in-game pointer does.
+ * Each cursor is 16x16 multi-tone pixel art scaled by 2 to a 32x32 PNG.
+ * 32x32 stays far below browser icon caps (128px in Chromium/Firefox) and
+ * decodes instantaneously with crisp pixel-art edges.
  *
- * Set PREVIEW=1 to also write 8x enlargements to the system temp folder.
+ * Set PREVIEW=1 to write 8x enlargements (on dark carbon #171a20) into the OS
+ * temp folder for visual inspection.
  *
- * No dependencies: a small RGBA PNG encoder, like scripts/generate-og.mjs uses.
+ * Zero external dependencies: small RGBA PNG encoder matching scripts/generate-og.mjs.
  */
 
 import { deflateSync } from "node:zlib";
@@ -24,52 +23,144 @@ const GRID = 16;
 const SCALE = 2;
 const SIZE = GRID * SCALE;
 
-const OUTLINE = [0x0b, 0x0b, 0x0f, 242];
-const FILL = [0xf8, 0xf8, 0xf5, 255];
+/** Chrome Era + Minecraft voxel palette. */
+const PALETTE = {
+  K: [0x0b, 0x0c, 0x10, 245], // Obsidian outline
+  W: [0xf1, 0xf5, 0xf9, 255], // Bright chrome specular bevel
+  S: [0xc8, 0xcd, 0xd2, 255], // Brushed chrome silver
+  G: [0x4b, 0x52, 0x5d, 255], // Machine graphite shadow
+  C: [0x22, 0x26, 0x2e, 255], // Carbon grip
+  R: [0xd7, 0x1d, 0x35, 255], // Chrome Era racing red / redstone
+  P: [0xff, 0x4b, 0x62, 255], // Hot redstone glow
+  D: [0x22, 0xd3, 0xee, 255], // Diamond / DRS telemetry cyan
+  L: [0xa5, 0xf3, 0xfc, 255], // Ice diamond glint
+  Y: [0xea, 0xbf, 0x52, 255], // Golden circuit accent
+};
 
-/** Classic arrow: 'X' outline, '#' white fill, '.' transparent. */
+/**
+ * Default cursor: Chrome Era Diamond-Tipped Aero Dart.
+ * Faceted chrome bevels, carbon tail fin, glowing redstone core, ice-diamond tip.
+ * Hotspot [2, 2] lands squarely on the sharp top-left diamond tip.
+ */
 const ARROW = [
-  "X...............",
-  "XX..............",
-  "X#X.............",
-  "X##X............",
-  "X###X...........",
-  "X####X..........",
-  "X#####X.........",
-  "X######X........",
-  "X#######X.......",
-  "X########X......",
-  "X#####XXXX......",
-  "X##X##X.........",
-  "X#X.X##X........",
-  "XX...X##X.......",
-  "......X##X......",
-  ".......XX.......",
+  "KK..............",
+  "KLK.............",
+  "KLDK............",
+  "KWLWK...........",
+  "KWWDWK..........",
+  "KWSWDWK.........",
+  "KWSPRSWK........",
+  "KWWRPRWSK.......",
+  "KWSPRRGGGK......",
+  "KWSSGGGGGGK.....",
+  "KWGKKKKKKKK.....",
+  "KWK.KCSGK.......",
+  "KK...KCRGK......",
+  "......KCRGK.....",
+  ".......KCGK.....",
+  "........KK......",
 ];
 
-/** Open hand for links and buttons, drawn one finger up like a pointing hand. */
-const HAND = [
+/**
+ * Interactive pointer cursor: Chrome-Forged Diamond & Redstone Pickaxe.
+ * Curved voxel pickaxe head tipped in diamond cyan with a glowing redstone
+ * collar and carbon-wrapped racing handle. Hotspot [4, 4] sits on the front tip.
+ */
+const PICKAXE = [
+  ".KKK............",
+  ".KLDKKK.........",
+  "..KDDWWKKK......",
+  "...KSSWWWRKK....",
+  "....KKSSPRSWKK..",
+  "......KSRSWWDKK.",
+  ".......KCSKKDLK.",
+  ".......KCRK.KKK.",
+  "........KCSK....",
+  "........KCRK....",
+  ".........KCSK...",
+  ".........KCRK...",
+  "..........KCSK..",
+  "..........KCRK..",
+  "...........KKK..",
   "................",
-  "....XX..........",
-  "...X##X.........",
-  "...X##X.........",
-  "...X##X.........",
-  "...X##X.........",
-  "...X##X.........",
-  "...X##XXX.......",
-  "...X##X##XX.....",
-  "...X##X##X#X....",
-  "XX.X##X##X#X....",
-  "X#XX#########X..",
-  "X##X#########X..",
-  ".X###########X..",
-  "..X##########X..",
-  "...XXXXXXXXXX...",
+];
+
+/**
+ * Text caret cursor: Telemetry Cyan & Chrome Pixel I-Beam.
+ * Hotspot [15, 16] sits dead center on the 1px spine.
+ */
+const TEXT_BEAM = [
+  "...KKKKKKKKK....",
+  "...KDDWWWDDK....",
+  "...KKKKWKKKK....",
+  "......KWK.......",
+  "......KDK.......",
+  "......KWK.......",
+  "......KDK.......",
+  "......KWK.......",
+  "......KDK.......",
+  "......KWK.......",
+  "......KDK.......",
+  "......KWK.......",
+  "......KDK.......",
+  "...KKKKWKKKK....",
+  "...KDDWWWDDK....",
+  "...KKKKKKKKK....",
+];
+
+/**
+ * Grab / drag / slider cursor: Chrome & Redstone Power Gauntlet.
+ * Diamond-tipped pixel fingers, redstone palm reactor, carbon racing cuff.
+ * Hotspot [16, 16] centered in the palm.
+ */
+const GAUNTLET = [
+  "......KK.KK.....",
+  "....KKLK.KLKK...",
+  "...KLWKWWKWKK...",
+  "...KWSWSWSWDK...",
+  ".KKKWSWSWSWDK...",
+  "KLWKWSWSWSWSK...",
+  "KDWKWWWWWWWWK...",
+  ".KWSWSSSSSSSK...",
+  ".KWWSSSPRRSSK...",
+  "..KWSSSPRRSSK...",
+  "..KWSSSRRRSSK...",
+  "...KSSGGGGSK....",
+  "...KCCCCCCCCK...",
+  "....KCRRRRCK....",
+  "....KKKKKKKK....",
+  "................",
+];
+
+/**
+ * Disabled / blocked cursor: Minecraft Redstone Barrier Cross.
+ * Hotspot [16, 16] centered at the intersection.
+ */
+const DENIED = [
+  "................",
+  ".KKK........KKK.",
+  ".KPKK......KKRK.",
+  ".KPPKK....KKRRK.",
+  "..KPPKK..KKRRK..",
+  "...KPPKKKKRRK...",
+  "....KPPPRRRK....",
+  ".....KPPRRK.....",
+  ".....KPPRRK.....",
+  "....KPPPRRRK....",
+  "...KPPKKKKRRK...",
+  "..KPPKK..KKRRK..",
+  ".KPPKK....KKRRK.",
+  ".KPKK......KKRK.",
+  ".KKK........KKK.",
+  "................",
 ];
 
 const CURSORS = [
   { name: "minecraft-arrow", art: ARROW, hotspot: [2, 2] },
-  { name: "minecraft-hand", art: HAND, hotspot: [8, 2] },
+  { name: "minecraft-hand", art: PICKAXE, hotspot: [4, 2] },
+  { name: "minecraft-text", art: TEXT_BEAM, hotspot: [15, 16] },
+  { name: "minecraft-grab", art: GAUNTLET, hotspot: [16, 16] },
+  { name: "minecraft-denied", art: DENIED, hotspot: [16, 16] },
 ];
 
 const CRC_TABLE = (() => {
@@ -114,7 +205,9 @@ function raster(art, scale, background) {
     for (let col = 0; col < line.length; col++) {
       const cell = line[col];
       if (cell === ".") continue;
-      const [r, g, b, a] = cell === "X" ? OUTLINE : FILL;
+      const rgba = PALETTE[cell];
+      if (!rgba) throw new Error(`Unknown palette key "${cell}" at row ${row}, col ${col}`);
+      const [r, g, b, a] = rgba;
       for (let dy = 0; dy < scale; dy++) {
         for (let dx = 0; dx < scale; dx++) {
           const x = col * scale + dx;
@@ -135,15 +228,15 @@ function encodePng({ side, pixels }) {
   const raw = Buffer.alloc((side * 4 + 1) * side);
   for (let y = 0; y < side; y++) {
     const rowStart = y * (side * 4 + 1);
-    raw[rowStart] = 0; // filter: none
+    raw[rowStart] = 0;
     pixels.copy(raw, rowStart + 1, y * side * 4, (y + 1) * side * 4);
   }
 
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(side, 0);
   ihdr.writeUInt32BE(side, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // colour type: truecolour with alpha
+  ihdr[8] = 8;
+  ihdr[9] = 6;
   ihdr[10] = 0;
   ihdr[11] = 0;
   ihdr[12] = 0;
@@ -171,8 +264,8 @@ for (const cursor of CURSORS) {
 
   if (process.env.PREVIEW) {
     const previewPath = resolve(tmpdir(), `${cursor.name}-preview.png`);
-    // Drawn on the site's dark surface, so the white fill is visible.
-    writeFileSync(previewPath, encodePng(raster(cursor.art, 8, [0x12, 0x12, 0x15])));
+    // Render against Chrome Era carbon surface (#171a20) for visual inspection.
+    writeFileSync(previewPath, encodePng(raster(cursor.art, 8, [0x17, 0x1a, 0x20])));
     console.log(`preview ${previewPath}`);
   }
 }

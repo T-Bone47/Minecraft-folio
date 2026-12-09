@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { seo, siteIdentity } from "@/data/site";
 import { siteConfig, canonicalUrl } from "@/lib/siteMetadata";
 import { MinecraftAtmosphere } from "@/components/ambient/MinecraftAtmosphere";
+import { CursorTelemetryFX } from "@/components/ambient/CursorTelemetryFX";
 import { GlobalQuakeTerminal } from "@/components/cli/GlobalQuakeTerminal";
 import { education } from "@/data/experience";
 // Runs content integrity checks (duplicate slugs, missing status, undeclared
@@ -115,6 +116,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
         />
         <MinecraftAtmosphere />
+        <CursorTelemetryFX />
         <GlobalQuakeTerminal />
         <a
           href="#main-content"

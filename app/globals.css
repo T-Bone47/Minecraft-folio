@@ -38,14 +38,17 @@ body {
 }
 
 /*
- * Pixel-art cursors. 32x32 PNG (16x16 art at 2x) keeps the hotspot exact and
- * stays under every browser's size cap. The keyword after each url() is the
- * fallback when the image cannot load. The whole block is limited to precise
- * pointers, so touch screens keep the system behaviour.
+ * Chrome Era x Minecraft pixel-art cursors. 32x32 PNG (16x16 multi-tone art at 2x)
+ * keeps every hotspot exact and stays well below browser size caps. Each custom
+ * property ends with its semantic keyword fallback, and the whole block applies
+ * only to fine pointers so touch screens keep native behaviour.
  */
 :root {
   --cursor-arrow: url("/cursors/minecraft-arrow.png") 2 2, default;
-  --cursor-hand: url("/cursors/minecraft-hand.png") 8 2, pointer;
+  --cursor-hand: url("/cursors/minecraft-hand.png") 4 2, pointer;
+  --cursor-text: url("/cursors/minecraft-text.png") 15 16, text;
+  --cursor-grab: url("/cursors/minecraft-grab.png") 16 16, grab;
+  --cursor-denied: url("/cursors/minecraft-denied.png") 16 16, not-allowed;
 }
 
 @media (pointer: fine) {
@@ -54,25 +57,48 @@ body {
     cursor: var(--cursor-arrow);
   }
 
-  /* !important is needed because imported voxel styles and Tailwind utilities
-     set cursor: pointer on the same elements. */
+  /* !important overrides Tailwind utilities and imported voxel component styles
+     that set standard cursor: pointer on interactive elements. */
   a,
   button,
   summary,
   label,
   select,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="checkbox"],
+  input[type="radio"],
   [role="button"],
   [role="link"],
   [role="tab"],
   [role="menuitem"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  .mc-btn,
+  .mc-btn-stone,
+  .mc-btn-gold,
+  .mc-btn-emerald,
+  .mc-btn-cyan,
+  .mc-slot,
+  .voxel-btn,
+  .voxel-slot,
   .cursor-pointer {
     cursor: var(--cursor-hand) !important;
   }
 
-  input,
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   textarea,
   [contenteditable="true"] {
-    cursor: text;
+    cursor: var(--cursor-text) !important;
+  }
+
+  input[type="range"],
+  [draggable="true"],
+  .cursor-grab,
+  .cursor-grabbing {
+    cursor: var(--cursor-grab) !important;
   }
 
   button:disabled,
@@ -80,7 +106,7 @@ body {
   select:disabled,
   textarea:disabled,
   [aria-disabled="true"] {
-    cursor: not-allowed !important;
+    cursor: var(--cursor-denied) !important;
   }
 }
 
