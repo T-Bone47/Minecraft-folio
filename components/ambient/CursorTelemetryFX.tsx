@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { advanceEffectAge } from "@/lib/cursorTelemetry";
 
 interface SparkParticle {
   x: number;
@@ -11,6 +12,7 @@ interface SparkParticle {
   color: string;
   age: number;
   life: number;
+  painted: boolean;
   gravity: number;
 }
 
@@ -21,6 +23,7 @@ interface VoxelBurst {
   accent: string;
   age: number;
   life: number;
+  painted: boolean;
   startRadius: number;
   endRadius: number;
 }
@@ -171,7 +174,6 @@ export const CursorTelemetryFX: React.FC = () => {
 
       const rawDt = lastFrameTime ? Math.max(0, now - lastFrameTime) : 16;
       lastFrameTime = now;
-      const ageDt = Math.min(100, rawDt);
       const step = Math.min(34, rawDt) / 16.667;
 
       ctx.clearRect(0, 0, width, height);
@@ -179,12 +181,11 @@ export const CursorTelemetryFX: React.FC = () => {
 
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i];
-        b.age += ageDt;
-        const progress = b.age / b.life;
-        if (progress >= 1) {
+        if (!advanceEffectAge(b, rawDt)) {
           bursts.splice(i, 1);
           continue;
         }
+        const progress = b.age / b.life;
         const eased = 1 - Math.pow(1 - progress, 3);
         const radius = b.startRadius + (b.endRadius - b.startRadius) * eased;
         const arm = Math.max(3, Math.round(6 - progress * 2));
@@ -193,8 +194,7 @@ export const CursorTelemetryFX: React.FC = () => {
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.age += ageDt;
-        if (p.age >= p.life) {
+        if (!advanceEffectAge(p, rawDt)) {
           particles.splice(i, 1);
           continue;
         }
@@ -269,6 +269,7 @@ export const CursorTelemetryFX: React.FC = () => {
           color: palette[Math.floor(Math.random() * palette.length)],
           age: 0,
           life: 240 + Math.random() * 90,
+          painted: false,
           gravity: 0.015,
         });
       }
@@ -292,6 +293,7 @@ export const CursorTelemetryFX: React.FC = () => {
         accent: isDisabled ? "#ff4b62" : isInteractive ? "#eabf52" : "#e8ebed",
         age: 0,
         life: isDisabled ? 180 : 230,
+        painted: false,
         startRadius: isDisabled ? 7 : 6,
         endRadius: isDisabled ? 12 : 18,
       });
@@ -315,6 +317,7 @@ export const CursorTelemetryFX: React.FC = () => {
           color: chipPalette[i % chipPalette.length],
           age: 0,
           life: 260 + Math.random() * 100,
+          painted: false,
           gravity: 0.08,
         });
       }

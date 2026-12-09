@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { advanceEffectAge } from "@/lib/cursorTelemetry";
 
 const publicDir = path.resolve(process.cwd(), "public");
 const cursorDir = path.join(publicDir, "cursors");
@@ -56,4 +57,17 @@ test("CursorTelemetryFX is mounted globally and stays non-blocking, motion-safe,
   assert.ok(fxSource.includes("prefers-reduced-motion: reduce"), "FX must respect reduced motion");
   assert.ok(fxSource.includes("pointerLockElement"), "FX must suspend cleanly during /world pointer lock");
   assert.ok(fxSource.includes("pointer: fine"), "FX must run only on fine pointers");
+});
+
+test("advanceEffectAge paints the first frame even after a stall, then ages in real wall-clock time", () => {
+  const burst = { age: 0, life: 230, painted: false };
+  assert.equal(advanceEffectAge(burst, 500), true, "first frame survives a 500 ms stall so it paints once");
+  assert.equal(burst.painted, true);
+  assert.equal(burst.age, 32);
+  assert.equal(advanceEffectAge(burst, 200), false, "subsequent slow frame expires in real wall-clock time");
+
+  const zeroDeltaFirst = { age: 0, life: 180, painted: false };
+  assert.equal(advanceEffectAge(zeroDeltaFirst, 0), true);
+  assert.equal(zeroDeltaFirst.painted, true);
+  assert.equal(advanceEffectAge(zeroDeltaFirst, 180), false);
 });
