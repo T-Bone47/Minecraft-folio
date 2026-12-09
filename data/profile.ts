@@ -58,8 +58,8 @@ export const profileData: ProfileData = {
   },
   education: {
     institution: "VIT-AP UNIVERSITY",
-    degree: "INTEGRATED M.TECH",
-    specialization: "COMPUTER SCIENCE & ENGINEERING",
+    degree: "INTEGRATED M.TECH (EXPECTED 2029)",
+    specialization: "COMPUTER SCIENCE & ENGINEERING (CORE)",
   },
   focusAreas: [
     "MOTORSPORT SOFTWARE",
@@ -71,18 +71,11 @@ export const profileData: ProfileData = {
   ],
   experience: [
     {
-      title: "Race & Strategy Engineer",
-      company: "Independent Motorsport / eSports",
-      period: "2025 — PRESENT",
-      description:
-        "High-throughput telemetry processing, real-time stint degradation analysis, and automated race engineer decision models.",
-    },
-    {
-      title: "AI / ML Intern",
+      title: "AI/ML & Software Development Intern",
       company: "IGNICT",
-      period: "2026 — PRESENT",
+      period: "Aug 2026 — Present",
       description:
-        "Machine learning pipelines, unsupervised player embeddings, feature engineering, and offline speech-to-text integration.",
+        "Embedding-based semantic retrieval with PostgreSQL/pgvector, deterministic ranking evaluation, and Fastify/Prisma REST APIs.",
     },
   ],
   links: {

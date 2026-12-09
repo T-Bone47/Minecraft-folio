@@ -393,7 +393,7 @@ export const ProfileSpawn: React.FC<ProfileSpawnProps> = ({ onEnterWorld }) => {
                 </div>
                 <div className="truncate">
                   <span className="text-zinc-500">ROLE:</span>{" "}
-                  <span className="text-amber-300">Race & Strategy Engineer</span>
+                  <span className="text-amber-300">Motorsport &amp; AI/ML Engineer</span>
                 </div>
               </div>
             </div>

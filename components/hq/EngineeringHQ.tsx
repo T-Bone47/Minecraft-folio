@@ -46,7 +46,7 @@ export const EngineeringHQ: React.FC<EngineeringHQProps> = ({
   );
   const monitorMat = useMemo(() => getVoxelMaterial("monitor_screen"), []);
 
-  // 1. Career Timeline Canvas Texture (Panel 1: Motorsport)
+  // 1. Project Systems Canvas Texture (Panel 1: Motorsport Telemetry & Simulation)
   const motorsportTimelineTex = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -61,25 +61,25 @@ export const EngineeringHQ: React.FC<EngineeringHQProps> = ({
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "bold 24px monospace";
-      ctx.fillText("2025 - PRESENT", 24, 48);
+      ctx.fillText("PROJECT LABS (2026)", 24, 48);
 
       ctx.fillStyle = chromeEra.white;
       ctx.font = "bold 20px monospace";
-      ctx.fillText("INDEPENDENT MOTORSPORT", 24, 90);
-      ctx.fillText("RACE & STRATEGY ENGINEER", 24, 118);
+      ctx.fillText("MOTORSPORT TELEMETRY", 24, 90);
+      ctx.fillText("& SIMULATION PROJECTS", 24, 118);
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "16px monospace";
-      ctx.fillText("Telemetry pipelines & live", 24, 160);
-      ctx.fillText("stint analytics for sim racing.", 24, 185);
-      ctx.fillText("F1 23/24/25 UDP ingestion.", 24, 210);
+      ctx.fillText("Live F1 telemetry pipeline,", 24, 160);
+      ctx.fillText("quasi-steady lap solver &", 24, 185);
+      ctx.fillText("RaceMind-AI strategy memory.", 24, 210);
 
       ctx.fillStyle = chromeEra.red;
       ctx.fillRect(24, 240, 464, 3);
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "14px monospace";
-      ctx.fillText("STATUS: ACTIVE PRACTICE", 24, 280);
+      ctx.fillText("PERSONAL ENGINEERING LABS", 24, 280);
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -88,7 +88,7 @@ export const EngineeringHQ: React.FC<EngineeringHQProps> = ({
     return tex;
   }, []);
 
-  // 2. Career Timeline Canvas Texture (Panel 2: IGNICT AI/ML)
+  // 2. Career Timeline Canvas Texture (Panel 2: IGNICT Intern)
   const aiTimelineTex = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -103,18 +103,18 @@ export const EngineeringHQ: React.FC<EngineeringHQProps> = ({
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "bold 24px monospace";
-      ctx.fillText("2026 - PRESENT", 24, 48);
+      ctx.fillText("AUG 2026 - PRESENT", 24, 48);
 
       ctx.fillStyle = chromeEra.white;
       ctx.font = "bold 20px monospace";
       ctx.fillText("IGNICT", 24, 90);
-      ctx.fillText("AI / ML INTERN", 24, 118);
+      ctx.fillText("AI/ML & SWE INTERN", 24, 118);
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "16px monospace";
-      ctx.fillText("Predictive architecture &", 24, 160);
-      ctx.fillText("applied machine learning models.", 24, 185);
-      ctx.fillText("FastAPI & PyTorch pipelines.", 24, 210);
+      ctx.fillText("Embedding semantic retrieval,", 24, 160);
+      ctx.fillText("pgvector ranking evaluation &", 24, 185);
+      ctx.fillText("Fastify/Prisma REST APIs.", 24, 210);
 
       ctx.fillStyle = chromeEra.red;
       ctx.fillRect(24, 240, 464, 3);
@@ -145,25 +145,25 @@ export const EngineeringHQ: React.FC<EngineeringHQProps> = ({
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "bold 24px monospace";
-      ctx.fillText("ACADEMIC FOUNDATION", 24, 48);
+      ctx.fillText("EXPECTED 2029", 24, 48);
 
       ctx.fillStyle = chromeEra.white;
       ctx.font = "bold 20px monospace";
       ctx.fillText("VIT-AP UNIVERSITY", 24, 90);
-      ctx.fillText("M.TECH COMP. SCI. & ENGG", 24, 118);
+      ctx.fillText("INTEGRATED M.TECH CSE", 24, 118);
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "16px monospace";
-      ctx.fillText("Distributed systems, software", 24, 160);
-      ctx.fillText("architecture & high-throughput", 24, 185);
-      ctx.fillText("data processing focus.", 24, 210);
+      ctx.fillText("Computer Science & Engineering", 24, 160);
+      ctx.fillText("CSI Associate Lead &", 24, 185);
+      ctx.fillText("GDG VIT-AP AI/ML Member.", 24, 210);
 
       ctx.fillStyle = chromeEra.red;
       ctx.fillRect(24, 240, 464, 3);
 
       ctx.fillStyle = chromeEra.silver;
       ctx.font = "14px monospace";
-      ctx.fillText("PROFILE / OWNER-SUPPLIED", 24, 280);
+      ctx.fillText("RESUME-VERIFIED EDUCATION", 24, 280);
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -297,7 +297,7 @@ export const EngineeringHQ: React.FC<EngineeringHQProps> = ({
 
       {/* 5. Timeline faces the physical east entrance across the open foyer. */}
       <group position={[-4.94, 2.6, 1]} rotation={[0, Math.PI / 2, 0]}>
-        {/* Timeline Panel 1: Independent Motorsport / eSports Engineer */}
+        {/* Timeline Panel 1: Motorsport Telemetry & Simulation Labs */}
         <group position={[-2.8, 0, 0]}>
           <mesh>
             <planeGeometry args={[2.4, 1.6]} />

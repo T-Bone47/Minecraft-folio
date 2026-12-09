@@ -22,6 +22,7 @@ import { useMissionStore } from "@/state/missionStore";
 import { worldSound } from "@/lib/audio";
 import dynamic from "next/dynamic";
 import { HANDOFF_STATION_TITLES, isHandoffStation } from "@/lib/handoff/collaborationStations";
+import { experience, education } from "@/data/experience";
 import {
   FileText,
   Compass,
@@ -1045,55 +1046,44 @@ export const StationModal: React.FC = () => {
             </p>
 
             <div className="space-y-4 mb-6">
-              <div className="p-3 bg-zinc-900/70 border border-sky-600/40">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-xs font-bold text-sky-400 font-mono">
-                    2025 - PRESENT
-                  </span>
-                  <span className="text-[10px] bg-sky-950 px-2 py-0.5 text-sky-300 border border-sky-700 font-mono">
-                    ACTIVE PRACTICE
-                  </span>
+              {experience.map((item) => (
+                <div key={item.id} className="p-3 bg-zinc-900/70 border border-purple-600/40">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="text-xs font-bold text-purple-400 font-mono">
+                      {item.period}
+                    </span>
+                    <span className="text-[10px] bg-purple-950 px-2 py-0.5 text-purple-300 border border-purple-700 font-mono">
+                      INTERNSHIP
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-silkscreen text-zinc-100">
+                    {item.organization} / {item.role}
+                  </h3>
+                  <ul className="text-xs text-zinc-300 font-mono mt-1.5 leading-relaxed space-y-1 list-disc pl-4">
+                    {item.focus.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="text-sm font-silkscreen text-zinc-100">
-                  INDEPENDENT MOTORSPORT / ESPORTS RACE & STRATEGY ENGINEER
-                </h3>
-                <p className="text-xs text-zinc-300 font-mono mt-1 leading-relaxed">
-                  Real-time telemetry ingestion pipelines, predictive stint strategy modelling, and vehicle performance analysis for competitive sim racing championships.
-                </p>
-              </div>
-
-              <div className="p-3 bg-zinc-900/70 border border-purple-600/40">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-xs font-bold text-purple-400 font-mono">
-                    2026 - PRESENT
-                  </span>
-                  <span className="text-[10px] bg-purple-950 px-2 py-0.5 text-purple-300 border border-purple-700 font-mono">
-                    INTERNSHIP
-                  </span>
-                </div>
-                <h3 className="text-sm font-silkscreen text-zinc-100">
-                  IGNICT / AI & MACHINE LEARNING INTERN
-                </h3>
-                <p className="text-xs text-zinc-300 font-mono mt-1 leading-relaxed">
-                  Engineered production AI/ML data pipelines, applied deep learning models, and designed backend prediction microservices with FastAPI and PyTorch.
-                </p>
-              </div>
+              ))}
 
               <div className="p-3 bg-zinc-900/70 border border-emerald-600/40">
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-xs font-bold text-emerald-400 font-mono">
-                    ACADEMIC FOUNDATION
+                    {education.period ?? "ACADEMIC FOUNDATION"}
                   </span>
                   <span className="text-[10px] bg-emerald-950 px-2 py-0.5 text-emerald-300 border border-emerald-700 font-mono">
-                    VIT-AP UNIVERSITY
+                    {education.institution.toUpperCase()}
                   </span>
                 </div>
                 <h3 className="text-sm font-silkscreen text-zinc-100">
-                  M.TECH COMPUTER SCIENCE & ENGINEERING
+                  {education.program}
                 </h3>
-                <p className="text-xs text-zinc-300 font-mono mt-1 leading-relaxed">
-                  Rigorous focus on distributed systems, software engineering patterns, algorithmic optimization, and computational data processing.
-                </p>
+                {education.leadership && (
+                  <p className="text-xs text-zinc-300 font-mono mt-1 leading-relaxed">
+                    {education.leadership}
+                  </p>
+                )}
               </div>
             </div>
 

@@ -10,4 +10,6 @@ export interface ExperienceEntry {
 export interface EducationEntry {
   institution: string;
   program: string;
+  period?: string;
+  leadership?: string;
 }

@@ -2,33 +2,15 @@ import type { ExperienceEntry, EducationEntry } from "@/types/experience";
 
 export const experience: ExperienceEntry[] = [
   {
-    id: "independent-motorsport",
-    organization: "Independent Motorsport / eSports",
-    role: "Race & Strategy Engineer",
-    period: "2025 — PRESENT",
-    focus: [
-      "Proprietary lap simulation",
-      "Race strategy",
-      "Telemetry / data analysis",
-      "Lap performance",
-      "Tyre strategy",
-      "Pit-window analysis",
-      "Translating model outputs into strategy decisions",
-    ],
-    isPersonalProject: false,
-  },
-  {
     id: "ignict",
     organization: "IGNICT",
-    role: "AI / ML Intern",
-    period: "2026 — PRESENT",
+    role: "AI/ML & Software Development Intern",
+    period: "Aug 2026 — Present",
     focus: [
-      "Python",
-      "Data preprocessing",
-      "Model development",
-      "Evaluation",
-      "Testing",
-      "Applied technical problem solving",
+      "Embedding retrieval (sentence-transformers, pgvector)",
+      "Deterministic ranking evaluation (NDCG@3, MRR, Precision@1)",
+      "Interniate backend (Fastify, Prisma, PostgreSQL)",
+      "Docker configuration & automated validation",
     ],
     isPersonalProject: false,
   },
@@ -36,5 +18,7 @@ export const experience: ExperienceEntry[] = [
 
 export const education: EducationEntry = {
   institution: "VIT-AP University",
-  program: "Integrated M.Tech — Computer Science & Engineering",
+  program: "Integrated M.Tech, Computer Science & Engineering (Core)",
+  period: "Expected 2029",
+  leadership: "CSI, VIT-AP: Associate Lead · GDG VIT-AP: AI/ML Team Member",
 };
