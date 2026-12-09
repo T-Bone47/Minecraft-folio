@@ -8,6 +8,7 @@ import { useCameraStore } from "@/state/cameraStore";
 import { useInteractionRegistry } from "@/state/interactionRegistry";
 import { projects } from "@/data/projects";
 import { facilities, getFacilityById } from "@/data/facilities";
+import { roleResumes } from "@/data/roleResumes";
 import { navigationController } from "@/lib/frontierDirector/navigationController";
 import { useXRayStore } from "@/state/xrayStore";
 import { useMultiverseStore } from "@/state/multiverseStore";
@@ -624,6 +625,19 @@ export const WorldCommandPalette: React.FC = () => {
         link.click();
       },
     },
+    ...roleResumes.map((resume) => ({
+      command: resume.id === "ai-ml" ? "/resume-aiml" : "/resume-swe",
+      category: "PROFILE" as const,
+      title: `DOWNLOAD ${resume.shortLabel} (PDF)`,
+      description: `Role-targeted resume for ${resume.roleTarget}`,
+      action: () => {
+        setCommandPaletteOpen(false);
+        const link = document.createElement("a");
+        link.href = resume.pdfHref;
+        link.download = resume.fileName;
+        link.click();
+      },
+    })),
     {
       command: "/work",
       category: "NAVIGATION",

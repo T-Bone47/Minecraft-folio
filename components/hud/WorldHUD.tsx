@@ -7,6 +7,7 @@ import { useWorldStore } from "@/state/worldStore";
 import { useCameraStore } from "@/state/cameraStore";
 import { useSettingsStore } from "@/state/settingsStore";
 import { facilities, getFacilityById } from "@/data/facilities";
+import { roleResumes } from "@/data/roleResumes";
 import { ProjectDirectory } from "./ProjectDirectory";
 import { StationModal } from "./StationModal";
 import { ProfileModal } from "../profile/ProfileModal";
@@ -361,11 +362,23 @@ export const WorldHUD: React.FC = () => {
                 href="/Asish_Oliver_M_Resume.pdf"
                 download="Asish_Oliver_M_Resume.pdf"
                 className="mc-btn px-2.5 py-1.5 text-[10px] flex items-center gap-1.5 text-sky-300 hover:text-white !bg-sky-950/80 border-sky-400 font-bold"
-                title="Download Official Resume (PDF)"
+                title="Download Full Engineering Resume (PDF)"
               >
                 <FileText className="w-3.5 h-3.5 text-sky-400" />
                 <span>RESUME</span>
               </a>
+              {roleResumes.map((resume) => (
+                <a
+                  key={resume.id}
+                  href={resume.pdfHref}
+                  download={resume.fileName}
+                  className="mc-btn px-2 py-1.5 text-[10px] hidden lg:flex items-center gap-1 text-sky-200 hover:text-white !bg-sky-950/60 border-sky-500/70 font-bold"
+                  title={`Download ${resume.shortLabel} (PDF)`}
+                >
+                  <FileText className="w-3 h-3 text-sky-300" />
+                  <span>{resume.id === "ai-ml" ? "AI/ML" : "SWE"}</span>
+                </a>
+              ))}
               <button
                 onClick={() => {
                   worldSound.playClick();

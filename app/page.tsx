@@ -3,6 +3,7 @@ import Link from "next/link";
 import { siteIdentity } from "@/data/site";
 import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
+import { roleResumes } from "@/data/roleResumes";
 import { siteCounts } from "@/lib/siteFacts";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
@@ -162,6 +163,18 @@ export default function HomePage() {
                   <FileText className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                   <span>DOWNLOAD RESUME (PDF)</span>
                 </a>
+                {roleResumes.map((resume) => (
+                  <a
+                    key={resume.id}
+                    href={resume.pdfHref}
+                    download={resume.fileName}
+                    className="voxel-btn voxel-btn-stone h-9 px-3 text-[11px] flex items-center gap-1.5 text-sky-200 hover:text-white shrink-0"
+                    title={`Download ${resume.shortLabel} (PDF)`}
+                  >
+                    <FileText className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                    <span>{resume.shortLabel}</span>
+                  </a>
+                ))}
               </div>
 
               {/* Frontier Evolution Flagship Row */}
@@ -547,12 +560,24 @@ export default function HomePage() {
               </div>
 
               <VoxelCard material="carbon" className="p-4 space-y-2">
-                <div className="font-pixel text-xs text-white mc-text-shadow">
-                  {education.institution}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-pixel text-xs text-white mc-text-shadow">
+                    {education.institution}
+                  </div>
+                  {education.period && (
+                    <VoxelBadge tone="cyan" size="sm">
+                      {education.period}
+                    </VoxelBadge>
+                  )}
                 </div>
                 <div className="text-xs font-mono text-zinc-300">
                   {education.program}
                 </div>
+                {education.leadership && (
+                  <div className="text-[10px] font-mono text-emerald-300">
+                    {education.leadership}
+                  </div>
+                )}
                 <div className="text-[10px] font-mono text-zinc-400 pt-2 border-t border-zinc-800">
                   Focus: Numerical methods, distributed systems, algorithms & real-time computing.
                 </div>

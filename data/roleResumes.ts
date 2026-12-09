@@ -252,6 +252,30 @@ export const roleResumes: RoleResume[] = [
 
 export const roleResumeIds: RoleResumeId[] = roleResumes.map((resume) => resume.id);
 
+const ROLE_ALIASES: Record<string, RoleResumeId> = {
+  "ai-ml": "ai-ml",
+  aiml: "ai-ml",
+  ml: "ai-ml",
+  "software-engineering": "software-engineering",
+  software: "software-engineering",
+  swe: "software-engineering",
+};
+
+/** Resolves a query parameter value (`?role=...`) into a canonical role resume id. */
+export function resolveRoleResumeId(raw?: string | string[] | null): RoleResumeId | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) return undefined;
+  return ROLE_ALIASES[value.trim().toLowerCase()];
+}
+
+/** Places the focused role resume first when a role filter is active. */
+export function orderRoleResumes(focusedId?: RoleResumeId): RoleResume[] {
+  if (!focusedId) return roleResumes;
+  const focused = roleResumes.find((resume) => resume.id === focusedId);
+  if (!focused) return roleResumes;
+  return [focused, ...roleResumes.filter((resume) => resume.id !== focusedId)];
+}
+
 export function getRoleResume(id: string): RoleResume | undefined {
   return roleResumes.find((resume) => resume.id === id);
 }

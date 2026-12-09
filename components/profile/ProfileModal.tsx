@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { profileData } from "@/data/profile";
+import { roleResumes } from "@/data/roleResumes";
 import { worldSound } from "@/lib/audio";
 import { X, ExternalLink, Mail, Github, Linkedin, MapPin, GraduationCap, Wrench, Briefcase, FileText } from "lucide-react";
 
@@ -250,6 +251,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   <FileText className="w-4 h-4 text-sky-400" />
                   <span>RESUME</span>
                 </a>
+              </div>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                {roleResumes.map((resume) => (
+                  <a
+                    key={resume.id}
+                    href={resume.pdfHref}
+                    download={resume.fileName}
+                    onClick={() => worldSound.playClick()}
+                    className="mc-btn p-1.5 text-center text-[9px] font-mono flex items-center justify-center gap-1.5 text-sky-200 hover:text-white !bg-sky-950/40 border-sky-700/70"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-sky-400" />
+                    <span>{resume.shortLabel}</span>
+                  </a>
+                ))}
               </div>
             </div>
           </div>

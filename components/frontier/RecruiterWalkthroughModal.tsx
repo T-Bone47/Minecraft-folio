@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useDigitalTwinStore } from "@/state/digitalTwinStore";
 import { useTrialsStore } from "@/state/trialsStore";
+import { roleResumes } from "@/data/roleResumes";
 import {
   X,
   ChevronRight,
@@ -224,6 +225,19 @@ export function RecruiterWalkthroughModal() {
               </span>
               <ExternalLink className="w-3.5 h-3.5 text-cyan-400" />
             </a>
+            {roleResumes.map((resume) => (
+              <a
+                key={resume.id}
+                href={resume.pdfHref}
+                download={resume.fileName}
+                className="p-2.5 bg-sky-950/40 hover:bg-sky-950/80 border border-sky-700/70 flex items-center justify-between text-sky-200"
+              >
+                <span className="flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-sky-400" /> {resume.shortLabel} (PDF)
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-sky-400" />
+              </a>
+            ))}
           </div>
           <div className="p-2.5 bg-emerald-950/40 border border-emerald-600/40 text-[11px] text-emerald-200">
             <strong>Contact:</strong> Asish Oliver M · Integrated M.Tech (CSE) @ VIT-AP · <a href="mailto:dreamteamoliver@gmail.com" className="underline">dreamteamoliver@gmail.com</a>

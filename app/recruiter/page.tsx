@@ -7,7 +7,10 @@ import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
 import { siteCounts } from "@/lib/siteFacts";
 import { hiringFacts } from "@/data/hiring";
-import { roleResumes } from "@/data/roleResumes";
+import {
+  orderRoleResumes,
+  resolveRoleResumeId,
+} from "@/data/roleResumes";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -59,7 +62,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RecruiterPage() {
+interface RecruiterPageProps {
+  searchParams?: Promise<{ role?: string | string[] }>;
+}
+
+export default async function RecruiterPage({ searchParams }: RecruiterPageProps) {
+  const params = searchParams ? await searchParams : undefined;
+  const focusedRoleId = resolveRoleResumeId(params?.role);
+  const orderedResumes = orderRoleResumes(focusedRoleId);
+  const focusedResume = focusedRoleId ? orderedResumes[0] : undefined;
   const topProjects = projects.slice(0, 3); // Top 3: Live F1 Intelligence, F1 Lap-Time Simulator, RaceMind-AI
 
   return (
@@ -113,7 +124,7 @@ export default function RecruiterPage() {
             </div>
             <div className="mc-slot-box p-2.5">
               <span className="text-zinc-500 block text-[9px] font-pixel uppercase">EDUCATION</span>
-              <strong className="font-pixel text-xs text-white mc-text-shadow">M.Tech CSE</strong>
+              <strong className="font-pixel text-xs text-white mc-text-shadow">M.Tech &apos;29</strong>
             </div>
             <div className="mc-slot-box p-2.5">
               <span className="text-zinc-500 block text-[9px] font-pixel uppercase">FOCUS</span>
@@ -134,17 +145,24 @@ export default function RecruiterPage() {
               <FileText className="w-4 h-4 text-black" />
               <span>EXPORT HIRING COMMITTEE DOSSIER (2-PAGE PDF)</span>
             </Link>
-            {roleResumes.map((resume) => (
-              <a
-                key={resume.id}
-                href={resume.pdfHref}
-                download={resume.fileName}
-                className="mc-btn px-4 py-2 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.3)]"
-              >
-                <FileText className="w-4 h-4 text-sky-200" />
-                <span>{resume.shortLabel} (PDF)</span>
-              </a>
-            ))}
+            {orderedResumes.map((resume) => {
+              const isFocused = focusedRoleId === resume.id;
+              return (
+                <a
+                  key={resume.id}
+                  href={resume.pdfHref}
+                  download={resume.fileName}
+                  className={
+                    isFocused
+                      ? "mc-btn-gold px-4 py-2 text-xs font-pixel flex items-center gap-2 text-white shadow-[0_0_14px_rgba(255,128,0,0.4)]"
+                      : "mc-btn px-4 py-2 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.3)]"
+                  }
+                >
+                  <FileText className="w-4 h-4 text-sky-200" />
+                  <span>{isFocused ? `PRIMARY: ${resume.shortLabel} (PDF)` : `${resume.shortLabel} (PDF)`}</span>
+                </a>
+              );
+            })}
             <a
               href={`mailto:${siteIdentity.social.email}`}
               className="mc-btn-emerald px-4 py-2 text-xs font-pixel flex items-center gap-2"
@@ -206,21 +224,46 @@ export default function RecruiterPage() {
               <FileText className="w-4 h-4 text-[#ff8000]" />
               <span>ROLE-TARGETED RESUMES</span>
             </h2>
-            <span className="font-pixel text-[9px] text-zinc-400 mc-text-shadow">
-              TWO VERSIONS · SAME VERIFIED FACTS
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Link
+                href="/recruiter#role-resumes"
+                className={!focusedRoleId ? "mc-btn-gold px-2.5 py-1 text-[8px] font-pixel" : "mc-btn-stone px-2.5 py-1 text-[8px] font-pixel text-zinc-300"}
+              >
+                ALL ROLES
+              </Link>
+              <Link
+                href="/recruiter?role=ai-ml#role-resumes"
+                className={focusedRoleId === "ai-ml" ? "mc-btn-gold px-2.5 py-1 text-[8px] font-pixel" : "mc-btn-stone px-2.5 py-1 text-[8px] font-pixel text-zinc-300"}
+              >
+                AI/ML FOCUS
+              </Link>
+              <Link
+                href="/recruiter?role=software-engineering#role-resumes"
+                className={focusedRoleId === "software-engineering" ? "mc-btn-gold px-2.5 py-1 text-[8px] font-pixel" : "mc-btn-stone px-2.5 py-1 text-[8px] font-pixel text-zinc-300"}
+              >
+                SWE FOCUS
+              </Link>
+            </div>
           </div>
 
           <p className="text-[11px] text-zinc-400 leading-relaxed max-w-3xl">
-            Each version is written for one role family. Download the one that matches your opening, or take the plain-text
-            copy for an ATS.
+            {focusedResume
+              ? `Prioritizing ${focusedResume.shortLabel} for ${focusedResume.roleTarget}. Switch tabs above or download the plain-text ATS mirror below.`
+              : "Each version is written for one role family. Download the one that matches your opening, or take the plain-text copy for an ATS."}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {roleResumes.map((resume) => (
+            {orderedResumes.map((resume) => {
+              const isFocused = focusedRoleId === resume.id;
+              return (
               <article
                 key={resume.id}
-                className="mc-gui-box p-5 flex flex-col justify-between gap-3 hover:border-[#ff8000] transition-colors"
+                data-role-resume={resume.id}
+                className={
+                  isFocused
+                    ? "mc-gui-box p-5 flex flex-col justify-between gap-3 !border-[#ff8000] shadow-[0_0_20px_rgba(255,128,0,0.25)] transition-colors"
+                    : "mc-gui-box p-5 flex flex-col justify-between gap-3 hover:border-[#ff8000] transition-colors"
+                }
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -228,7 +271,9 @@ export default function RecruiterPage() {
                       {resume.id === "ai-ml" ? <Brain className="w-3 h-3" /> : <Code2 className="w-3 h-3" />}
                       <span>{resume.shortLabel}</span>
                     </span>
-                    <span className="font-pixel text-[8px] text-zinc-500 uppercase">PDF + ATS TEXT</span>
+                    <span className={isFocused ? "font-pixel text-[8px] text-amber-300 uppercase" : "font-pixel text-[8px] text-zinc-500 uppercase"}>
+                      {isFocused ? "SELECTED LINK FOCUS" : "PDF + ATS TEXT"}
+                    </span>
                   </div>
 
                   <h3 className="font-pixel text-[10px] text-white mc-text-shadow leading-relaxed uppercase">
@@ -267,7 +312,8 @@ export default function RecruiterPage() {
                   </a>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -440,12 +486,16 @@ export default function RecruiterPage() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            {roleResumes.map((resume) => (
+            {orderedResumes.map((resume) => (
               <a
                 key={resume.id}
                 href={resume.pdfHref}
                 download={resume.fileName}
-                className="mc-btn px-4 py-2.5 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400"
+                className={
+                  focusedRoleId === resume.id
+                    ? "mc-btn-gold px-4 py-2.5 text-xs font-pixel flex items-center gap-2 text-white"
+                    : "mc-btn px-4 py-2.5 text-xs font-pixel flex items-center gap-2 text-white !bg-sky-700 hover:!bg-sky-600 border-sky-400"
+                }
               >
                 <FileText className="w-4 h-4 text-sky-200" />
                 <span>{resume.shortLabel} (PDF)</span>

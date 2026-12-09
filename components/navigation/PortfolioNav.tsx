@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteIdentity } from "@/data/site";
+import { roleResumes } from "@/data/roleResumes";
 import {
   Box,
   Terminal,
@@ -206,6 +207,20 @@ export const PortfolioNav: React.FC = () => {
                     <FileText className="w-4 h-4 text-sky-400 shrink-0" />
                     <span className="font-pixel text-[11px]">DOWNLOAD RESUME (PDF)</span>
                   </a>
+                  <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                    {roleResumes.map((resume) => (
+                      <a
+                        key={resume.id}
+                        href={resume.pdfHref}
+                        download={resume.fileName}
+                        onClick={() => setMoreOpen(false)}
+                        className="flex items-center justify-center gap-1.5 px-2 py-1.5 border border-zinc-700 hover:border-sky-500 hover:bg-sky-950/50 transition-colors text-sky-300 hover:text-white"
+                      >
+                        <FileText className="w-3 h-3 shrink-0" />
+                        <span className="font-pixel text-[9px] truncate">{resume.shortLabel}</span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -323,6 +338,21 @@ export const PortfolioNav: React.FC = () => {
               </div>
               <span className="text-xs text-zinc-400 font-mono">PDF</span>
             </a>
+
+            <div className="grid grid-cols-2 gap-2">
+              {roleResumes.map((resume) => (
+                <a
+                  key={resume.id}
+                  href={resume.pdfHref}
+                  download={resume.fileName}
+                  onClick={() => setMobileOpen(false)}
+                  className="mc-btn-stone p-2 flex items-center justify-center gap-1.5 text-sky-300 hover:text-white"
+                >
+                  <FileText className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span className="font-pixel text-[10px] truncate">{resume.shortLabel}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       )}
