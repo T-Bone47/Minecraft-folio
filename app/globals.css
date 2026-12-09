@@ -37,6 +37,53 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/*
+ * Pixel-art cursors. 32x32 PNG (16x16 art at 2x) keeps the hotspot exact and
+ * stays under every browser's size cap. The keyword after each url() is the
+ * fallback when the image cannot load. The whole block is limited to precise
+ * pointers, so touch screens keep the system behaviour.
+ */
+:root {
+  --cursor-arrow: url("/cursors/minecraft-arrow.png") 2 2, default;
+  --cursor-hand: url("/cursors/minecraft-hand.png") 8 2, pointer;
+}
+
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: var(--cursor-arrow);
+  }
+
+  /* !important is needed because imported voxel styles and Tailwind utilities
+     set cursor: pointer on the same elements. */
+  a,
+  button,
+  summary,
+  label,
+  select,
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  .cursor-pointer {
+    cursor: var(--cursor-hand) !important;
+  }
+
+  input,
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed !important;
+  }
+}
+
 /* Pixel Typography Utilities */
 .font-pixel {
   font-family: "Press Start 2P", monospace;
