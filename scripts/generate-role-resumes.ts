@@ -164,4 +164,6 @@ function main(): void {
   console.log(`${fullName}: ${(fullPdf.length / 1024).toFixed(1)} KB`);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

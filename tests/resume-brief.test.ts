@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { roleResumes } from "../data/roleResumes";
+import { orderRoleResumes, resolveRoleResumeId, roleResumes } from "../data/roleResumes";
 import { buildRoleResumeText } from "../lib/roleResumeText";
 import { buildResumeText } from "../lib/resumeText";
 import { CLI_COMMANDS } from "../lib/cli/commandRegistry";
@@ -14,7 +14,9 @@ import {
   whoamiLines,
 } from "../lib/resumeBrief";
 import { siteIdentity } from "../data/site";
-import { education } from "../data/experience";
+import { education, experience } from "../data/experience";
+import { hiringFacts } from "../data/hiring";
+import { profileData } from "../data/profile";
 import { projects } from "../data/projects";
 import { siteAssets, siteUrls } from "../data/site";
 
@@ -153,6 +155,57 @@ test("the generic resume text mirror matches the generic PDF", () => {
   assert.ok(text.includes("IGNICT"));
   assert.ok(!text.includes("2021"), "the old 2021 start year must be gone from the mirror too");
   assert.ok(!text.includes("Independent Motorsport"));
+});
+
+test("resolveRoleResumeId and orderRoleResumes prioritize the requested role", () => {
+  assert.equal(resolveRoleResumeId("ai-ml"), "ai-ml");
+  assert.equal(resolveRoleResumeId("AIML"), "ai-ml");
+  assert.equal(resolveRoleResumeId("swe"), "software-engineering");
+  assert.equal(resolveRoleResumeId(["software-engineering"]), "software-engineering");
+  assert.equal(resolveRoleResumeId("unknown"), undefined);
+
+  assert.deepEqual(
+    orderRoleResumes("software-engineering").map((r) => r.id),
+    ["software-engineering", "ai-ml"]
+  );
+  assert.deepEqual(
+    orderRoleResumes(undefined).map((r) => r.id),
+    ["ai-ml", "software-engineering"]
+  );
+});
+
+test("site experience, profile, and hiring logistics align with IGNICT and Expected 2029", () => {
+  assert.equal(experience.length, 1);
+  assert.equal(experience[0].organization, "IGNICT");
+  assert.match(experience[0].period, /Aug 2026/);
+  assert.equal(education.period, "Expected 2029");
+
+  assert.equal(profileData.experience.length, 1);
+  assert.equal(profileData.experience[0].company, "IGNICT");
+  assert.match(profileData.education.degree, /EXPECTED 2029/);
+
+  const availability = hiringFacts.find((fact) => fact.label === "Availability")?.value ?? "";
+  assert.match(availability, /internships/i);
+  assert.ok(!/full-time/i.test(availability), "availability must match internship resumes");
+
+  const graduation = hiringFacts.find((fact) => fact.label === "Expected graduation")?.value ?? "";
+  assert.equal(graduation, "Expected 2029");
+});
+
+test("role-targeted PDFs are surfaced across navigation, walkthrough, and HUD", () => {
+  const nav = fs.readFileSync(path.resolve(process.cwd(), "components/navigation/PortfolioNav.tsx"), "utf-8");
+  const hud = fs.readFileSync(path.resolve(process.cwd(), "components/hud/WorldHUD.tsx"), "utf-8");
+  const walkthrough = fs.readFileSync(
+    path.resolve(process.cwd(), "components/frontier/RecruiterWalkthroughModal.tsx"),
+    "utf-8"
+  );
+  const recruiterPage = fs.readFileSync(path.resolve(process.cwd(), "app/recruiter/page.tsx"), "utf-8");
+
+  assert.ok(nav.includes("roleResumes"));
+  assert.ok(hud.includes("roleResumes"));
+  assert.ok(walkthrough.includes("roleResumes"));
+  assert.ok(recruiterPage.includes("resolveRoleResumeId"));
+  assert.ok(recruiterPage.includes("orderRoleResumes"));
 });
 
 function riskStackLine(): string[] {

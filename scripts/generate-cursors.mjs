@@ -19,9 +19,9 @@ import { dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-const GRID = 16;
-const SCALE = 2;
-const SIZE = GRID * SCALE;
+export const GRID = 16;
+export const SCALE = 2;
+export const SIZE = GRID * SCALE;
 
 /** Chrome Era + Minecraft voxel palette. */
 const PALETTE = {
@@ -155,7 +155,7 @@ const DENIED = [
   "................",
 ];
 
-const CURSORS = [
+export const CURSORS = [
   { name: "minecraft-arrow", art: ARROW, hotspot: [2, 2] },
   { name: "minecraft-hand", art: PICKAXE, hotspot: [4, 2] },
   { name: "minecraft-text", art: TEXT_BEAM, hotspot: [15, 16] },
@@ -189,7 +189,7 @@ function chunk(type, data) {
 }
 
 /** RGBA pixels for one art grid at `scale` pixels per art cell. */
-function raster(art, scale, background) {
+export function raster(art, scale, background) {
   const side = art.length * scale;
   const pixels = Buffer.alloc(side * side * 4);
   if (background) {
@@ -224,7 +224,7 @@ function raster(art, scale, background) {
   return { side, pixels };
 }
 
-function encodePng({ side, pixels }) {
+export function encodePng({ side, pixels }) {
   const raw = Buffer.alloc((side * 4 + 1) * side);
   for (let y = 0; y < side; y++) {
     const rowStart = y * (side * 4 + 1);
@@ -249,23 +249,29 @@ function encodePng({ side, pixels }) {
   ]);
 }
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = resolve(root, "public/cursors");
-mkdirSync(outDir, { recursive: true });
+function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const outDir = resolve(root, "public/cursors");
+  mkdirSync(outDir, { recursive: true });
 
-for (const cursor of CURSORS) {
-  if (cursor.art.length !== GRID || cursor.art.some((row) => row.length !== GRID)) {
-    throw new Error(`${cursor.name} must be a ${GRID}x${GRID} grid`);
-  }
-  const png = encodePng(raster(cursor.art, SCALE));
-  const outPath = resolve(outDir, `${cursor.name}.png`);
-  writeFileSync(outPath, png);
-  console.log(`${cursor.name}.png ${SIZE}x${SIZE} hotspot ${cursor.hotspot.join(" ")} (${png.length} bytes)`);
+  for (const cursor of CURSORS) {
+    if (cursor.art.length !== GRID || cursor.art.some((row) => row.length !== GRID)) {
+      throw new Error(`${cursor.name} must be a ${GRID}x${GRID} grid`);
+    }
+    const png = encodePng(raster(cursor.art, SCALE));
+    const outPath = resolve(outDir, `${cursor.name}.png`);
+    writeFileSync(outPath, png);
+    console.log(`${cursor.name}.png ${SIZE}x${SIZE} hotspot ${cursor.hotspot.join(" ")} (${png.length} bytes)`);
 
-  if (process.env.PREVIEW) {
-    const previewPath = resolve(tmpdir(), `${cursor.name}-preview.png`);
-    // Render against Chrome Era carbon surface (#171a20) for visual inspection.
-    writeFileSync(previewPath, encodePng(raster(cursor.art, 8, [0x17, 0x1a, 0x20])));
-    console.log(`preview ${previewPath}`);
+    if (process.env.PREVIEW) {
+      const previewPath = resolve(tmpdir(), `${cursor.name}-preview.png`);
+      // Render against Chrome Era carbon surface (#171a20) for visual inspection.
+      writeFileSync(previewPath, encodePng(raster(cursor.art, 8, [0x17, 0x1a, 0x20])));
+      console.log(`preview ${previewPath}`);
+    }
   }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
 }

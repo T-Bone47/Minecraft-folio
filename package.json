@@ -13,6 +13,7 @@
     "verify:prod": "node scripts/verify-production.mjs",
     "lint": "eslint .",
     "resume:build": "tsx scripts/generate-role-resumes.ts",
+    "assets:verify": "tsx scripts/verify-generated-assets.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/**/*.test.ts",
     "sourcecore:build": "node scripts/sourcecore/build-capsules.mjs",

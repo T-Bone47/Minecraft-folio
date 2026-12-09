@@ -36,6 +36,8 @@ jobs:
         run: npm run lint
       - name: Behavioral tests
         run: npm test
+      - name: Verify generated resumes and cursors
+        run: npm run assets:verify
       - name: Dependency audit
         run: npm audit --audit-level=high
       - name: Production build
