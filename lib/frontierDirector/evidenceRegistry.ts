@@ -157,8 +157,8 @@ export const evidenceRecords: Record<string, EvidenceRecord> = {
             fileName: "drive.ts",
             filePath: "lib/frontier/drive.ts",
             language: "typescript",
-            startLine: 43,
-            endLine: 61,
+            startLine: 64,
+            endLine: 90,
             code: `export function stepDrive(previous: DriveState, input: DriveInput, dt = FIXED_DT): {
     state: DriveState;
     sample: TelemetrySample;
@@ -166,19 +166,32 @@ export const evidenceRecords: Record<string, EvidenceRecord> = {
     const s = { ...previous, sectors: [...previous.sectors] };
     dt = clamp(dt, 0, 1 / 30);
     if (!s.completed) {
-        const throttle = clamp(input.throttle, -1, 1), brake = clamp(input.brake, 0, 1);
-        s.throttle = throttle; s.brake = brake;
-        s.steering += (clamp(input.steering, -1, 1) * 0.55 / (1 + Math.abs(s.speed) * 0.025) - s.steering) * Math.min(1, dt * 9);
+        const throttle = clamp(input.throttle, -1, 1), brake = clamp(input.brake, 0, 1); s.throttle=throttle;s.brake=brake;
+        s.steering += steeringTravel(s.steering, clamp(input.steering, -1, 1) * steeringLock(s.speed), s.speed, dt);
         const drag = 0.015 * s.speed * Math.abs(s.speed) + 0.35 * Math.sign(s.speed);
         s.speed = clamp(s.speed + (throttle * 8 - drag) * dt, -5, 22);
         s.speed = Math.sign(s.speed) * Math.max(0, Math.abs(s.speed) - brake * 18 * dt);
-        s.yaw += s.speed / 2.8 * Math.tan(s.steering) * dt;
+        s.yaw += s.speed / WHEELBASE * Math.tan(s.steering) * dt;
         s.x += Math.sin(s.yaw) * s.speed * dt;
-        s.z += Math.cos(s.yaw) * s.speed * dt;`,
+        s.z += Math.cos(s.yaw) * s.speed * dt;
+        const radius = Math.hypot(s.x, s.z), safeRadius = clamp(radius, TRACK_RADIUS - TRACK_HALF_WIDTH + 0.8, TRACK_RADIUS + TRACK_HALF_WIDTH - 0.8);
+        if (radius !== safeRadius) {
+            s.x *= safeRadius / radius;
+            s.z *= safeRadius / radius;
+            // One crash per contact, not one per frame: a held key must not stop the car dead.
+            if (!s.wallContact) {
+                s.speed *= WALL_CONTACT_SPEED;
+                s.collisions++;
+            }
+            s.wallContact = true;
+        }
+        else
+            s.wallContact = false;`,
             annotations: [
-              { line: 49, note: "Speed-dependent steering damping simulates high-speed steering resistance." },
-              { line: 50, note: "Quadratic aero drag plus constant rolling friction coefficient." },
-              { line: 53, note: "Bicycle model yaw rate derived from wheelbase (2.8m) and steering angle." },
+              { line: 72, note: "Steering is rate-limited and speed-scaled: a tap gives partial lock, a hold builds more, and full lock shrinks with speed." },
+              { line: 73, note: "Quadratic aero drag plus constant rolling friction coefficient." },
+              { line: 76, note: "Bicycle model yaw rate derived from wheelbase (2.8m) and steering angle." },
+              { line: 84, note: "Barrier contact is counted once per contact and damps speed once, so holding a key does not stall the car." },
             ],
           },
           {
@@ -340,7 +353,7 @@ export const evidenceRecords: Record<string, EvidenceRecord> = {
             fileName: "drive.ts",
             relativePath: "lib/frontier/drive.ts",
             repoUrl: "https://github.com/T-Bone47/Minecraft-folio/blob/codex/release-candidate-2026-11-08/lib/frontier/drive.ts",
-            lines: "L1-L104",
+            lines: "L1-L130",
             purpose: "Authoritative 60 Hz point-mass physics solver, friction limits, boundary clamping.",
             provenance: "REAL_PROJECT_SOURCE",
           },

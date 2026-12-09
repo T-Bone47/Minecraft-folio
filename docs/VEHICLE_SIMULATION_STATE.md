@@ -49,10 +49,14 @@ while (accumulator >= FIXED_DT) {
 }
 ```
 
-### 3.2 Speed-Sensitive Steering Attenuation
-High-speed steering sensitivity is damped to simulate pneumatic trail and prevent high-speed snap oversteer:
-$$\delta_{\text{target}} = \frac{\delta_{\text{input}} \cdot 0.55}{1 + |v| \cdot 0.025}$$
-$$\delta_{t+1} = \delta_t + (\delta_{\text{target}} - \delta_t) \cdot \min(1, 9 \Delta t)$$
+### 3.2 Speed-Scaled Lock and Rate-Limited Steering
+Full lock shrinks with speed, so the yaw response stays similar at every speed and the car cannot snap across the track at top speed:
+$$\delta_{\text{target}} = \frac{\delta_{\text{input}} \cdot 0.55}{1 + |v| \cdot 0.09}$$
+
+Lock at 0, 5, 13 and 22 m/s is 31.5°, 21.7°, 14.5° and 10.6°. The wheel then travels toward that target at a limited rate, so a tap gives partial lock and a hold builds more:
+$$\delta_{t+1} = \delta_t + \text{clamp}\left(\delta_{\text{target}} - \delta_t, -r \Delta t, r \Delta t\right)$$
+
+Where $r$ is $1.8 / (1 + 0.05|v|)$ rad/s while the driver applies lock, and $3.4$ rad/s while the driver releases lock or steers the other way. The quicker return keeps a counter-steer immediate.
 
 ### 3.3 Longitudinal Forces & Drag
 Total longitudinal acceleration combines engine tractive effort, aerodynamic drag, and rolling resistance:
@@ -78,9 +82,11 @@ $$r_{\text{safe}} = \text{clamp}\left(\sqrt{x^2 + z^2}, R - w + 0.8, R + w - 0.8
 When the vehicle breaches track limits:
 1. Coordinates are projected back to $r_{\text{safe}}$:
    $$x \leftarrow x \cdot \frac{r_{\text{safe}}}{r}, \quad z \leftarrow z \cdot \frac{r_{\text{safe}}}{r}$$
-2. Speed is degraded by a curb friction factor:
+2. On the first frame of the contact, speed is degraded by a curb friction factor:
    $$v \leftarrow v \cdot 0.75$$
 3. The collision counter increments, invalidating qualifying lap status.
+
+While the chassis stays against the barrier (`wallContact = true`), later frames only project the position. They do not damp speed again and do not add collisions. A held steering or throttle key therefore slides the car along the barrier instead of stopping it dead.
 
 ---
 

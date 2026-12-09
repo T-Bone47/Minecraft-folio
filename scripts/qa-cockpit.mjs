@@ -39,8 +39,12 @@ try{
   await page.keyboard.press('c');await wait(250);
   assert.deepEqual(await page.$eval('[data-testid=drive-state]',e=>({x:e.dataset.x,z:e.dataset.z,speed:e.dataset.speed})),pose);
   assert.equal(await page.$eval('[data-testid=cockpit-instruments]',e=>e.dataset.camera),'cockpit');
-  await page.keyboard.down('d');await wait(600);await page.keyboard.up('d');
-  assert.ok(+(await page.$eval('[data-testid=cockpit-instruments]',e=>e.dataset.steering))>0);
+  await page.keyboard.down('d');await wait(600);
+  const heldSteering=+(await page.$eval('[data-testid=cockpit-instruments]',e=>e.dataset.steering));
+  assert.ok(heldSteering>0,'steering must register while the key is held');
+  await page.keyboard.up('d');
+  await page.waitForFunction(()=>Math.abs(+document.querySelector('[data-testid=cockpit-instruments]').dataset.steering)<0.01,{timeout:5000});
+  assert.ok(heldSteering<0.56,'held steering stays inside the documented lock');
   await page.screenshot({path:'docs/screenshots/cockpit-2-stationary.png'});
   await page.setViewport({width:390,height:844});await wait(400);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

@@ -27,7 +27,7 @@ export const DriveableF1Car: React.FC = () => {
  const frontLeftWheelRef=useRef<THREE.Group>(null),frontRightWheelRef=useRef<THREE.Group>(null);
  const rearLeftWheelRef=useRef<THREE.Mesh>(null),rearRightWheelRef=useRef<THREE.Mesh>(null),flWheelMeshRef=useRef<THREE.Mesh>(null),frWheelMeshRef=useRef<THREE.Mesh>(null);
  const sim=useRef(newDrive()),samples=useRef<TelemetrySample[]>([]),accumulator=useRef(0),tick=useRef(0);
- const cameraTarget=useRef(new THREE.Vector3()),cameraLook=useRef(new THREE.Vector3());
+ const cameraTarget=useRef(new THREE.Vector3()),cameraLook=useRef(new THREE.Vector3()),cameraLookSmooth=useRef(new THREE.Vector3()),lookReady=useRef(false);
  useEffect(()=>{if(!isDriving)return;const c=camera as THREE.PerspectiveCamera;const fov=c.fov,near=c.near;return()=>{c.fov=fov;c.near=near;c.updateProjectionMatrix();};},[camera,isDriving]);
  const keys=useRef({forward:false,backward:false,left:false,right:false,handbrake:false});
  const carbonMat=getVoxelMaterial("chrome_carbon"),silverMat=getVoxelMaterial("chrome_polished"),redMat=getVoxelMaterial("chrome_red"),tireMat=getVoxelMaterial("tire_black"),rimMat=getVoxelMaterial("curb_white");
@@ -39,7 +39,7 @@ export const DriveableF1Car: React.FC = () => {
   useCameraStore.getState().setTargetTransform([free.x,y,free.z],[s.x,y,s.z]);
   useDriveStore.getState().clearExit();clearKeys();worldSound.stopDrivingEngine();
  },[clearKeys]);
- useEffect(()=>{ if(!isDriving)return;sim.current=newDrive();samples.current=[];tick.current=0;accumulator.current=0;clearKeys();useDriveStore.getState().publish(sim.current);worldSound.startDrivingEngine();return ()=>worldSound.stopDrivingEngine(); },[isDriving,resetToken,clearKeys]);
+ useEffect(()=>{ if(!isDriving)return;sim.current=newDrive();samples.current=[];tick.current=0;accumulator.current=0;lookReady.current=false;clearKeys();useDriveStore.getState().publish(sim.current);worldSound.startDrivingEngine();return ()=>worldSound.stopDrivingEngine(); },[isDriving,resetToken,clearKeys]);
  useEffect(()=>{
   if(!isDriving)return;
   const down=(e:KeyboardEvent)=>{if(typingTarget(e.target)||gameplayBlocked())return;
@@ -84,7 +84,11 @@ export const DriveableF1Car: React.FC = () => {
   carGroupRef.current.updateMatrixWorld(true);
   const target=cameraTarget.current.set(0,cockpit?1.04+config.seat:2.8,cockpit?-.48:-4.8);carGroupRef.current.localToWorld(target);
   const look=cameraLook.current.set(0,cockpit?.88:1,8);carGroupRef.current.localToWorld(look);
-  camera.position.lerp(target,cockpit||useWorldStore.getState().reducedMotion?1:1-Math.exp(-12*delta));camera.lookAt(look);  worldSound.updateDrivingEngine(Math.abs(s.speed)/22,s.throttle);
+  const reduced=useWorldStore.getState().reducedMotion;
+  camera.position.lerp(target,cockpit||reduced?1:1-Math.exp(-12*delta));
+  const smoothLook=cameraLookSmooth.current;
+  if(!lookReady.current){smoothLook.copy(look);lookReady.current=true;}else smoothLook.lerp(look,cockpit||reduced?1:1-Math.exp(-8*delta));
+  camera.lookAt(smoothLook);  worldSound.updateDrivingEngine(Math.abs(s.speed)/22,s.throttle);
  });
  if(!isDriving)return null;
   return (
