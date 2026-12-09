@@ -1,15 +1,33 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, Send } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Linkedin,
+  Loader2,
+  Mail,
+  Send,
+} from "lucide-react";
+import { siteIdentity } from "@/data/site";
 import {
   CONTACT_LIMITS,
+  buildContactDraft,
   buildMailtoHref,
   validateContactSubmission,
   type ContactErrors,
 } from "@/lib/contactForm";
 
 type Status = "idle" | "sending" | "sent" | "unsent";
+
+export interface ContactFormProps {
+  /** Whether server-side mail delivery (RESEND_API_KEY) is configured. */
+  mailConfigured?: boolean;
+}
 
 const EMPTY_FIELDS = {
   name: "",
@@ -19,17 +37,162 @@ const EMPTY_FIELDS = {
   website: "",
 };
 
+interface DirectFallbackActionsProps {
+  mailtoHref: string;
+  draftText?: string;
+  hasDraft?: boolean;
+  emailAddress?: string;
+  linkedinUrl?: string;
+}
+
 /**
- * Contact form. It validates with the same module the route handler uses, and
- * falls back to a pre-filled mailto whenever the backend cannot deliver, so a
- * message is never silently lost.
+ * Copies text via the async Clipboard API and falls back to an off-screen
+ * textarea selection when clipboard permissions reject (e.g. restricted frames
+ * or strict browser policies).
  */
-export function ContactForm() {
+async function copyWithFallback(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy selection copy.
+  }
+
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Shared direct email, clipboard, and LinkedIn fallback controls. */
+function DirectFallbackActions({
+  mailtoHref,
+  draftText,
+  hasDraft = false,
+  emailAddress = siteIdentity.social.email,
+  linkedinUrl = siteIdentity.social.linkedin,
+}: DirectFallbackActionsProps) {
+  const [copiedTarget, setCopiedTarget] = useState<"email" | "draft" | null>(null);
+  const [manualCopyValue, setManualCopyValue] = useState<string | null>(null);
+
+  async function copyText(text: string, target: "email" | "draft") {
+    const ok = await copyWithFallback(text);
+    if (ok) {
+      setManualCopyValue(null);
+      setCopiedTarget(target);
+      setTimeout(() => setCopiedTarget((prev) => (prev === target ? null : prev)), 2200);
+      return;
+    }
+    setCopiedTarget(null);
+    setManualCopyValue(text);
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <a
+          href={mailtoHref}
+          className="mc-btn-emerald inline-flex items-center gap-2 px-3.5 py-2 text-[10px] font-pixel"
+        >
+          <Mail className="w-3.5 h-3.5" />
+          <span>OPEN IN EMAIL APP</span>
+          <ArrowRight className="w-3 h-3" />
+        </a>
+
+        <button
+          type="button"
+          onClick={() => copyText(emailAddress, "email")}
+          className="mc-btn-stone inline-flex items-center gap-2 px-3.5 py-2 text-[10px] font-pixel"
+        >
+          {copiedTarget === "email" ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <span>EMAIL COPIED</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3.5 h-3.5" />
+              <span>COPY EMAIL</span>
+            </>
+          )}
+        </button>
+
+        <a
+          href={linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mc-btn-stone inline-flex items-center gap-2 px-3.5 py-2 text-[10px] font-pixel !border-cyan-700 text-cyan-200"
+        >
+          <Linkedin className="w-3.5 h-3.5 text-cyan-400" />
+          <span>MESSAGE ON LINKEDIN</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+
+        {hasDraft && draftText && (
+          <button
+            type="button"
+            onClick={() => copyText(draftText, "draft")}
+            className="mc-btn-stone inline-flex items-center gap-2 px-3.5 py-2 text-[10px] font-pixel"
+          >
+            {copiedTarget === "draft" ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <span>DRAFT COPIED</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>COPY NOTE</span>
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
+      {manualCopyValue && (
+        <div className="mc-slot-box p-2.5 text-[11px] text-zinc-300 space-y-1">
+          <span className="text-[10px] text-zinc-400 block">
+            Clipboard access is blocked here — press Ctrl+C / Cmd+C to copy:
+          </span>
+          <input
+            type="text"
+            readOnly
+            value={manualCopyValue}
+            onFocus={(e) => e.currentTarget.select()}
+            className="w-full bg-[#09090b] border border-zinc-700 px-2 py-1 text-xs text-emerald-300 font-mono select-all"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Contact panel. When server-side mail delivery is unconfigured, presents a
+ * direct email and LinkedIn handoff composer with no failed POST or error state.
+ * When configured, submits to /api/contact and keeps the same fallbacks ready
+ * if delivery fails at runtime.
+ */
+export function ContactForm({ mailConfigured = true }: ContactFormProps) {
   const [fields, setFields] = useState(EMPTY_FIELDS);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [notice, setNotice] = useState<string | null>(null);
   const [fallback, setFallback] = useState<string | null>(null);
+  const [fallbackChannels, setFallbackChannels] = useState<{ email?: string; linkedin?: string }>({});
 
   const update = (key: keyof typeof EMPTY_FIELDS) => (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -39,6 +202,7 @@ export function ContactForm() {
     event.preventDefault();
     setNotice(null);
     setFallback(null);
+    setFallbackChannels({});
 
     const validation = validateContactSubmission(fields);
     if (!validation.ok) {
@@ -61,6 +225,8 @@ export function ContactForm() {
         errors?: ContactErrors;
         message?: string;
         fallback?: string;
+        email?: string;
+        linkedin?: string;
       };
 
       if (response.ok && data.ok) {
@@ -76,17 +242,102 @@ export function ContactForm() {
       }
 
       setStatus("unsent");
-      setNotice(data.message ?? "The form could not deliver that message just now.");
+      setNotice(data.message ?? "Web-form delivery is unavailable right now.");
       setFallback(data.fallback ?? buildMailtoHref(fields));
+      setFallbackChannels({ email: data.email, linkedin: data.linkedin });
     } catch {
       setStatus("unsent");
-      setNotice("The form could not reach the server.");
+      setNotice("The web form could not reach the server.");
       setFallback(buildMailtoHref(fields));
     }
   }
 
   const fieldClass =
     "w-full bg-[#101115] border-2 border-[#262A31] focus:border-[#ff8000] outline-none px-3 py-2 text-xs text-white font-mono";
+
+  const draft = buildContactDraft(fields);
+  const hasDraft = Boolean(fields.name.trim() || fields.organisation.trim() || fields.message.trim());
+
+  if (!mailConfigured) {
+    return (
+      <section aria-label="Direct contact channels" className="mc-gui-box p-6 sm:p-8 space-y-5 font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121214] pb-3">
+          <div className="flex items-center gap-2">
+            <Mail className="w-4 h-4 text-emerald-400" />
+            <h2 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow uppercase">
+              DIRECT EMAIL &amp; LINKEDIN REACH-OUT
+            </h2>
+          </div>
+          <span className="font-pixel text-[9px] text-cyan-300 bg-cyan-950/70 px-2 py-0.5 border border-cyan-800 uppercase">
+            DIRECT CHANNELS
+          </span>
+        </div>
+
+        <div className="mc-slot-box p-3.5 border-cyan-800/80 space-y-1.5">
+          <p className="text-xs text-cyan-100 leading-relaxed">
+            Reach out directly via <strong className="text-white">{siteIdentity.social.email}</strong> or{" "}
+            <strong className="text-white">LinkedIn</strong>—web-form relay is intentionally off on this deployment so no message can fail or get lost.
+          </p>
+          <p className="text-[11px] text-zinc-400">
+            Optional: draft your note below to pre-fill your email client or copy it straight into LinkedIn.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="space-y-1 block">
+            <span className="font-pixel text-[9px] text-zinc-400 uppercase block">Your name (optional)</span>
+            <input
+              type="text"
+              name="name"
+              value={fields.name}
+              onChange={update("name")}
+              autoComplete="name"
+              maxLength={CONTACT_LIMITS.nameMax}
+              className={fieldClass}
+              placeholder="Priya Raman"
+            />
+          </label>
+
+          <label className="space-y-1 block">
+            <span className="font-pixel text-[9px] text-zinc-400 uppercase block">Company / team (optional)</span>
+            <input
+              type="text"
+              name="organisation"
+              value={fields.organisation}
+              onChange={update("organisation")}
+              autoComplete="organization"
+              maxLength={CONTACT_LIMITS.organisationMax}
+              className={fieldClass}
+              placeholder="Team, school or organisation"
+            />
+          </label>
+        </div>
+
+        <label className="space-y-1 block">
+          <span className="font-pixel text-[9px] text-zinc-400 uppercase block">Quick note (optional)</span>
+          <textarea
+            name="message"
+            value={fields.message}
+            onChange={update("message")}
+            rows={4}
+            maxLength={CONTACT_LIMITS.messageMax}
+            className={`${fieldClass} resize-y`}
+            placeholder="Role, team, or question — pre-fills your email or copies for LinkedIn"
+          />
+        </label>
+
+        <DirectFallbackActions
+          mailtoHref={buildMailtoHref(fields)}
+          draftText={draft.clipboardText}
+          hasDraft={hasDraft}
+        />
+
+        <p className="text-[10px] text-zinc-500 leading-relaxed">
+          Direct inbox: {siteIdentity.social.email} · Typical response within 24 hours.
+        </p>
+      </section>
+    );
+  }
 
   if (status === "sent") {
     return (
@@ -213,17 +464,17 @@ export function ContactForm() {
       )}
 
       {status === "unsent" && (
-        <div className="mc-slot-box p-3 space-y-2 border-amber-700">
-          <p className="text-[11px] text-amber-300 flex items-start gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-            <span>{notice} Your message is still in this form — use the link below and it opens in your mail app, already filled in.</span>
+        <div className="mc-slot-box p-3.5 space-y-3 border-cyan-800">
+          <p className="text-[11px] text-cyan-100 leading-relaxed">
+            {notice} Your draft is still here—open it in your email app, copy the email address, or message directly on LinkedIn.
           </p>
-          {fallback && (
-            <a href={fallback} className="mc-btn-gold inline-flex items-center gap-2 px-3 py-2 text-[10px] font-pixel">
-              <span>OPEN IN MAIL APP</span>
-              <ArrowRight className="w-3 h-3" />
-            </a>
-          )}
+          <DirectFallbackActions
+            mailtoHref={fallback ?? buildMailtoHref(fields)}
+            draftText={draft.clipboardText}
+            hasDraft={hasDraft}
+            emailAddress={fallbackChannels.email}
+            linkedinUrl={fallbackChannels.linkedin}
+          />
         </div>
       )}
 

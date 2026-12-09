@@ -22,6 +22,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Contact & Communication Uplink — Asish Oliver M",
   description:
@@ -29,13 +31,15 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  const mailConfigured = Boolean(process.env.RESEND_API_KEY?.trim());
+
   return (
     <div className="min-h-screen bg-transparent text-[#f4f4f5] font-sans selection:bg-[#ff8000] selection:text-black">
       <PortfolioNav />
 
       {/* Redstone Status Bar */}
       <RedstoneStatusBar
-        status="REDSTONE TRANSMITTER: ACTIVE"
+        status={mailConfigured ? "REDSTONE TRANSMITTER: ACTIVE" : "DIRECT UPLINK: EMAIL & LINKEDIN"}
         location="TRICHY, TAMIL NADU, INDIA [10.7905° N, 78.7047° E]"
         badgeText="SLA"
         badgeLabel="RESPONSE < 24 HOURS"
@@ -159,7 +163,7 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <ContactForm />
+        <ContactForm mailConfigured={mailConfigured} />
 
         {/* Command Block Transmission Panel */}
         <section className="mc-command-block p-6 sm:p-8 space-y-4 font-mono shadow-[0_0_24px_rgba(157,113,184,0.3)]">

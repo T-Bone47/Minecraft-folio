@@ -5,10 +5,9 @@ message and forwards it to a mail provider, which delivers it to the owner's inb
 
 ## Behaviour without a key
 
-If `RESEND_API_KEY` is not set, the route answers `503` with `code: "not_configured"` and a
-`mailto:` link pre-filled with the visitor's text. The form shows "open in mail app" instead of
-claiming success. This is deliberate: a form that silently drops messages is worse than one that
-admits it cannot send.
+`/contact` reads `RESEND_API_KEY` on the server per request. When `RESEND_API_KEY` is not set, the page skips the `POST` form completely and renders a direct email and LinkedIn reach-out composer (`OPEN IN EMAIL APP` with a pre-filled `mailto:`, `COPY EMAIL`, `MESSAGE ON LINKEDIN`, and `COPY NOTE`), so visitors never trigger a `503` error.
+
+If `POST /api/contact` is called directly without `RESEND_API_KEY`, the route answers `503` with `code: "not_configured"`, a pre-filled `mailto:` `fallback`, `email`, and `linkedin`. The `mailConfigured` runtime fallback inside `ContactForm` also surfaces those same email, copy, and LinkedIn controls if sending fails. This is deliberate: a form that silently drops messages is worse than one that admits it cannot send.
 
 ## Provider
 

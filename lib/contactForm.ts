@@ -144,11 +144,14 @@ export function buildContactEmail(
 }
 
 /**
- * The fallback when no provider key is configured or sending fails: a mailto
- * link that already carries whatever the visitor typed, so their message is
- * never lost to a broken backend.
+ * Formats a clean subject and body draft from partial form input, shared by
+ * both the pre-filled mailto link and clipboard draft copy.
  */
-export function buildMailtoHref(partial: Partial<ContactSubmission> = {}): string {
+export function buildContactDraft(partial: Partial<ContactSubmission> = {}): {
+  subject: string;
+  body: string;
+  clipboardText: string;
+} {
   const name = partial.name?.trim();
   const subject = name ? `Portfolio enquiry — ${name}` : "Portfolio enquiry";
   const body = [
@@ -158,6 +161,17 @@ export function buildMailtoHref(partial: Partial<ContactSubmission> = {}): strin
     .filter((line) => line !== null)
     .join("\n\n");
 
+  const clipboardText = body ? `${subject}\n\n${body}` : subject;
+  return { subject, body, clipboardText };
+}
+
+/**
+ * The fallback when no provider key is configured or sending fails: a mailto
+ * link that already carries whatever the visitor typed, so their message is
+ * never lost to a broken backend.
+ */
+export function buildMailtoHref(partial: Partial<ContactSubmission> = {}): string {
+  const { subject, body } = buildContactDraft(partial);
   const params = new URLSearchParams({ subject });
   if (body) params.set("body", body);
 

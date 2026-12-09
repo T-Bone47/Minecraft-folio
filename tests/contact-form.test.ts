@@ -1,7 +1,10 @@
 import { describe, test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   CONTACT_LIMITS,
+  buildContactDraft,
   buildContactEmail,
   buildMailtoHref,
   validateContactSubmission,
@@ -148,13 +151,36 @@ describe("contact route handler", () => {
     assert.notEqual(response.status, 403);
   });
 
-  test("without a provider key it says so and returns a usable mailto", async () => {
+  test("without a provider key it says so and returns mailto, email and LinkedIn fallbacks", async () => {
     const response = await POST(postRequest(valid));
     assert.equal(response.status, 503);
     const body = await response.json();
     assert.equal(body.code, "not_configured");
     assert.ok(String(body.fallback).startsWith("mailto:dreamteamoliver@gmail.com?"));
+    assert.equal(body.email, "dreamteamoliver@gmail.com");
+    assert.equal(body.linkedin, "https://www.linkedin.com/in/asish-oliver-56b454324");
     assert.equal(response.headers.get("cache-control"), "no-store");
+  });
+
+  test("buildContactDraft formats subject and clipboard text cleanly", () => {
+    const draft = buildContactDraft({
+      name: "Priya Raman",
+      organisation: "Example Motorsport",
+      message: "Telemetry engineer role inquiry.",
+    });
+    assert.equal(draft.subject, "Portfolio enquiry — Priya Raman");
+    assert.match(draft.clipboardText, /Organisation: Example Motorsport/);
+    assert.match(draft.clipboardText, /Telemetry engineer role inquiry\./);
+  });
+
+  test("contact page checks provider env dynamically and wires direct email and LinkedIn fallbacks", () => {
+    const pageSource = fs.readFileSync(path.resolve(process.cwd(), "app/contact/page.tsx"), "utf-8");
+    const formSource = fs.readFileSync(path.resolve(process.cwd(), "components/contact/ContactForm.tsx"), "utf-8");
+    assert.match(pageSource, /export const dynamic = "force-dynamic"/);
+    assert.match(pageSource, /mailConfigured=\{mailConfigured\}/);
+    assert.ok(formSource.includes("OPEN IN EMAIL APP"));
+    assert.ok(formSource.includes("COPY EMAIL"));
+    assert.ok(formSource.includes("MESSAGE ON LINKEDIN"));
   });
 
   test("rate limits the fourth message from one connection", async () => {

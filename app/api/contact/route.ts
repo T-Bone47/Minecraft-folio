@@ -67,16 +67,18 @@ export async function POST(request: Request) {
   }
 
   const submission: ContactSubmission = validation.value;
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
 
   if (!apiKey) {
-    // No provider configured yet: hand the visitor a ready-made mailto instead
-    // of pretending the message was delivered.
+    // No provider configured yet: hand the visitor direct email and LinkedIn
+    // fallbacks instead of pretending the message was delivered.
     return json(
       {
         code: "not_configured",
-        message: "The form is not connected to a mail provider on this deployment.",
+        message: "Direct web-form delivery is not configured on this deployment. Reach out via email or LinkedIn instead.",
         fallback: buildMailtoHref(submission),
+        email: siteIdentity.social.email,
+        linkedin: siteIdentity.social.linkedin,
       },
       503
     );
@@ -111,6 +113,8 @@ export async function POST(request: Request) {
           code: "send_failed",
           message: "The mail provider rejected the message.",
           fallback: buildMailtoHref(submission),
+          email: siteIdentity.social.email,
+          linkedin: siteIdentity.social.linkedin,
         },
         502
       );
@@ -125,6 +129,8 @@ export async function POST(request: Request) {
         code: "send_failed",
         message: "The mail provider could not be reached.",
         fallback: buildMailtoHref(submission),
+        email: siteIdentity.social.email,
+        linkedin: siteIdentity.social.linkedin,
       },
       502
     );
