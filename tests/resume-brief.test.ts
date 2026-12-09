@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { roleResumes } from "../data/roleResumes";
 import { buildRoleResumeText } from "../lib/roleResumeText";
+import { buildResumeText } from "../lib/resumeText";
 import { CLI_COMMANDS } from "../lib/cli/commandRegistry";
 import {
   affiliationLine,
@@ -124,6 +125,34 @@ test("role resume links resolve to the files the app serves", () => {
     assert.ok(resume.pdfHref.endsWith(".pdf"), "PDF link must end in .pdf");
     assert.equal(resume.textHref, `/resume/${resume.id}.txt`);
   }
+});
+
+test("the generic resume PDF tells the same story as the role resumes", () => {
+  const buffer = fs.readFileSync(
+    path.resolve(process.cwd(), "public", siteAssets.resumePdf.replace(/^\//, ""))
+  );
+  assert.equal(buffer.subarray(0, 5).toString("utf-8"), "%PDF-");
+  const body = buffer.toString("latin1");
+
+  assert.ok(body.includes("ASISH OLIVER M"));
+  assert.ok(body.includes("VIT-AP University"));
+  assert.ok(body.includes("Expected 2029"), "the generic PDF must state the same end year");
+  assert.ok(body.includes("IGNICT"));
+  assert.ok(!body.includes("2021"), "the old 2021 start year must be gone");
+  assert.ok(
+    !body.includes("Independent Motorsport"),
+    "the generic PDF must not claim work the role resumes do not list"
+  );
+  assert.ok(!body.includes("???"), "PDF text must not fall back to placeholder characters");
+});
+
+test("the generic resume text mirror matches the generic PDF", () => {
+  const text = buildResumeText();
+  assert.ok(text.includes("ASISH OLIVER M"));
+  assert.ok(text.includes("Expected 2029"));
+  assert.ok(text.includes("IGNICT"));
+  assert.ok(!text.includes("2021"), "the old 2021 start year must be gone from the mirror too");
+  assert.ok(!text.includes("Independent Motorsport"));
 });
 
 function riskStackLine(): string[] {

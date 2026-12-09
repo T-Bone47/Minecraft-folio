@@ -1,17 +1,19 @@
 /**
- * Renders the two role-targeted resumes into /public as real PDF files.
+ * Renders the two role-targeted resumes and the single generic resume into
+ * /public as real PDF files.
  *
  *   npm run resume:build
  *
- * The content comes from `data/roleResumes.ts`, so the PDFs, the ATS text
- * mirrors and the /recruiter page all state the same claims.
+ * The content comes from `data/roleResumes.ts` and `data/fullResume.ts`, so the
+ * PDFs, the ATS text mirrors and the /recruiter page all state the same claims.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { roleResumes, type RoleResume, type RoleResumeId } from "../data/roleResumes";
-import { siteIdentity, siteUrls } from "../data/site";
+import { fullResume, type ResumeContent } from "../data/fullResume";
+import { siteAssets, siteIdentity, siteUrls } from "../data/site";
 import { ACCENT, CONTENT_WIDTH, INK, LINK, MARGIN, MUTED, BODY, PAGE_HEIGHT, PdfBuilder, measure } from "./lib/resumePdf";
 
 const PROJECTS_HEADING: Record<RoleResumeId, string> = {
@@ -28,11 +30,11 @@ const contactSegments = [
   { text: siteIdentity.social.linkedin.replace("https://www.", ""), uri: siteIdentity.social.linkedin },
 ];
 
-function drawHeader(pdf: PdfBuilder, resume: RoleResume): void {
+function drawHeader(pdf: PdfBuilder, headline: string): void {
   const top = PAGE_HEIGHT - 40;
 
   pdf.text(siteIdentity.name, MARGIN, top, "bold", 20, INK);
-  pdf.text(resume.headline, MARGIN, top - 19, "bold", 8.4, LINK);
+  pdf.text(headline, MARGIN, top - 19, "bold", 8.4, LINK);
 
   // Contact details flow onto a second line only when the first one is full,
   // and each address keeps its own clickable box.
@@ -63,7 +65,7 @@ function drawHeader(pdf: PdfBuilder, resume: RoleResume): void {
   pdf.moveTo(y - 24);
 }
 
-function drawSkills(pdf: PdfBuilder, resume: RoleResume): void {
+function drawSkills(pdf: PdfBuilder, resume: ResumeContent): void {
   pdf.section("TECHNICAL SKILLS");
   for (const group of resume.skills) {
     pdf.ensure(26);
@@ -73,7 +75,7 @@ function drawSkills(pdf: PdfBuilder, resume: RoleResume): void {
   }
 }
 
-function drawExperience(pdf: PdfBuilder, resume: RoleResume): void {
+function drawExperience(pdf: PdfBuilder, resume: ResumeContent): void {
   pdf.section("EXPERIENCE");
   for (const role of resume.experience) {
     pdf.ensure(40);
@@ -87,8 +89,8 @@ function drawExperience(pdf: PdfBuilder, resume: RoleResume): void {
   }
 }
 
-function drawProjects(pdf: PdfBuilder, resume: RoleResume): void {
-  pdf.section(PROJECTS_HEADING[resume.id]);
+function drawProjects(pdf: PdfBuilder, resume: ResumeContent, heading: string): void {
+  pdf.section(heading);
   for (const project of resume.projects) {
     pdf.ensure(38);
     pdf.text(project.name, MARGIN, pdf.cursor, "bold", 8.8, INK);
@@ -110,7 +112,7 @@ function drawProjects(pdf: PdfBuilder, resume: RoleResume): void {
   }
 }
 
-function drawEducation(pdf: PdfBuilder, resume: RoleResume): void {
+function drawEducation(pdf: PdfBuilder, resume: ResumeContent): void {
   pdf.section("EDUCATION & LEADERSHIP");
   pdf.ensure(34);
   const { institution, program, period, leadership } = resume.education;
@@ -122,16 +124,25 @@ function drawEducation(pdf: PdfBuilder, resume: RoleResume): void {
   pdf.paragraph(leadership, { size: 8.2, color: MUTED, after: 2 });
 }
 
-export function renderRoleResumePdf(resume: RoleResume): Buffer {
+export function renderResumePdf(resume: ResumeContent, headline: string, projectsHeading: string): Buffer {
   const pdf = new PdfBuilder();
-  drawHeader(pdf, resume);
+  drawHeader(pdf, headline);
   pdf.section("PROFESSIONAL SUMMARY");
   pdf.paragraph(resume.summary, { size: 8.6, after: 2 });
   drawSkills(pdf, resume);
   drawExperience(pdf, resume);
-  drawProjects(pdf, resume);
+  drawProjects(pdf, resume, projectsHeading);
   drawEducation(pdf, resume);
   return pdf.build();
+}
+
+export function renderRoleResumePdf(resume: RoleResume): Buffer {
+  return renderResumePdf(resume, resume.headline, PROJECTS_HEADING[resume.id]);
+}
+
+/** The single generic resume, from the same facts as both role versions. */
+export function renderFullResumePdf(): Buffer {
+  return renderResumePdf(fullResume, fullResume.headline, "SELECTED ENGINEERING PROJECTS");
 }
 
 function main(): void {
@@ -144,6 +155,13 @@ function main(): void {
     writeFileSync(outPath, pdf);
     console.log(`${resume.fileName}: ${(pdf.length / 1024).toFixed(1)} KB`);
   }
+
+  // The file every nav, HUD, world and CLI link points at. It is rendered from
+  // the same facts, so a recruiter never sees a second, older story.
+  const fullPdf = renderFullResumePdf();
+  const fullName = siteAssets.resumePdf.replace(/^\//, "");
+  writeFileSync(resolve(root, "public", fullName), fullPdf);
+  console.log(`${fullName}: ${(fullPdf.length / 1024).toFixed(1)} KB`);
 }
 
 main();
