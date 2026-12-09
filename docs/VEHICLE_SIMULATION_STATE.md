@@ -58,6 +58,8 @@ $$\delta_{t+1} = \delta_t + \text{clamp}\left(\delta_{\text{target}} - \delta_t,
 
 Where $r$ is $1.8 / (1 + 0.05|v|)$ rad/s while the driver applies lock, and $3.4$ rad/s while the driver releases lock or steers the other way. The quicker return keeps a counter-steer immediate.
 
+The left key, `ArrowLeft` and the left touch button give $\delta_{\text{input}} = +1$; the right controls give $-1$. Positive steering turns the car toward world $+x$. The chase camera sits behind the car and looks along $+z$, so $+x$ is the left side of the screen and the left control turns the car left.
+
 ### 3.3 Longitudinal Forces & Drag
 Total longitudinal acceleration combines engine tractive effort, aerodynamic drag, and rolling resistance:
 $$F_{\text{drag}} = 0.015 \cdot v \cdot |v| + 0.35 \cdot \text{sgn}(v)$$

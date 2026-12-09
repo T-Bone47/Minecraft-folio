@@ -157,8 +157,8 @@ export const evidenceRecords: Record<string, EvidenceRecord> = {
             fileName: "drive.ts",
             filePath: "lib/frontier/drive.ts",
             language: "typescript",
-            startLine: 64,
-            endLine: 90,
+            startLine: 66,
+            endLine: 92,
             code: `export function stepDrive(previous: DriveState, input: DriveInput, dt = FIXED_DT): {
     state: DriveState;
     sample: TelemetrySample;
@@ -188,10 +188,10 @@ export const evidenceRecords: Record<string, EvidenceRecord> = {
         else
             s.wallContact = false;`,
             annotations: [
-              { line: 72, note: "Steering is rate-limited and speed-scaled: a tap gives partial lock, a hold builds more, and full lock shrinks with speed." },
-              { line: 73, note: "Quadratic aero drag plus constant rolling friction coefficient." },
-              { line: 76, note: "Bicycle model yaw rate derived from wheelbase (2.8m) and steering angle." },
-              { line: 84, note: "Barrier contact is counted once per contact and damps speed once, so holding a key does not stall the car." },
+              { line: 74, note: "Steering is rate-limited and speed-scaled: a tap gives partial lock, a hold builds more, and full lock shrinks with speed." },
+              { line: 75, note: "Quadratic aero drag plus constant rolling friction coefficient." },
+              { line: 78, note: "Bicycle model yaw rate derived from wheelbase (2.8m) and steering angle." },
+              { line: 86, note: "Barrier contact is counted once per contact and damps speed once, so holding a key does not stall the car." },
             ],
           },
           {

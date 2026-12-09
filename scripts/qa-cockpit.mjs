@@ -39,10 +39,10 @@ try{
   await page.keyboard.press('c');await wait(250);
   assert.deepEqual(await page.$eval('[data-testid=drive-state]',e=>({x:e.dataset.x,z:e.dataset.z,speed:e.dataset.speed})),pose);
   assert.equal(await page.$eval('[data-testid=cockpit-instruments]',e=>e.dataset.camera),'cockpit');
-  await page.keyboard.down('d');await wait(600);
+  await page.keyboard.down('a');await wait(600);
   const heldSteering=+(await page.$eval('[data-testid=cockpit-instruments]',e=>e.dataset.steering));
-  assert.ok(heldSteering>0,'steering must register while the key is held');
-  await page.keyboard.up('d');
+  assert.ok(heldSteering>0,'the left key must add positive lock while it is held');
+  await page.keyboard.up('a');
   await page.waitForFunction(()=>Math.abs(+document.querySelector('[data-testid=cockpit-instruments]').dataset.steering)<0.01,{timeout:5000});
   assert.ok(heldSteering<0.56,'held steering stays inside the documented lock');
   await page.screenshot({path:'docs/screenshots/cockpit-2-stationary.png'});
@@ -58,6 +58,12 @@ try{
     const el=document.querySelector('[data-testid=drive-state]'),instrument=document.querySelector('[data-testid=cockpit-instruments]');
     return el&&+el.dataset.x===-45&&+el.dataset.z===0&&+el.dataset.yaw===0&&+el.dataset.progress===0&&+el.dataset.speed===0&&Math.abs(+instrument.dataset.steering)<.01;
   },{timeout:15000});
+  await page.keyboard.down('w');await page.keyboard.down('ArrowRight');await wait(1200);await page.keyboard.up('ArrowRight');await page.keyboard.up('w');
+  const turned=await page.$eval('[data-testid=drive-state]',e=>({x:+e.dataset.x,yaw:+e.dataset.yaw}));
+  assert.ok(turned.yaw<0&&turned.x<-45.1,`Arrow Right must turn the car toward screen right (world -x), got yaw ${turned.yaw} x ${turned.x}`);
+  await page.keyboard.press('r');
+  await page.waitForFunction(()=>{const el=document.querySelector('[data-testid=drive-state]');return el&&+el.dataset.x===-45&&+el.dataset.z===0&&+el.dataset.yaw===0&&+el.dataset.speed===0;},{timeout:15000});
+  pass('Arrow keys steer the car the way the screen shows');
   pass('Cockpit camera and steering respond to actual input');
   await page.evaluate(()=>{
     const driver=window.__frontierLapQA={startedAt:performance.now(),frames:0,last:null,samples:[],stopped:false};
@@ -81,8 +87,8 @@ try{
       const throttle = sim.speed < 12.8 ? 1 : 0;
 
       send('w', 'KeyW', throttle > 0);
-      send('a', 'KeyA', targetSteer < -0.05);
-      send('d', 'KeyD', targetSteer > 0.05);
+      send('a', 'KeyA', targetSteer > 0.05);
+      send('d', 'KeyD', targetSteer < -0.05);
 
       driver.last = {
         wallMs: performance.now() - driver.startedAt,
@@ -93,7 +99,7 @@ try{
         speed: sim.speed,
         progress: sim.progress,
         gate: Math.min(4, Math.floor(Math.max(0, sim.progress) / (Math.PI / 2)) + 1),
-        input: { throttle: throttle > 0, left: targetSteer < -0.05, right: targetSteer > 0.05 }
+        input: { throttle: throttle > 0, left: targetSteer > 0.05, right: targetSteer < -0.05 }
       };
 
       return { throttle, brake: 0, steering: targetSteer };

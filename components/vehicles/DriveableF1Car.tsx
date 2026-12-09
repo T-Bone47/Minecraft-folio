@@ -15,7 +15,7 @@ import { worldSound } from "@/lib/audio";
 import { getVoxelMaterial } from "@/lib/voxelTextures";
 import { getTerrainSurfaceY, depenetrate } from "@/lib/terrainModel";
 import { gameplayBlocked, typingTarget, touchInput } from "@/lib/frontier/input";
-import { FIXED_DT, newDrive, stepDrive, type TelemetrySample } from "@/lib/frontier/drive";
+import { FIXED_DT, newDrive, stepDrive, steerAxis, type TelemetrySample } from "@/lib/frontier/drive";
 import { useDigitalTwinStore } from "@/state/digitalTwinStore";
 import { createLapRecord } from "@/lib/digitalTwin/telemetrySchema";
 
@@ -68,7 +68,7 @@ export const DriveableF1Car: React.FC = () => {
   while(accumulator.current>=FIXED_DT&&steps<65){ steps++;
    accumulator.current-=FIXED_DT;
    const forward=keys.current.forward||touchInput.forward,backward=keys.current.backward||touchInput.backward;
-   const keyboardInput={throttle:forward?1:backward&&sim.current.speed<=0.2?-1:0,brake:keys.current.handbrake||touchInput.jump?1:backward&&sim.current.speed>0.2?1:0,steering:(keys.current.right||touchInput.right?1:0)-(keys.current.left||touchInput.left?1:0)};
+   const keyboardInput={throttle:forward?1:backward&&sim.current.speed<=0.2?-1:0,brake:keys.current.handbrake||touchInput.jump?1:backward&&sim.current.speed>0.2?1:0,steering:steerAxis(keys.current.left||touchInput.left,keys.current.right||touchInput.right)};
    const autoDriver=typeof window!=="undefined"&&(window as any).__frontierLapDriver;
    const input=autoDriver?autoDriver(sim.current,keyboardInput):keyboardInput;
    const result=stepDrive(sim.current,input);sim.current=result.state;tick.current++; if(typeof window!=="undefined")(window as any).__frontierDriveState=result.state;

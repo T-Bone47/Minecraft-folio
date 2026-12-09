@@ -60,6 +60,8 @@ export function steeringTravel(from: number, target: number, speed: number, dt: 
     const rate = releasing ? STEER_RETURN_RATE : STEER_APPLY_RATE / (1 + Math.abs(speed) * 0.05);
     return clamp(target - from, -rate * dt, rate * dt);
 }
+/** Steering axis from the left and right keys or touch buttons. +1 turns toward world +x. */
+export function steerAxis(left: boolean, right: boolean) { return (left ? 1 : 0) - (right ? 1 : 0); }
 export function trackPhase(x: number, z: number) { return (Math.atan2(z, -x) + Math.PI * 2) % (Math.PI * 2); }
 export function stepDrive(previous: DriveState, input: DriveInput, dt = FIXED_DT): {
     state: DriveState;

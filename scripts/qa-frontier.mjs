@@ -39,8 +39,8 @@ try{
      const targetSteer=error*2.0;
      const throttle=speed<10.8;
      let left=false, right=false;
-     if(currentSteering<targetSteer-0.02) right=true;
-     else if(currentSteering>targetSteer+0.02) left=true;
+     if(currentSteering<targetSteer-0.02) left=true;
+     else if(currentSteering>targetSteer+0.02) right=true;
      send('w','KeyW',throttle);send('a','KeyA',left);send('d','KeyD',right);
    },25);
  });
