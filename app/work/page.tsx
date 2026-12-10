@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { projects } from "@/data/projects";
-import { canonicalUrl } from "@/lib/siteMetadata";
+import { pageOgMetadata } from "@/lib/og/metadata";
 import { countWord } from "@/lib/siteFacts";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
@@ -28,11 +28,11 @@ const systemList =
     ? `${systemNames.slice(0, -1).join(", ")}, and ${systemNames[systemNames.length - 1]}`
     : systemNames[0] ?? "";
 
-export const metadata: Metadata = {
-  alternates: canonicalUrl("/work") ? { canonical: canonicalUrl("/work") } : undefined,
+export const metadata: Metadata = pageOgMetadata({
+  path: "/work",
   title: "Canonical Systems & Projects — Asish Oliver M",
   description: `Explore the ${countWord(projects.length)} canonical engineering systems: ${systemList}.`,
-};
+});
 
 export default function WorkPage() {
   return (

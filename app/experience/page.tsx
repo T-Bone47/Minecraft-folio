@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { experience, education } from "@/data/experience";
+import { pageOgMetadata } from "@/lib/og/metadata";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
@@ -38,11 +39,12 @@ import {
   Clock,
 } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageOgMetadata({
+  path: "/experience",
   title: "Engineering Experiences & Trajectory — Asish Oliver M",
   description:
     "Explore interactive engineering demonstrations and verified technical evidence across motorsport vehicle simulation, AI/ML systems, and distributed telemetry pipelines.",
-};
+});
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   motorsport: <VoxelRaceCarIcon size={22} />,

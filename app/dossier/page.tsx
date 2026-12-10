@@ -1,16 +1,18 @@
 import React from "react";
 import { Metadata } from "next";
+import { pageOgMetadata } from "@/lib/og/metadata";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
 import { HiringCommitteeDossierView } from "@/components/dossier/HiringCommitteeDossierView";
 import { DossierTrackId } from "@/lib/dossier/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageOgMetadata({
+  path: "/dossier",
   title: "Hiring Committee 1-Click Executive Dossier — Asish Oliver M",
   description:
     "Authoritative 2-page candidate briefing packet for technical recruiters, engineering directors, and hiring committees. Verified production metrics, commit-level provenance, and mathematical invariants.",
-};
+});
 
 export default async function DossierPage(props: {
   searchParams?: Promise<{ track?: string }>;

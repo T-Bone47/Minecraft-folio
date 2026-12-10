@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { siteIdentity } from "@/data/site";
+import { pageOgMetadata } from "@/lib/og/metadata";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -24,11 +25,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageOgMetadata({
+  path: "/contact",
   title: "Contact & Communication Uplink — Asish Oliver M",
   description:
     "Get in touch with Asish Oliver M for discussions on motorsport software engineering, F1 telemetry pipelines, and applied AI/ML systems.",
-};
+});
 
 export default function ContactPage() {
   const mailConfigured = Boolean(process.env.RESEND_API_KEY?.trim());

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { siteIdentity } from "@/data/site";
+import { pageOgMetadata } from "@/lib/og/metadata";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import { RedstoneStatusBar } from "@/components/navigation/RedstoneStatusBar";
@@ -21,11 +22,12 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageOgMetadata({
+  path: "/about",
   title: "About Asish Oliver M — Engineering Philosophy & Background",
   description:
     "Learn about Asish Oliver M's background, engineering philosophy, and focus on motorsport software, numerical simulation, and AI/ML.",
-};
+});
 
 export default function AboutPage() {
   return (

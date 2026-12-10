@@ -2,7 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { projects, getProjectBySlug } from "@/data/projects";
-import { canonicalUrl } from "@/lib/siteMetadata";
+import { pageOgMetadata } from "@/lib/og/metadata";
 import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { PortfolioFooter } from "@/components/navigation/PortfolioFooter";
 import {
@@ -37,12 +37,11 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
   if (!project) return { title: "Project Not Found" };
-  return {
+  return pageOgMetadata({
+    path: `/projects/${slug}`,
     title: `${project.title} — Technical Case Study | Asish Oliver M`,
     description: project.description,
-    alternates: canonicalUrl(`/projects/${slug}`) ? { canonical: canonicalUrl(`/projects/${slug}`) } : undefined,
-    openGraph: { title: project.title, description: project.description, url: canonicalUrl(`/projects/${slug}`), images: ["/og-image.png"] },
-  };
+  });
 }
 
 export default async function CaseStudyPage({ params }: Props) {
