@@ -143,6 +143,34 @@ export default async function CaseStudyPage({ params }: Props) {
               </span>
             ))}
           </div>
+
+          {/* External links: only a button for a link the data actually holds. */}
+          {(project.links?.demo || project.links?.repository) && (
+            <div className="flex flex-wrap gap-2 pt-2">
+              {project.links?.demo && (
+                <a
+                  href={project.links.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mc-btn-gold px-3.5 py-2 text-[10px] flex items-center gap-2"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>LIVE DEMO</span>
+                </a>
+              )}
+              {project.links?.repository && (
+                <a
+                  href={project.links.repository}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mc-btn-stone px-3.5 py-2 text-[10px] flex items-center gap-2 text-zinc-200 hover:text-white"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>SOURCE CODE</span>
+                </a>
+              )}
+            </div>
+          )}
         </header>
 
         {/* 10-STEP CANONICAL ENGINEERING NARRATIVE */}
