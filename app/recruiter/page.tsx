@@ -7,6 +7,7 @@ import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
 import { siteCounts } from "@/lib/siteFacts";
 import { hiringFacts } from "@/data/hiring";
+import { startHerePath } from "@/data/startHere";
 import {
   orderRoleResumes,
   resolveRoleResumeId,
@@ -195,6 +196,45 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
             </a>
           </div>
         </header>
+
+        {/* 1a. START HERE — the route through the site, ordered by time budget */}
+        <section className="mc-gui-box p-5 sm:p-6 space-y-3 font-mono">
+          <div className="flex flex-wrap items-center justify-between border-b-2 border-[#121214] pb-2 gap-2">
+            <h2 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow uppercase flex items-center gap-2">
+              <Clock className="w-4 h-4 text-emerald-400" />
+              <span>START HERE</span>
+            </h2>
+            <span className="font-pixel text-[9px] text-zinc-500 mc-text-shadow">PICK YOUR TIME BUDGET</span>
+          </div>
+
+          <ol className="space-y-2 text-[11px]">
+            {startHerePath.map((step) => (
+              <li key={step.budget} className="mc-slot-box p-2.5 space-y-1.5">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="font-pixel text-[10px] text-yellow-400 mc-text-shadow uppercase">
+                    {step.budget}
+                  </span>
+                  <span className="font-pixel text-[10px] text-white mc-text-shadow uppercase">
+                    {step.title}
+                  </span>
+                </div>
+                <p className="text-zinc-400 leading-relaxed">{step.body}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {step.links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="mc-btn-stone px-2.5 py-1 text-[9px] font-pixel text-zinc-200 flex items-center gap-1 hover:text-white"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         {/* 1b. HIRING LOGISTICS — what a screening call opens with */}
         <section className="mc-gui-box p-5 sm:p-6 space-y-3 font-mono">
