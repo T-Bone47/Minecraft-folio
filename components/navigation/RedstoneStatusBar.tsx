@@ -22,7 +22,8 @@ export const RedstoneStatusBar: React.FC<RedstoneStatusBarProps> = ({
       <div className="flex items-center gap-2.5 min-w-0">
         {/* Animated Redstone Lamp Pixel */}
         <span className="w-2.5 h-2.5 bg-emerald-400 border border-emerald-200 shadow-[0_0_6px_#34d399] shrink-0 animate-pulse" />
-        <span className="font-pixel text-[11px] text-white mc-text-shadow min-w-0 truncate">{status}</span>
+        {/* Below sm the status wraps instead of cutting off; sm and up keep the one-line cut-off. */}
+        <span className="font-pixel text-[11px] text-white mc-text-shadow min-w-0 leading-snug sm:truncate">{status}</span>
         {/* The location needs room; on phones the status and the badge take it. */}
         <span className="hidden sm:inline text-zinc-500 shrink-0">|</span>
         <span className="hidden sm:inline min-w-0 text-zinc-200 truncate">
