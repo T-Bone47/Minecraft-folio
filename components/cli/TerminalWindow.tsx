@@ -134,31 +134,35 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
   const quickCommands = ["help", "telemetry", "garage", "chaos", "dossier", "whoami", "sysinfo", "clear"];
 
   return (
-    <div className="w-full h-full flex flex-col mc-panel bg-black/95 border-2 border-emerald-600/70 font-mono text-xs shadow-2xl relative overflow-hidden select-text">
+    <div className="w-full h-full flex flex-col mc-panel-dark !bg-[#0b0e14] border-2 border-[#7E8790] font-mono text-xs shadow-2xl relative overflow-hidden select-text text-[#E8EBED]">
       {/* Terminal Title Bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-zinc-900 border-b border-emerald-900/60 shrink-0">
-        <div className="flex items-center gap-2">
-          <Terminal className="w-4 h-4 text-emerald-400" />
-          <span className="font-pixel text-[10px] text-emerald-300 tracking-wider">
-            ASISH@FRONTIER: ~ (UNIX & VOXEL SHELL)
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#1a1e26] border-b border-[#343b48] shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <Terminal className="w-4 h-4 text-[#64C99B] shrink-0" />
+          <span className="font-pixel text-[10px] text-[#E8EBED] tracking-wider truncate">
+            ASISH@FRONTIER: ~ <span className="hidden sm:inline text-[#9ca3af]">(UNIX &amp; VOXEL SHELL)</span>
           </span>
-          <span className="text-[9px] px-1.5 py-0.2 bg-emerald-950 text-emerald-400 border border-emerald-600/60 hidden sm:inline">
+          <span className="text-[9px] px-2 py-0.5 bg-[#10251c] text-[#64C99B] border border-[#64C99B]/40 hidden md:inline shrink-0">
             60Hz RK4 ONLINE
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => setLines([])}
-            className="text-zinc-400 hover:text-white p-1"
+            className="px-2 py-1 bg-[#242934] hover:bg-[#2f3644] text-[#C8CDD2] hover:text-white border border-[#475060] transition-colors flex items-center gap-1 text-[10px]"
             title="Clear Terminal Output"
+            aria-label="Clear Terminal Output"
           >
             <Trash2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline font-pixel text-[8px]">CLEAR</span>
           </button>
           {onClose && (
             <button
+              type="button"
               onClick={onClose}
-              className="px-2 py-0.5 font-pixel text-[10px] bg-rose-950 text-rose-300 border border-rose-600 hover:bg-rose-900"
+              className="px-2.5 py-1 font-pixel text-[9px] bg-[#A51125] hover:bg-[#D71D35] text-white border border-[#f4b1ba]/40 transition-colors"
               title="Close Terminal (ESC or `)"
             >
               ESC / CLOSE
@@ -168,41 +172,43 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
       </div>
 
       {/* Quick Action Command Chips */}
-      <div className="px-4 py-1.5 bg-zinc-950 border-b border-zinc-800 flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
-        <span className="text-[9px] font-pixel text-zinc-500 uppercase tracking-widest shrink-0">
-          CHIPS:
+      <div className="px-3 sm:px-4 py-2 bg-[#12161d] border-b border-[#292d34] flex items-center gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
+        <span className="text-[9px] font-pixel text-[#8d96a2] uppercase tracking-widest shrink-0 mr-1">
+          COMMANDS:
         </span>
         {quickCommands.map((cmd) => (
           <button
             key={cmd}
+            type="button"
             onClick={() => handleExecute(cmd)}
-            className="px-2 py-0.5 bg-zinc-900 hover:bg-emerald-950 text-zinc-300 hover:text-emerald-300 border border-zinc-800 hover:border-emerald-600 font-mono text-[10px] shrink-0 transition-colors"
+            className="px-2 py-1 bg-[#1b2029] hover:bg-[#132920] text-[#E8EBED] hover:text-[#64C99B] border border-[#343b48] hover:border-[#64C99B]/60 font-mono text-[11px] shrink-0 transition-colors"
           >
-            ${cmd}
+            <span className="text-[#64C99B] mr-0.5">$</span>
+            {cmd}
           </button>
         ))}
       </div>
 
       {/* Scrollable Output Viewport */}
-      <div className="flex-1 p-4 overflow-y-auto space-y-3 font-mono leading-relaxed text-zinc-200">
+      <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 bg-[#0b0e14] font-mono leading-relaxed text-[#E8EBED]">
         {lines.map((line) => (
           <div key={line.id} className="space-y-1">
             {line.type === "input" ? (
-              <div className="flex items-center gap-2 text-amber-300">
-                <span className="text-emerald-400 font-pixel text-[9px]">asish@frontier:~$</span>
-                <span className="font-bold">{line.content}</span>
-                <span className="text-[9px] text-zinc-600 ml-auto">{line.timestamp}</span>
+              <div className="flex items-center gap-2 text-[#E9B958]">
+                <span className="text-[#64C99B] font-pixel text-[9px] shrink-0">asish@frontier:~$</span>
+                <span className="font-semibold text-[#F4F3EF] break-all">{line.content}</span>
+                <span className="text-[9px] text-zinc-500 ml-auto shrink-0">{line.timestamp}</span>
               </div>
             ) : line.type === "system" ? (
-              <div className="text-zinc-500 text-[11px] border-l-2 border-emerald-600 pl-2">
+              <div className="text-[#C8CDD2] text-xs border-l-2 border-[#64C99B] bg-[#131821] px-3 py-2">
                 {line.content}
               </div>
             ) : line.type === "error" ? (
-              <div className="text-rose-400 bg-rose-950/30 border border-rose-900/60 p-2 whitespace-pre-wrap font-mono">
+              <div className="text-rose-200 bg-rose-950/50 border border-rose-500/50 p-2.5 whitespace-pre-wrap font-mono text-xs overflow-x-auto">
                 {line.content}
               </div>
             ) : (
-              <div className="text-emerald-400/90 whitespace-pre-wrap font-mono text-[11px] bg-black/40 p-2 border-l border-emerald-900/50">
+              <div className="text-[#d6f5e5] whitespace-pre-wrap font-mono text-[11px] bg-[#11161f] p-3 border-l-2 border-[#64C99B]/60 overflow-x-auto">
                 {line.content}
               </div>
             )}
@@ -212,27 +218,31 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
       </div>
 
       {/* Interactive Command Prompt Line */}
-      <div className="p-3 bg-zinc-950 border-t border-zinc-800 flex items-center gap-2 shrink-0">
-        <span className="text-emerald-400 font-pixel text-[10px] shrink-0">
-          asish@frontier:~$
-        </span>
-        <input
-          ref={inputRef}
-          type="text"
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type command... (e.g. telemetry, garage, chaos, dossier, help)"
-          className="flex-1 bg-transparent border-none outline-none text-zinc-100 font-mono text-xs caret-emerald-400 placeholder:text-zinc-600"
-          autoFocus
-        />
-        <button
-          onClick={() => handleExecute(inputVal)}
-          disabled={!inputVal.trim()}
-          className="px-2.5 py-1 mc-button text-xs font-mono text-zinc-300 hover:text-emerald-300 disabled:opacity-40"
-        >
-          <Send className="w-3.5 h-3.5" />
-        </button>
+      <div className="p-2.5 sm:p-3 bg-[#141820] border-t border-[#2c323d] shrink-0">
+        <div className="cli-prompt-bar flex items-center gap-2 bg-[#090c11] border border-[#3a404d] px-2.5 sm:px-3 py-1.5 transition-colors">
+          <span className="text-[#64C99B] font-pixel text-[10px] shrink-0">
+            <span className="hidden min-[420px]:inline">asish@frontier:</span>~$
+          </span>
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Type command... (e.g. telemetry, garage, chaos, dossier, help)"
+            className="cli-prompt-input flex-1 min-w-0 bg-transparent border-none outline-none text-[#F4F3EF] font-mono text-xs caret-[#64C99B] placeholder:text-zinc-500"
+            autoFocus
+          />
+          <button
+            type="button"
+            onClick={() => handleExecute(inputVal)}
+            disabled={!inputVal.trim()}
+            aria-label="Run command"
+            className="px-2.5 py-1.5 bg-[#15803d] hover:bg-[#16a34a] text-white border border-[#64C99B]/60 text-xs font-mono flex items-center gap-1 transition-colors disabled:bg-[#1f242d] disabled:border-[#343b48] disabled:text-zinc-500 disabled:cursor-not-allowed shrink-0"
+          >
+            <Send className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

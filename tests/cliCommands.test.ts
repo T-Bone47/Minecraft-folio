@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { parseCLIInput, executeCLICommand, CLI_COMMANDS } from "../lib/cli/commandRegistry";
 
 test("CLI: parseCLIInput correctly extracts command, args, and flags", () => {
@@ -68,4 +70,13 @@ test("CLI: unknown command produces clear error suggestion", async () => {
   const result = await executeCLICommand("invalid_random_cmd_123");
   assert.strictEqual(result.status, "error");
   assert.ok(typeof result.output === "string" && result.output.includes("Unknown command"));
+});
+
+test("CLI terminal uses dark theme panel instead of light-grey mc-panel", () => {
+  const source = fs.readFileSync(
+    path.resolve(process.cwd(), "components/cli/TerminalWindow.tsx"),
+    "utf-8"
+  );
+  assert.ok(!/\bmc-panel\b(?!-dark)/.test(source), "TerminalWindow must not use light-grey mc-panel");
+  assert.ok(source.includes("mc-panel-dark"), "TerminalWindow must use dark Chrome-Era panel");
 });

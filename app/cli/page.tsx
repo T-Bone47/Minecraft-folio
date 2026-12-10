@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { PortfolioNav } from "@/components/navigation/PortfolioNav";
 import { TerminalWindow } from "@/components/cli/TerminalWindow";
 
 export const metadata: Metadata = {
@@ -9,11 +10,14 @@ export const metadata: Metadata = {
 
 export default function CLIPage() {
   return (
-    <main className="min-h-screen pt-20 pb-12 px-4 bg-[#0e0e13] flex flex-col items-center justify-center">
-      <div className="w-full max-w-5xl h-[78vh]">
-        <TerminalWindow />
-      </div>
-    </main>
+    <div className="min-h-screen bg-transparent flex flex-col">
+      <PortfolioNav />
+      <main className="flex-1 py-6 sm:py-10 px-3 sm:px-6 flex flex-col items-center justify-center">
+        <div className="w-full max-w-5xl h-[78vh]">
+          <TerminalWindow />
+        </div>
+      </main>
+    </div>
   );
 }
 

@@ -18,7 +18,9 @@ body{background-color:var(--chrome-carbon)!important;color:var(--chrome-white)}
 .frontier-nearby,.visitor-hud{background:#171a20ed;border-color:var(--chrome-metal)}.visitor-note{border-color:var(--chrome-red)}
 .visitor-center select,.frontier-audio,.frontier-audio-panel{background:var(--chrome-graphite);color:var(--chrome-white);border-color:var(--chrome-metal)}.frontier-station svg{background:#12161b}.frontier-station pre{background:#12161b}
 .frontier-touch button{background:#292d34e8;border-color:var(--chrome-silver);color:var(--chrome-white)}
-button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--chrome-bright);outline-offset:3px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:not(.cli-prompt-input):focus-visible,select:focus-visible{outline:3px solid var(--chrome-bright);outline-offset:3px}
+input.cli-prompt-input:focus-visible{outline:none;outline-offset:0}
+.cli-prompt-bar:focus-within{border-color:var(--chrome-status,#64C99B);box-shadow:0 0 0 1px var(--chrome-status,#64C99B)}
 .mc-slot-active{box-shadow:0 0 0 2px var(--chrome-red),inset 2px 2px #e8ebed,inset -2px -2px #292d34!important}
 @media(prefers-reduced-motion:reduce){.mc-splash-text{animation:none}}
 
