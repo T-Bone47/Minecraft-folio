@@ -36,11 +36,13 @@ export function GlobalQuakeTerminal() {
       <div className="fixed bottom-4 right-4 z-50">
         <button
           onClick={() => setIsOpen((prev) => !prev)}
-          className="mc-button px-3 py-1.5 flex items-center gap-2 font-pixel text-[10px] bg-zinc-900/90 border-2 border-emerald-500/80 text-emerald-300 shadow-[0_4px_12px_rgba(0,0,0,0.8)] hover:bg-emerald-950 transition-all hover:scale-105 active:scale-95"
+          className="mc-button px-3 py-1.5 flex items-center justify-center gap-2 font-pixel text-[10px] bg-zinc-900/90 border-2 border-emerald-500/80 text-emerald-300 shadow-[0_4px_12px_rgba(0,0,0,0.8)] hover:bg-emerald-950 transition-all hover:scale-105 active:scale-95"
           title="Toggle Quake Engineering Shell (` or ~)"
+          aria-label={isOpen ? "Close command shell" : "Open command shell"}
         >
           <Terminal className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-          <span>{isOpen ? "CLOSE SHELL [~]" : "CLI SHELL [~]"}</span>
+          {/* Icon only on phones, so the pill does not cover page buttons. */}
+          <span className="hidden sm:inline">{isOpen ? "CLOSE SHELL [~]" : "CLI SHELL [~]"}</span>
         </button>
       </div>
 

@@ -18,13 +18,14 @@ export const RedstoneStatusBar: React.FC<RedstoneStatusBarProps> = ({
   badgeHref,
 }) => {
   return (
-    <div className="bg-[#18181c] border-b-2 border-[#101012] px-4 sm:px-6 py-2 font-mono text-xs text-zinc-300 flex items-center justify-between gap-3 shadow-inner overflow-hidden">
+    <div className="bg-[#18181c] border-b-2 border-[#101012] px-4 sm:px-6 py-2 font-mono text-xs text-zinc-300 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 shadow-inner overflow-hidden">
       <div className="flex items-center gap-2.5 min-w-0">
         {/* Animated Redstone Lamp Pixel */}
         <span className="w-2.5 h-2.5 bg-emerald-400 border border-emerald-200 shadow-[0_0_6px_#34d399] shrink-0 animate-pulse" />
-        <span className="font-pixel text-[11px] text-white mc-text-shadow shrink-0">{status}</span>
-        <span className="text-zinc-500 shrink-0">|</span>
-        <span className="text-zinc-200 truncate">
+        <span className="font-pixel text-[11px] text-white mc-text-shadow min-w-0 truncate">{status}</span>
+        {/* The location needs room; on phones the status and the badge take it. */}
+        <span className="hidden sm:inline text-zinc-500 shrink-0">|</span>
+        <span className="hidden sm:inline min-w-0 text-zinc-200 truncate">
           {location.includes("[") ? (
             <>
               {location.split("[")[0].trim()}{" "}
@@ -38,17 +39,21 @@ export const RedstoneStatusBar: React.FC<RedstoneStatusBarProps> = ({
 
       <div className="shrink-0 flex items-center gap-2 text-xs">
         {badgeHref ? (
+          // A long badge label collides with the status on phones, and the nav
+          // already carries the same link there.
           <Link
             href={badgeHref}
-            className="flex items-center gap-1.5 text-yellow-400 hover:text-white font-pixel text-[11px] mc-text-shadow transition-colors"
+            className="hidden sm:flex items-center gap-1.5 text-yellow-400 hover:text-white font-pixel text-[11px] mc-text-shadow transition-colors"
           >
-            <span className="hidden sm:inline text-zinc-300 font-mono text-xs">{badgeText}</span>
+            {badgeText ? (
+              <span className="hidden sm:inline text-zinc-300 font-mono text-xs">{badgeText}</span>
+            ) : null}
             <span className="text-yellow-400">{badgeLabel}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         ) : (
           <>
-            <span className="hidden sm:inline text-zinc-300">{badgeText}</span>
+            {badgeText ? <span className="hidden sm:inline text-zinc-300">{badgeText}</span> : null}
             <span className="font-pixel text-[11px] text-emerald-400 mc-text-shadow whitespace-nowrap">
               {badgeLabel}
             </span>

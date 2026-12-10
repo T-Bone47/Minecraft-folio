@@ -247,7 +247,7 @@ export const PortfolioNav: React.FC = () => {
           >
             <Box className="w-3.5 h-3.5 text-white shrink-0" />
             <span className="hidden md:inline">ENTER 3D WORLD</span>
-            <span className="md:hidden">3D WORLD</span>
+            <span className="hidden min-[360px]:inline md:hidden">3D WORLD</span>
           </Link>
 
           {/* Menu Toggle for Screens < xl (1280px) */}

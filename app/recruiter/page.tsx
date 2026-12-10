@@ -81,8 +81,8 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
       <RedstoneStatusBar
         status="PROFILE: AUTHOR-VERIFIED"
         location="ESTIMATED READING: 30 TO 60 SECONDS"
-        badgeText="WORLD"
-        badgeLabel="EXPERIENCE 3D WORLD"
+        badgeText=""
+        badgeLabel="EXPLORE 3D WORLD"
         badgeHref="/world"
       />
 
@@ -169,10 +169,11 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
             })}
             <a
               href={`mailto:${siteIdentity.social.email}`}
-              className="mc-btn-emerald px-4 py-2 text-xs font-pixel flex items-center gap-2"
+              className="mc-btn-emerald px-4 py-2 text-xs font-pixel flex items-center gap-2 max-w-full"
             >
               <Mail className="w-3.5 h-3.5 text-emerald-200" />
-              <span>CONTACT: {siteIdentity.social.email}</span>
+              <span className="hidden sm:inline">CONTACT: {siteIdentity.social.email}</span>
+              <span className="sm:hidden">EMAIL ASISH</span>
             </a>
             <a
               href={siteIdentity.social.github}
@@ -541,10 +542,11 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
 
             <a
               href={`mailto:${siteIdentity.social.email}`}
-              className="mc-btn-emerald px-4 py-2.5 text-xs flex items-center gap-2"
+              className="mc-btn-emerald px-4 py-2.5 text-xs flex items-center gap-2 max-w-full"
             >
               <Mail className="w-4 h-4" />
-              <span>SEND EMAIL: {siteIdentity.social.email}</span>
+              <span className="hidden sm:inline">SEND EMAIL: {siteIdentity.social.email}</span>
+              <span className="sm:hidden">SEND EMAIL</span>
             </a>
 
             <a
