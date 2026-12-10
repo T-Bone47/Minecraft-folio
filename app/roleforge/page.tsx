@@ -40,7 +40,7 @@ export default function RoleForgeHubPage() {
       <PortfolioNav />
       <RedstoneStatusBar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+      <main id="main-content" className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
         {/* 1. Voxel Workbench Hero Panel */}
         <section aria-labelledby="roleforge-hero-title">
           <VoxelPanel

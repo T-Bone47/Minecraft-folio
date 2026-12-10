@@ -87,7 +87,7 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
         badgeHref="/world"
       />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-10">
+      <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-10">
         {/* Recruiter Emerald Badge */}
         <header className="mc-gui-box p-6 sm:p-8 space-y-4 font-mono !border-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.25)]">
           <div className="flex items-center justify-between border-b-2 border-[#121214] pb-3">

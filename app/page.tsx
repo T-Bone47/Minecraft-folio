@@ -98,7 +98,7 @@ export default function HomePage() {
         badgeLabel="VERIFIED & LIVE"
       />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-16 sm:space-y-24">
+      <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-16 sm:space-y-24">
         {/* 2. HERO SECTION: AUTHENTIC MINECRAFT MOTORSPORT TERMINAL */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Hero Left: Identity & Minecraft Typography (7 cols) */}
@@ -452,9 +452,9 @@ export default function HomePage() {
               <div className="font-pixel text-[11px] text-[#00d2be] mc-text-shadow uppercase">
                 SPORTS PLAYER EMBEDDINGS
               </div>
-              <h4 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow">
+              <h3 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow">
                 EA FC Intelligence Pipeline
-              </h4>
+              </h3>
               <p className="text-xs text-zinc-300 font-mono leading-relaxed">
                 Cleans and normalises the 16,228-player FC26 dataset, projects 128-dimensional player embeddings, and serves role-similarity recommendations from that space.
               </p>
@@ -472,9 +472,9 @@ export default function HomePage() {
               <div className="font-pixel text-[11px] text-amber-400 mc-text-shadow uppercase">
                 VOICE PARSING &amp; REVENUE FORECASTS
               </div>
-              <h4 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow">
+              <h3 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow">
                 VyaparPulse (Smart India Hackathon)
-              </h4>
+              </h3>
               <p className="text-xs text-zinc-300 font-mono leading-relaxed">
                 Processes offline verbal transactions via local Vosk STT, extracts structured entities with duplicate prevention, and forecasts 7-day revenues via XGBoost regressions.
               </p>

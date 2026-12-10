@@ -75,7 +75,7 @@ export default async function DefenseTrackPage({ params }: TrackPageProps) {
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8">
         <DefenseArenaClientView initialTrackId={track.id} />
       </main>
     </div>

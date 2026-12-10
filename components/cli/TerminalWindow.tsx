@@ -40,10 +40,12 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [lines]);
 
-  // Focus input on mount
+  // Focus input when opened as an overlay dialog
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (isOverlay) {
+      inputRef.current?.focus();
+    }
+  }, [isOverlay]);
 
   const handleExecute = async (cmdStr: string) => {
     const trimmed = cmdStr.trim();
@@ -108,9 +110,9 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
         setInputVal("");
       }
     } else if (e.key === "Tab") {
-      e.preventDefault();
       const current = inputVal.trim().toLowerCase();
       if (!current) return;
+      e.preventDefault();
 
       const matches = Object.keys(CLI_COMMANDS).filter((cmd) => cmd.startsWith(current));
       if (matches.length === 1) {
@@ -190,7 +192,12 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
       </div>
 
       {/* Scrollable Output Viewport */}
-      <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 bg-[#0b0e14] font-mono leading-relaxed text-[#E8EBED]">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-label="Command output"
+        className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-3 bg-[#0b0e14] font-mono leading-relaxed text-[#E8EBED]"
+      >
         {lines.map((line) => (
           <div key={line.id} className="space-y-1">
             {line.type === "input" ? (
@@ -229,9 +236,10 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={handleKeyDown}
+            aria-label="Engineering shell command input"
             placeholder="Type command... (e.g. telemetry, garage, chaos, dossier, help)"
             className="cli-prompt-input flex-1 min-w-0 bg-transparent border-none outline-none text-[#F4F3EF] font-mono text-xs caret-[#64C99B] placeholder:text-zinc-500"
-            autoFocus
+            autoFocus={Boolean(isOverlay)}
           />
           <button
             type="button"

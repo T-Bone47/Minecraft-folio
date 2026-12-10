@@ -47,7 +47,7 @@ export default function ContactPage() {
         badgeLabel="RESPONSE < 24 HOURS"
       />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
+      <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
         {/* Header as Minecraft Oak Sign */}
         <header className="mc-sign p-6 sm:p-8 shadow-[0_6px_0_#000000]">
           <div className="font-pixel text-[10px] text-yellow-300 mc-text-shadow-gold uppercase tracking-wider mb-2 flex items-center gap-2">

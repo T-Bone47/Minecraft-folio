@@ -53,7 +53,7 @@ export default function EvidencePassportPage() {
       </nav>
 
       {/* Main Passport Component */}
-      <main className="flex-1 w-full p-4 sm:p-6 print:p-0">
+      <main id="main-content" className="flex-1 w-full p-4 sm:p-6 print:p-0">
         <EngineeringEvidencePassport data={passportData} />
       </main>
     </div>

@@ -249,7 +249,7 @@ export const ProfileSpawn: React.FC<ProfileSpawnProps> = ({ onEnterWorld }) => {
         </header>
 
         {/* 2. HERO MINECRAFT TITLE SCREEN SECTION & PRIMARY CALL TO ACTION */}
-        <main className="relative z-10 flex flex-col items-center justify-center my-auto py-2 px-2 text-center max-w-4xl mx-auto w-full">
+        <main id="main-content" className="relative z-10 flex flex-col items-center justify-center my-auto py-2 px-2 text-center max-w-4xl mx-auto w-full">
           {/* Authentic Minecraft Title Banner */}
           <div className="relative mb-2 inline-block">
             <h1 className="text-2xl sm:text-3xl md:text-5xl font-black font-pixel text-[#ffaa00] mc-text-shadow-gold tracking-wider uppercase">

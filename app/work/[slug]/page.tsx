@@ -79,7 +79,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </div>
       </div>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
+      <main id="main-content" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
         {/* Navigation Breadcrumbs & World Return in Minecraft Buttons */}
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
           <Link

@@ -15,9 +15,9 @@ export const RoleSelector: React.FC = () => {
   return (
     <div className="space-y-4">
       <div className="border-b border-zinc-800 pb-3">
-        <h3 className="text-sm font-semibold tracking-wider text-cyan-400 uppercase">
+        <h2 className="text-sm font-semibold tracking-wider text-cyan-400 uppercase">
           Curated Engineering Disciplines
-        </h3>
+        </h2>
         <p className="text-xs text-zinc-400 mt-1">
           Select an engineering role preset to load verified skills, benchmark evidence, and an adaptive 3D campus mission.
         </p>
@@ -46,7 +46,7 @@ export const RoleSelector: React.FC = () => {
                   </span>
                 </div>
 
-                <h4 className="text-sm font-bold text-white mb-1">{preset.title}</h4>
+                <h3 className="text-sm font-bold text-white mb-1">{preset.title}</h3>
                 <p className="text-xs text-zinc-400 line-clamp-2 mb-3">
                   {preset.description}
                 </p>
@@ -77,6 +77,12 @@ export const RoleSelector: React.FC = () => {
                 </span>
                 <button
                   type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    selectPreset(preset.slug);
+                  }}
+                  aria-pressed={isSelected}
+                  aria-label={`Select ${preset.title}`}
                   className={`px-2.5 py-1 text-[11px] font-mono font-semibold rounded transition-colors ${
                     isSelected
                       ? "bg-cyan-500 text-black"

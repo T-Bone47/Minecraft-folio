@@ -22,7 +22,7 @@ export default function ForgePage() {
       <PortfolioNav />
       <RedstoneStatusBar />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
         {/* Header Hero */}
         <section className="space-y-4">
           <div className="inline-flex items-center gap-2">

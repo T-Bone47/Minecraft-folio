@@ -341,7 +341,7 @@ export function ContactForm({ mailConfigured = true }: ContactFormProps) {
 
   if (status === "sent") {
     return (
-      <div className="mc-gui-box p-6 sm:p-8 space-y-4 font-mono !border-emerald-500">
+      <div role="status" aria-live="polite" className="mc-gui-box p-6 sm:p-8 space-y-4 font-mono !border-emerald-500">
         <div className="flex items-center gap-2 font-pixel text-sm text-emerald-300 mc-text-shadow uppercase">
           <CheckCircle2 className="w-4 h-4" />
           <span>Transmission received</span>
@@ -386,10 +386,11 @@ export function ContactForm({ mailConfigured = true }: ContactFormProps) {
             autoComplete="name"
             maxLength={CONTACT_LIMITS.nameMax}
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "contact-error-name" : undefined}
             className={fieldClass}
             placeholder="Who is writing"
           />
-          {errors.name && <span className="text-[10px] text-red-400 block">{errors.name}</span>}
+          {errors.name && <span id="contact-error-name" className="text-[10px] text-red-400 block">{errors.name}</span>}
         </label>
 
         <label className="space-y-1 block">
@@ -402,10 +403,11 @@ export function ContactForm({ mailConfigured = true }: ContactFormProps) {
             autoComplete="email"
             maxLength={CONTACT_LIMITS.emailMax}
             aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "contact-error-email" : undefined}
             className={fieldClass}
             placeholder="you@company.com"
           />
-          {errors.email && <span className="text-[10px] text-red-400 block">{errors.email}</span>}
+          {errors.email && <span id="contact-error-email" className="text-[10px] text-red-400 block">{errors.email}</span>}
         </label>
       </div>
 
@@ -437,11 +439,12 @@ export function ContactForm({ mailConfigured = true }: ContactFormProps) {
           rows={5}
           maxLength={CONTACT_LIMITS.messageMax}
           aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? "contact-error-message" : undefined}
           className={`${fieldClass} resize-y`}
           placeholder="The role, project or question you have in mind"
         />
         <span className="flex items-center justify-between text-[10px] text-zinc-500">
-          <span>{errors.message ? <span className="text-red-400">{errors.message}</span> : "Minimum 20 characters."}</span>
+          <span>{errors.message ? <span id="contact-error-message" className="text-red-400">{errors.message}</span> : "Minimum 20 characters."}</span>
           <span>
             {fields.message.length}/{CONTACT_LIMITS.messageMax}
           </span>
@@ -457,14 +460,14 @@ export function ContactForm({ mailConfigured = true }: ContactFormProps) {
       </div>
 
       {errors.form && (
-        <p className="text-[10px] text-red-400 flex items-center gap-1.5">
+        <p role="alert" className="text-[10px] text-red-400 flex items-center gap-1.5">
           <AlertTriangle className="w-3 h-3" />
           {errors.form}
         </p>
       )}
 
       {status === "unsent" && (
-        <div className="mc-slot-box p-3.5 space-y-3 border-cyan-800">
+        <div role="alert" className="mc-slot-box p-3.5 space-y-3 border-cyan-800">
           <p className="text-[11px] text-cyan-100 leading-relaxed">
             {notice} Your draft is still here—open it in your email app, copy the email address, or message directly on LinkedIn.
           </p>

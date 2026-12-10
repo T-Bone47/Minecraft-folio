@@ -156,10 +156,11 @@ export const ChaosStressLab: React.FC = () => {
           {/* Slider 1: Event Burst Rate */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-300 font-pixel text-[10px] uppercase">1. TELEMETRY EVENT FLOOD</span>
+              <label htmlFor="chaos-event-rate" className="text-zinc-300 font-pixel text-[10px] uppercase">1. TELEMETRY EVENT FLOOD</label>
               <span className="font-pixel text-yellow-400">{eventRate.toLocaleString()} ev/s</span>
             </div>
             <input
+              id="chaos-event-rate"
               type="range"
               min="100"
               max="10000"
@@ -180,10 +181,11 @@ export const ChaosStressLab: React.FC = () => {
           {/* Slider 2: Network Latency / Jitter */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-300 font-pixel text-[10px] uppercase">2. NETWORK JITTER & DELAY</span>
+              <label htmlFor="chaos-latency-ms" className="text-zinc-300 font-pixel text-[10px] uppercase">2. NETWORK JITTER &amp; DELAY</label>
               <span className="font-pixel text-sky-400">{latencyMs} ms</span>
             </div>
             <input
+              id="chaos-latency-ms"
               type="range"
               min="0"
               max="800"
@@ -204,10 +206,11 @@ export const ChaosStressLab: React.FC = () => {
           {/* Slider 3: Packet Loss */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-300 font-pixel text-[10px] uppercase">3. RADIO PACKET LOSS</span>
+              <label htmlFor="chaos-packet-loss" className="text-zinc-300 font-pixel text-[10px] uppercase">3. RADIO PACKET LOSS</label>
               <span className="font-pixel text-red-400">{packetDropPct}%</span>
             </div>
             <input
+              id="chaos-packet-loss"
               type="range"
               min="0"
               max="30"
@@ -228,10 +231,11 @@ export const ChaosStressLab: React.FC = () => {
           {/* Slider 4: CPU Compute Stall */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-300 font-pixel text-[10px] uppercase">4. CPU COMPUTE STALL</span>
+              <label htmlFor="chaos-cpu-stall" className="text-zinc-300 font-pixel text-[10px] uppercase">4. CPU COMPUTE STALL</label>
               <span className="font-pixel text-emerald-400">{cpuDelayMs} ms / frame</span>
             </div>
             <input
+              id="chaos-cpu-stall"
               type="range"
               min="0"
               max="25"

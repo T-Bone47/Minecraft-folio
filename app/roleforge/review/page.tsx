@@ -53,7 +53,7 @@ export default function TechnicalReviewPage() {
       </nav>
 
       {/* Main Review Document */}
-      <main className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 flex flex-col gap-8">
+      <main id="main-content" className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 flex flex-col gap-8">
         {/* Review Header Banner */}
         <div className="bg-[#12151c] border border-cyan-500/30 rounded-xl p-6 sm:p-8">
           <div className="flex items-center gap-2 mb-2">

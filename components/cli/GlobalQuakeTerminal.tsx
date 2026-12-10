@@ -1,11 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Terminal, X } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Terminal } from "lucide-react";
 import { TerminalWindow } from "./TerminalWindow";
 
 export function GlobalQuakeTerminal() {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const closeOverlay = () => {
+    setIsOpen(false);
+    setTimeout(() => triggerRef.current?.focus(), 0);
+  };
 
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -19,10 +25,14 @@ export function GlobalQuakeTerminal() {
 
         if (!isInputField) {
           e.preventDefault();
-          setIsOpen((prev) => !prev);
+          if (isOpen) {
+            closeOverlay();
+          } else {
+            setIsOpen(true);
+          }
         }
       } else if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
+        closeOverlay();
       }
     };
 
@@ -35,10 +45,13 @@ export function GlobalQuakeTerminal() {
       {/* Floating HUD Trigger Pill (Bottom-Right) */}
       <div className="fixed bottom-4 right-4 z-50 print:hidden">
         <button
-          onClick={() => setIsOpen((prev) => !prev)}
+          ref={triggerRef}
+          type="button"
+          onClick={() => (isOpen ? closeOverlay() : setIsOpen(true))}
           className="px-3 py-1.5 flex items-center justify-center gap-2 font-pixel text-[10px] bg-[#171A20]/95 border-2 border-[#64C99B]/80 text-[#E8EBED] shadow-[0_4px_12px_rgba(0,0,0,0.85)] hover:bg-[#132920] hover:text-[#64C99B] transition-all hover:scale-105 active:scale-95"
           title="Toggle Quake Engineering Shell (` or ~)"
           aria-label={isOpen ? "Close command shell" : "Open command shell"}
+          aria-expanded={isOpen}
         >
           <Terminal className="w-3.5 h-3.5 text-[#64C99B] animate-pulse" />
           {/* Icon only on phones, so the pill does not cover page buttons. */}
@@ -48,16 +61,21 @@ export function GlobalQuakeTerminal() {
 
       {/* Quake Dropdown Modal / Slide-down Panel */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-start print:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quake Engineering Shell"
+          className="fixed inset-0 z-50 flex flex-col justify-start print:hidden"
+        >
           {/* Backdrop Blur */}
           <div
             className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
-            onClick={() => setIsOpen(false)}
+            onClick={closeOverlay}
           />
 
           {/* Slide-down Terminal Container */}
           <div className="relative z-10 w-full h-[70vh] sm:h-[65vh] max-w-5xl mx-auto shadow-2xl p-2 sm:p-4">
-            <TerminalWindow isOverlay onClose={() => setIsOpen(false)} />
+            <TerminalWindow isOverlay onClose={closeOverlay} />
           </div>
         </div>
       )}

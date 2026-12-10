@@ -7,7 +7,7 @@ import { ArrowLeft, History, ShieldAlert } from 'lucide-react';
 
 export default function HistoryPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 font-mono p-4 sm:p-8">
+    <main id="main-content" className="min-h-screen bg-slate-950 text-slate-100 font-mono p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Navigation Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">

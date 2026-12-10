@@ -44,7 +44,7 @@ export default async function SourceCoreCapsulePage({
       <PortfolioNav />
       <RedstoneStatusBar />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/sourcecore"

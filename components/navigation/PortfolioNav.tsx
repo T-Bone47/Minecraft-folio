@@ -34,6 +34,9 @@ export const PortfolioNav: React.FC = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
 
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileBtnRef = useRef<HTMLButtonElement>(null);
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -43,8 +46,14 @@ export const PortfolioNav: React.FC = () => {
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMoreOpen(false);
-        setMobileOpen(false);
+        if (moreOpen) {
+          setMoreOpen(false);
+          moreBtnRef.current?.focus();
+        }
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileBtnRef.current?.focus();
+        }
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -53,7 +62,7 @@ export const PortfolioNav: React.FC = () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [moreOpen, mobileOpen]);
 
   // Primary engineering navigation links
   const primaryLinks = [
@@ -92,7 +101,7 @@ export const PortfolioNav: React.FC = () => {
   ];
 
   return (
-    <nav className="border-b-4 border-[#121214] bg-[#222226] sticky top-0 z-40 shadow-[0_4px_0_#000000]">
+    <nav aria-label="Primary navigation" className="border-b-4 border-[#121214] bg-[#222226] sticky top-0 z-40 shadow-[0_4px_0_#000000]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand & Minecraft Pixel Identity — Fixed width, Never squished */}
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
@@ -116,6 +125,7 @@ export const PortfolioNav: React.FC = () => {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`h-8 px-2.5 text-[11px] font-pixel flex items-center justify-center transition-all ${
                   isActive
                     ? "mc-btn-stone !bg-[#7a7a80] !border-white text-yellow-300 mc-text-shadow"
@@ -135,6 +145,7 @@ export const PortfolioNav: React.FC = () => {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={`h-8 px-2.5 text-[11px] font-pixel flex items-center justify-center transition-all ${
                     isActive
                       ? "mc-btn-stone !bg-[#7a7a80] !border-white text-yellow-300 mc-text-shadow"
@@ -150,6 +161,8 @@ export const PortfolioNav: React.FC = () => {
           {/* MORE Dropdown for Secondary & Deep Intel Routes */}
           <div className="relative" ref={moreRef}>
             <button
+              ref={moreBtnRef}
+              type="button"
               onClick={() => setMoreOpen(!moreOpen)}
               aria-haspopup="true"
               aria-expanded={moreOpen}
@@ -253,8 +266,12 @@ export const PortfolioNav: React.FC = () => {
 
           {/* Menu Toggle for Screens < xl (1280px) */}
           <button
+            ref={mobileBtnRef}
+            type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             className="xl:hidden mc-btn-stone h-8 w-8 flex items-center justify-center p-0 shrink-0"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -264,7 +281,7 @@ export const PortfolioNav: React.FC = () => {
 
       {/* Drawer Styled as Minecraft Inventory Grid */}
       {mobileOpen && (
-        <div className="xl:hidden border-t-2 border-[#121214] bg-[#1a1a1e] p-4 space-y-3 font-mono text-xs shadow-2xl">
+        <div id="mobile-nav-drawer" className="xl:hidden border-t-2 border-[#121214] bg-[#1a1a1e] p-4 space-y-3 font-mono text-xs shadow-2xl">
           <div className="text-[11px] font-pixel text-zinc-300 uppercase tracking-wider px-1">
             CANONICAL PORTALS
           </div>

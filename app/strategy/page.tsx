@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function StrategyPage() {
   return (
-    <main className="min-h-screen pt-20 pb-16 bg-[#0e0e13]">
+    <main id="main-content" className="min-h-screen pt-20 pb-16 bg-[#0e0e13]">
       <RaceStrategySimulator />
     </main>
   );

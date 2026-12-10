@@ -97,7 +97,7 @@ export default async function EvidenceDeepLinkPage({ params, searchParams }: Pro
       <PortfolioNav />
       <RedstoneStatusBar />
 
-      <main className="max-w-6xl w-full mx-auto px-3 sm:px-6 py-8 sm:py-10 space-y-8">
+      <main id="main-content" className="max-w-6xl w-full mx-auto px-3 sm:px-6 py-8 sm:py-10 space-y-8">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
           <div className="flex items-center gap-2">

@@ -253,10 +253,11 @@ export function TrialInvestigationModal({ onClose }: { onClose: () => void }) {
                   ).map((c, i) => {
                     const isDeficit = c.timeDeltaS > 0.1;
                     return (
-                      <div
+                      <button
                         key={i}
+                        type="button"
                         onClick={() => handleInspect(`corner_${i + 1}`)}
-                        className={`p-2.5 border cursor-pointer transition-colors ${
+                        className={`w-full text-left p-2.5 border cursor-pointer transition-colors ${
                           isDeficit
                             ? "bg-red-950/20 border-red-700/60 hover:border-red-500"
                             : "bg-zinc-900 border-zinc-800 hover:border-zinc-700"
@@ -299,7 +300,7 @@ export function TrialInvestigationModal({ onClose }: { onClose: () => void }) {
                         <p className="text-[11px] font-mono text-zinc-400 mt-1 italic">
                           &gt; {c.observation}
                         </p>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -352,10 +353,11 @@ export function TrialInvestigationModal({ onClose }: { onClose: () => void }) {
                   ).map((f, i) => {
                     const isLeaking = Math.abs(f.correlationWithTarget) > 0.95;
                     return (
-                      <div
+                      <button
                         key={i}
+                        type="button"
                         onClick={() => handleInspect(`feature_${f.name}`)}
-                        className={`p-2.5 border cursor-pointer transition-colors ${
+                        className={`w-full text-left p-2.5 border cursor-pointer transition-colors ${
                           isLeaking
                             ? "bg-red-950/30 border-red-600 hover:border-red-400"
                             : "bg-zinc-900 border-zinc-800 hover:border-zinc-700"
@@ -381,7 +383,7 @@ export function TrialInvestigationModal({ onClose }: { onClose: () => void }) {
                         <p className="text-[11px] font-mono text-zinc-400 mt-1">
                           {f.description}
                         </p>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -435,10 +437,11 @@ export function TrialInvestigationModal({ onClose }: { onClose: () => void }) {
                   ).map((p, idx) => {
                     const isFault = p.status !== "OK";
                     return (
-                      <div
+                      <button
                         key={idx}
+                        type="button"
                         onClick={() => handleInspect(`trace_${p.seqId}`)}
-                        className={`p-2 border flex flex-col sm:flex-row sm:items-center justify-between cursor-pointer gap-1 ${
+                        className={`w-full text-left p-2 border flex flex-col sm:flex-row sm:items-center justify-between cursor-pointer gap-1 ${
                           isFault
                             ? "bg-red-950/30 border-red-700/80 text-red-200"
                             : "bg-zinc-900 border-zinc-800 text-zinc-300"
@@ -463,7 +466,7 @@ export function TrialInvestigationModal({ onClose }: { onClose: () => void }) {
                           </span>
                           {p.note && <span className="text-zinc-400">{p.note}</span>}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>

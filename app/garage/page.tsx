@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GaragePage() {
   return (
-    <main className="min-h-screen pt-20 pb-16 bg-[#0e0e13]">
+    <main id="main-content" className="min-h-screen pt-20 pb-16 bg-[#0e0e13]">
       <F1GarageWorkbench />
     </main>
   );

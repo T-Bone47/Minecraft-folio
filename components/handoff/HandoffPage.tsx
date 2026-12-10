@@ -35,7 +35,7 @@ export function HandoffPage({
       <RedstoneStatusBar />
       <HandoffNav />
 
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         <section className="space-y-3">
           <VoxelBadge tone="redstone" size="md">
             <span className="flex items-center gap-1.5">

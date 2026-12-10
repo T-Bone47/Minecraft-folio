@@ -54,7 +54,7 @@ export default function DefenseArenaPage() {
       </nav>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
         {/* Hero Section */}
         <VoxelPanel
           material="carbon"

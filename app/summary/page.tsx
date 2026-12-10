@@ -49,7 +49,7 @@ export default function RecruiterSummaryPage() {
         />
       </div>
 
-      <main className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-5 print:max-w-none print:px-0 print:py-0 print:space-y-0">
+      <main id="main-content" className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-5 print:max-w-none print:px-0 print:py-0 print:space-y-0">
         {/* Action Bar (hidden when printing) */}
         <div className="print:hidden mc-gui-box p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">

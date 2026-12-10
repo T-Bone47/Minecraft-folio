@@ -260,13 +260,14 @@ export function RaceStrategySimulator() {
             {/* Environmental Conditions Sliders */}
             <div className="space-y-3 pt-3 border-t border-zinc-800">
               <div className="text-[11px] font-pixel text-zinc-300 flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
+                <label htmlFor="asphalt-temperature" className="flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-amber-400" />
                   ASPHALT TEMPERATURE:
-                </span>
+                </label>
                 <span className="text-amber-400 font-mono">{trackTemp}°C</span>
               </div>
               <input
+                id="asphalt-temperature"
                 type="range"
                 min="25"
                 max="50"
@@ -282,13 +283,14 @@ export function RaceStrategySimulator() {
               </div>
 
               <div className="text-[11px] font-pixel text-zinc-300 flex items-center justify-between pt-2">
-                <span className="flex items-center gap-1.5">
+                <label htmlFor="safety-car-risk" className="flex items-center gap-1.5">
                   <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
                   SAFETY CAR RISK PER LAP:
-                </span>
+                </label>
                 <span className="text-rose-400 font-mono">{(scProbability * 100).toFixed(1)}%</span>
               </div>
               <input
+                id="safety-car-risk"
                 type="range"
                 min="0.005"
                 max="0.060"
@@ -384,10 +386,12 @@ export function RaceStrategySimulator() {
               </div>
               <div className="space-y-1.5">
                 {allSummaries.map((summary) => (
-                  <div
+                  <button
                     key={summary.strategyId}
+                    type="button"
+                    aria-pressed={summary.strategyId === selectedStrategyId}
                     onClick={() => setSelectedStrategyId(summary.strategyId)}
-                    className={`p-2.5 flex items-center justify-between cursor-pointer border transition-all ${
+                    className={`w-full text-left p-2.5 flex items-center justify-between cursor-pointer border transition-all ${
                       summary.strategyId === selectedStrategyId
                         ? "bg-rose-950/40 border-rose-500"
                         : "bg-zinc-900/60 border-zinc-800 hover:border-zinc-700"
@@ -405,7 +409,7 @@ export function RaceStrategySimulator() {
                       <div className="font-pixel text-sm text-emerald-400">{summary.winProbabilityPct}%</div>
                       <div className="text-[9px] font-mono text-zinc-500">P1 PROBABILITY</div>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>

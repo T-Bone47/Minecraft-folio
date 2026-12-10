@@ -374,10 +374,11 @@ export function F1GarageWorkbench() {
                 {/* Front Wing */}
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Front Wing Angle</span>
+                    <label htmlFor="front-wing-angle" className="text-zinc-300">Front Wing Angle</label>
                     <span className="font-pixel text-amber-300">{setup.frontWingAngleDeg}°</span>
                   </div>
                   <input
+                    id="front-wing-angle"
                     type="range"
                     min="10"
                     max="45"
@@ -395,10 +396,11 @@ export function F1GarageWorkbench() {
                 {/* Rear Wing */}
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Rear Wing Angle</span>
+                    <label htmlFor="rear-wing-angle" className="text-zinc-300">Rear Wing Angle</label>
                     <span className="font-pixel text-amber-300">{setup.rearWingAngleDeg}°</span>
                   </div>
                   <input
+                    id="rear-wing-angle"
                     type="range"
                     min="15"
                     max="55"
@@ -422,6 +424,9 @@ export function F1GarageWorkbench() {
                     <div className="text-[10px] text-zinc-500">+0.12 Cl, trailing vortex</div>
                   </div>
                   <button
+                    type="button"
+                    aria-pressed={setup.gurneyFlapEnabled}
+                    aria-label="Toggle Gurney Flap Strip"
                     onClick={() => handleUpdate("gurneyFlapEnabled", !setup.gurneyFlapEnabled)}
                     className={`px-3 py-1 font-pixel text-[10px] border transition-all ${
                       setup.gurneyFlapEnabled
@@ -439,6 +444,8 @@ export function F1GarageWorkbench() {
                     {(["monza_low_drag", "balanced", "monaco_high_downforce"] as const).map((prof) => (
                       <button
                         key={prof}
+                        type="button"
+                        aria-pressed={setup.drsProfile === prof}
                         onClick={() => handleUpdate("drsProfile", prof)}
                         className={`py-1 text-[9px] font-pixel border text-center transition-all ${
                           setup.drsProfile === prof
@@ -465,12 +472,13 @@ export function F1GarageWorkbench() {
                 {/* Front Ride Height */}
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Front Ride Height</span>
+                    <label htmlFor="front-ride-height" className="text-zinc-300">Front Ride Height</label>
                     <span className={`font-pixel ${setup.frontRideHeightMm <= 22 ? "text-rose-400 animate-pulse" : "text-cyan-300"}`}>
                       {setup.frontRideHeightMm} mm
                     </span>
                   </div>
                   <input
+                    id="front-ride-height"
                     type="range"
                     min="20"
                     max="45"
@@ -488,10 +496,11 @@ export function F1GarageWorkbench() {
                 {/* Rear Ride Height */}
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Rear Ride Height (Rake)</span>
+                    <label htmlFor="rear-ride-height" className="text-zinc-300">Rear Ride Height (Rake)</label>
                     <span className="font-pixel text-cyan-300">{setup.rearRideHeightMm} mm</span>
                   </div>
                   <input
+                    id="rear-ride-height"
                     type="range"
                     min="55"
                     max="105"
@@ -509,10 +518,11 @@ export function F1GarageWorkbench() {
                 {/* Front Spring Stiffness */}
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Front Spring Rate</span>
+                    <label htmlFor="front-spring-rate" className="text-zinc-300">Front Spring Rate</label>
                     <span className="font-pixel text-cyan-300">{setup.frontSpringRateNmm} N/mm</span>
                   </div>
                   <input
+                    id="front-spring-rate"
                     type="range"
                     min="120"
                     max="240"
@@ -530,10 +540,11 @@ export function F1GarageWorkbench() {
                 {/* Brake Bias */}
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Front Brake Bias</span>
+                    <label htmlFor="front-brake-bias" className="text-zinc-300">Front Brake Bias</label>
                     <span className="font-pixel text-rose-300">{setup.brakeBiasPct.toFixed(1)}%</span>
                   </div>
                   <input
+                    id="front-brake-bias"
                     type="range"
                     min="50"
                     max="62"
@@ -560,10 +571,11 @@ export function F1GarageWorkbench() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5 mc-slot-box p-3 bg-zinc-900/60">
                   <div className="flex justify-between text-xs font-mono">
-                    <span className="text-zinc-300">Throttle Differential</span>
+                    <label htmlFor="throttle-diff" className="text-zinc-300">Throttle Differential</label>
                     <span className="font-pixel text-emerald-300">{setup.differentialOnThrottlePct}%</span>
                   </div>
                   <input
+                    id="throttle-diff"
                     type="range"
                     min="50"
                     max="100"
@@ -584,6 +596,8 @@ export function F1GarageWorkbench() {
                     {(["qualifying_hotlap", "balanced_race", "overtake_boost"] as const).map((m) => (
                       <button
                         key={m}
+                        type="button"
+                        aria-pressed={setup.ersDeploymentMode === m}
                         onClick={() => handleUpdate("ersDeploymentMode", m)}
                         className={`py-1 text-[8px] font-pixel border text-center transition-all ${
                           setup.ersDeploymentMode === m

@@ -62,7 +62,7 @@ export default async function MultiverseEngineeringProofPage({ params }: PagePro
       <PortfolioNav />
       <RedstoneStatusBar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {/* Breadcrumb Navigation */}
         <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
           <Link href="/multiverse" className="hover:text-amber-400 flex items-center gap-1">
