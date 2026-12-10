@@ -53,7 +53,28 @@ test("Quake CLI modal declares dialog semantics and avoids empty Tab keyboard tr
     "utf-8"
   );
   assert.ok(terminal.includes('aria-label="Engineering shell command input"'));
-  assert.match(terminal, /e\.key === "Tab"[\s\S]{0,160}if \(!current\) return;\s*e\.preventDefault\(\)/);
+  // Tab completion may only swallow Tab when a command actually matches, and never on Shift+Tab.
+  assert.match(terminal, /e\.key === "Tab"[\s\S]{0,160}if \(e\.shiftKey\) return;/);
+  assert.match(terminal, /if \(matches\.length === 0\) return;\s*e\.preventDefault\(\)/);
+});
+
+test("skip link is the first focusable element in the document", () => {
+  const layout = fs.readFileSync(path.resolve(process.cwd(), "app/layout.tsx"), "utf-8");
+  const skip = layout.indexOf('href="#main-content"');
+  assert.ok(skip > -1, "layout must render the skip link");
+  for (const marker of ["<MinecraftAtmosphere", "<CursorTelemetryFX", "<GlobalQuakeTerminal"]) {
+    assert.ok(skip < layout.indexOf(marker), `skip link must come before ${marker}`);
+  }
+});
+
+test("Quake CLI dialog keeps Tab focus inside the dialog", () => {
+  const globalCli = fs.readFileSync(
+    path.resolve(process.cwd(), "components/cli/GlobalQuakeTerminal.tsx"),
+    "utf-8"
+  );
+  assert.ok(globalCli.includes("dialogRef"), "dialog needs a ref to scope focus");
+  assert.match(globalCli, /e\.key !== "Tab"/);
+  assert.ok(globalCli.includes("node.contains(active)"), "focus outside the dialog must be pulled back in");
 });
 
 test("home and roleforge do not skip heading levels", () => {

@@ -116,15 +116,16 @@ export default function RootLayout({
           // Escape the script delimiter even when an origin is supplied through deployment configuration.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
         />
-        <MinecraftAtmosphere />
-        <CursorTelemetryFX />
-        <GlobalQuakeTerminal />
+        {/* First focusable element on every page: must precede the CLI pill. */}
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#ff8000] focus:text-black focus:font-mono focus:text-xs focus:border-2 focus:border-black"
         >
           Skip to main content
         </a>
+        <MinecraftAtmosphere />
+        <CursorTelemetryFX />
+        <GlobalQuakeTerminal />
         <div className="relative z-10 min-h-screen">{children}</div>
       </body>
     </html>

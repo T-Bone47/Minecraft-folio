@@ -7,6 +7,7 @@ import { TerminalWindow } from "./TerminalWindow";
 export function GlobalQuakeTerminal() {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const closeOverlay = () => {
     setIsOpen(false);
@@ -40,6 +41,42 @@ export function GlobalQuakeTerminal() {
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, [isOpen]);
 
+  // Keep Tab inside the open dialog so focus never lands on the page behind it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const node = dialogRef.current;
+    if (!node) return;
+
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      const focusable = Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+
+      if (focusable.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (!active || !node.contains(active) || (e.shiftKey && active === first)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleTab);
+    return () => document.removeEventListener("keydown", handleTab);
+  }, [isOpen]);
+
   return (
     <>
       {/* Floating HUD Trigger Pill (Bottom-Right) */}
@@ -62,6 +99,7 @@ export function GlobalQuakeTerminal() {
       {/* Quake Dropdown Modal / Slide-down Panel */}
       {isOpen && (
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Quake Engineering Shell"

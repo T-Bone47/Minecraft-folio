@@ -110,11 +110,16 @@ export function TerminalWindow({ initialCommand, isOverlay, onClose }: TerminalW
         setInputVal("");
       }
     } else if (e.key === "Tab") {
+      // Shift+Tab is always left to the browser so focus can leave the prompt.
+      if (e.shiftKey) return;
       const current = inputVal.trim().toLowerCase();
       if (!current) return;
-      e.preventDefault();
 
       const matches = Object.keys(CLI_COMMANDS).filter((cmd) => cmd.startsWith(current));
+      // No candidate means no completion, so Tab must keep moving focus.
+      if (matches.length === 0) return;
+      e.preventDefault();
+
       if (matches.length === 1) {
         setInputVal(matches[0] + " ");
       } else if (matches.length > 1) {
