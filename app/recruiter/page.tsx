@@ -144,11 +144,18 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
           {/* Recruiter Primary Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#121214]">
             <Link
-              href="/dossier"
+              href="/summary"
               className="voxel-btn voxel-btn-gold px-4 py-2 text-xs font-pixel flex items-center gap-2 shadow-[0_0_16px_rgba(234,179,8,0.35)]"
             >
               <FileText className="w-4 h-4 text-black" />
-              <span>EXPORT HIRING COMMITTEE DOSSIER (2-PAGE PDF)</span>
+              <span>1-PAGE PRINTABLE SUMMARY</span>
+            </Link>
+            <Link
+              href="/dossier"
+              className="mc-btn-stone px-4 py-2 text-xs font-pixel flex items-center gap-2"
+            >
+              <FileText className="w-4 h-4 text-yellow-400" />
+              <span>2-PAGE COMMITTEE DOSSIER</span>
             </Link>
             {orderedResumes.map((resume) => {
               const isFocused = focusedRoleId === resume.id;

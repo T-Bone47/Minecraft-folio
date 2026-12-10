@@ -545,6 +545,21 @@ body {
   animation: floatSubtle 3.5s ease-in-out infinite;
 }
 
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.35in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    min-height: 0 !important;
+  }
+}
+
 
 
 

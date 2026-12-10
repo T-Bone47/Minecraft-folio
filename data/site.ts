@@ -7,6 +7,7 @@ const productionOrigin = "https://asish-engineering-world.vercel.app";
  */
 export const siteAssets = {
   resumePdf: "/Asish_Oliver_M_Resume.pdf",
+  summaryPdf: "/Asish_Oliver_M_Recruiter_Summary.pdf",
   /** Role-targeted versions sent by the candidate on 9 December 2026. */
   roleResumes: {
     "ai-ml": {

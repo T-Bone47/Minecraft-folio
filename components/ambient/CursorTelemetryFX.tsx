@@ -354,7 +354,7 @@ export const CursorTelemetryFX: React.FC = () => {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 w-full h-full pointer-events-none z-[200] select-none"
+      className="fixed inset-0 w-full h-full pointer-events-none z-[200] select-none print:hidden"
     />
   );
 };

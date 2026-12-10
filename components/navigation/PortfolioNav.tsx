@@ -76,6 +76,7 @@ export const PortfolioNav: React.FC = () => {
     { href: "/strategy", label: "RACE STRATEGY SIM", icon: Flame, desc: "Monte Carlo 53-lap tire degradation & pit stop optimizer" },
     { href: "/telemetry", label: "FASTF1 OVERLAY", icon: Activity, desc: "Real F1 GPS telemetry overlay & ghost lap" },
     { href: "/chaos", label: "CHAOS STRESS LAB", icon: Zap, desc: "10,000 eps burst & fault injection lab" },
+    { href: "/summary", label: "1-PAGE SUMMARY", icon: FileText, desc: "Printable single-page recruiter summary & PDF" },
     { href: "/dossier", label: "HIRING DOSSIER", icon: FileText, desc: "1-Click hiring committee 2-page briefing (PDF)" },
     { href: "/silicon", label: "VOXEL SILICON", icon: Cpu, desc: "Redstone-to-silicon logic gates & vehicle ALU" },
     { href: "/proofcast", label: "PROOFCAST", icon: Film, desc: "Interactive 60s engineering documentary" },

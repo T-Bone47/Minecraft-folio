@@ -72,6 +72,23 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/Asish_Oliver_M_Recruiter_Summary.pdf",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/pdf",
+          },
+          {
+            key: "Content-Disposition",
+            value: 'inline; filename="Asish_Oliver_M_Recruiter_Summary.pdf"',
+          },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
 };

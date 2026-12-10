@@ -13,6 +13,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { roleResumes, type RoleResume, type RoleResumeId } from "../data/roleResumes";
 import { fullResume, type ResumeContent } from "../data/fullResume";
+import { recruiterSummary } from "../data/recruiterSummary";
 import { siteAssets, siteIdentity, siteUrls } from "../data/site";
 import { ACCENT, CONTENT_WIDTH, INK, LINK, MARGIN, MUTED, BODY, PAGE_HEIGHT, PdfBuilder, measure } from "./lib/resumePdf";
 
@@ -145,6 +146,89 @@ export function renderFullResumePdf(): Buffer {
   return renderResumePdf(fullResume, fullResume.headline, "SELECTED ENGINEERING PROJECTS");
 }
 
+function drawInlineSummarySection(pdf: PdfBuilder, title: string): void {
+  pdf.ensure(34);
+  pdf.space(3);
+  pdf.text(title, MARGIN, pdf.cursor, "bold", 9.2, INK);
+  pdf.space(4);
+  pdf.rule(pdf.cursor, ACCENT, 1.2);
+  pdf.space(11);
+}
+
+/**
+ * Renders the single-page recruiter summary PDF from `data/recruiterSummary.ts`.
+ * Throws if content spills past page 1 so the 1-page promise cannot silently break.
+ */
+export function renderRecruiterSummaryPdf(): Buffer {
+  const pdf = new PdfBuilder();
+  drawHeader(pdf, recruiterSummary.headline);
+  pdf.moveTo(pdf.cursor + 7);
+  pdf.text(recruiterSummary.domainEdge, MARGIN, pdf.cursor, "italic", 7.8, MUTED);
+  pdf.space(11);
+
+  drawInlineSummarySection(pdf, "AVAILABILITY & HIRING SNAPSHOT");
+  for (const item of recruiterSummary.hiringSnapshot) {
+    pdf.paragraph(`${item.label}: ${item.value}`, { size: 7.9, after: 1 });
+  }
+
+  drawInlineSummarySection(pdf, "ROLE PRIORITY (STRONGEST EVIDENCE FIRST)");
+  recruiterSummary.roles.forEach((role, index) => {
+    pdf.paragraph(`#${index + 1} ${role.label} (${role.tier}): ${role.note}`, {
+      size: 7.8,
+      after: 1.2,
+    });
+  });
+
+  drawInlineSummarySection(pdf, "EXPERIENCE & EDUCATION");
+  pdf.text(recruiterSummary.experience.organization, MARGIN, pdf.cursor, "bold", 8.6, INK);
+  pdf.textRight(recruiterSummary.experience.period, pdf.cursor, "regular", 7.9, MUTED);
+  pdf.space(9.6);
+  pdf.text(recruiterSummary.experience.role, MARGIN, pdf.cursor, "italic", 8.1, LINK);
+  pdf.space(10.2);
+  for (const bullet of recruiterSummary.experience.bullets) {
+    pdf.bullet(bullet, { size: 7.8, after: 0.5 });
+  }
+  pdf.space(2);
+  pdf.text(recruiterSummary.education.institution, MARGIN, pdf.cursor, "bold", 8.5, INK);
+  pdf.textRight(recruiterSummary.education.period, pdf.cursor, "regular", 7.9, MUTED);
+  pdf.space(9.6);
+  pdf.text(recruiterSummary.education.program, MARGIN, pdf.cursor, "regular", 8.0, BODY);
+  pdf.space(9.6);
+  pdf.paragraph(recruiterSummary.education.leadership, { size: 7.7, color: MUTED, after: 1 });
+
+  drawInlineSummarySection(pdf, "TECHNICAL SKILLS");
+  for (const group of recruiterSummary.skills) {
+    pdf.paragraph(`${group.label}: ${group.items}`, { size: 7.7, after: 1 });
+  }
+
+  drawInlineSummarySection(pdf, "TOP 3 PROJECTS");
+  for (const project of recruiterSummary.topProjects) {
+    pdf.text(`${project.title} (${project.year})`, MARGIN, pdf.cursor, "bold", 8.3, INK);
+    if (project.repository) {
+      const repoLabel = project.repository.replace("https://", "");
+      const width = measure(repoLabel, 7.6);
+      pdf.link(repoLabel, MARGIN + CONTENT_WIDTH - width, pdf.cursor, 7.6, project.repository);
+    }
+    pdf.space(9.4);
+    pdf.paragraph(`${project.tagline} - ${project.summary} [${project.stack.join(", ")}]`, {
+      indent: 6,
+      size: 7.7,
+      after: 2,
+    });
+  }
+
+  pdf.space(4);
+  const footerPrefix = "Interactive summary & role-specific resumes: ";
+  const summaryPageUrl = `${siteUrls.productionOrigin}/summary`;
+  pdf.text(footerPrefix, MARGIN, pdf.cursor, "italic", 7.5, MUTED);
+  pdf.link(summaryPageUrl, MARGIN + measure(footerPrefix, 7.5), pdf.cursor, 7.5, summaryPageUrl);
+
+  if (pdf.pageCount !== 1) {
+    throw new Error(`Expected 1-page recruiter summary PDF, got ${pdf.pageCount} pages`);
+  }
+  return pdf.build();
+}
+
 function main(): void {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   mkdirSync(resolve(root, "public"), { recursive: true });
@@ -162,6 +246,11 @@ function main(): void {
   const fullName = siteAssets.resumePdf.replace(/^\//, "");
   writeFileSync(resolve(root, "public", fullName), fullPdf);
   console.log(`${fullName}: ${(fullPdf.length / 1024).toFixed(1)} KB`);
+
+  const summaryPdf = renderRecruiterSummaryPdf();
+  const summaryName = siteAssets.summaryPdf.replace(/^\//, "");
+  writeFileSync(resolve(root, "public", summaryName), summaryPdf);
+  console.log(`${summaryName}: ${(summaryPdf.length / 1024).toFixed(1)} KB`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
