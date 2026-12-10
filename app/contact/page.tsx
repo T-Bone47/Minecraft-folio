@@ -53,7 +53,7 @@ export default function ContactPage() {
             <span>COMMUNICATION UPLINK & REDSTONE BEACON</span>
           </div>
 
-          <h1 className="font-pixel text-2xl sm:text-4xl md:text-5xl text-white mc-text-shadow uppercase tracking-wide leading-tight">
+          <h1 className="font-pixel text-lg min-[400px]:text-2xl sm:text-4xl md:text-5xl text-white mc-text-shadow uppercase tracking-wide leading-tight break-words">
             Direct Transmission
           </h1>
 
