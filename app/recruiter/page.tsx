@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { siteIdentity } from "@/data/site";
+import { rolePriority, siteIdentity } from "@/data/site";
 import { canonicalUrl } from "@/lib/siteMetadata";
 import { projects } from "@/data/projects";
 import { experience, education } from "@/data/experience";
@@ -109,11 +109,15 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
           </div>
 
           <div className="font-pixel text-xs text-yellow-400 mc-text-shadow uppercase">
-            MOTORSPORT SOFTWARE ENGINEER · AI / ML SYSTEMS ENGINEER
+            AI / ML ENGINEER · SOFTWARE ENGINEER · FULL STACK DEVELOPER
+          </div>
+
+          <div className="font-pixel text-[9px] text-zinc-400 mc-text-shadow uppercase -mt-2">
+            MOTORSPORT SOFTWARE — DOMAIN EDGE · GAME DEVELOPMENT — EXPLORATORY
           </div>
 
           <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-3xl pt-1">
-            {siteIdentity.supportingStatement} Specializing in real-time UDP telemetry pipelines, quasi-steady vehicle lap simulation, predictive pit strategy modeling, and machine learning systems for engineering problems.
+            {siteIdentity.supportingStatement} The first application is AI/ML, then software engineering, then full-stack work. Motorsport telemetry and simulation are the domain edge.
           </p>
 
           {/* Quick Metrics Grid */}
@@ -128,7 +132,7 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
             </div>
             <div className="mc-slot-box p-2.5">
               <span className="text-zinc-500 block text-[9px] font-pixel uppercase">FOCUS</span>
-              <strong className="font-pixel text-xs text-yellow-400 mc-text-shadow">Motorsport</strong>
+              <strong className="font-pixel text-xs text-yellow-400 mc-text-shadow">AI / ML</strong>
             </div>
             <div className="mc-slot-box p-2.5">
               <span className="text-zinc-500 block text-[9px] font-pixel uppercase">FLAGSHIP</span>
@@ -217,7 +221,40 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
           </div>
         </section>
 
-        {/* 1c. ROLE-TARGETED RESUMES — one document per role family */}
+        {/* 1c. ROLE PRIORITY — the order this candidate applies in */}
+        <section className="mc-gui-box p-5 sm:p-6 space-y-3 font-mono">
+          <div className="flex items-center justify-between border-b-2 border-[#121214] pb-2 gap-2">
+            <h2 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow uppercase flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#ff8000]" />
+              <span>ROLE PRIORITY</span>
+            </h2>
+            <span className="font-pixel text-[9px] text-zinc-500 mc-text-shadow">FIRST CHOICE FIRST</span>
+          </div>
+
+          <ol className="space-y-2 text-[11px]">
+            {rolePriority.map((role, index) => (
+              <li
+                key={role.id}
+                className="mc-slot-box p-2.5 flex items-start gap-2 sm:gap-3"
+              >
+                <span className="font-pixel text-[10px] text-[#ff8000] mc-text-shadow shrink-0 pt-0.5">
+                  #{index + 1}
+                </span>
+                <div className="space-y-0.5">
+                  <div className="font-pixel text-[10px] text-white mc-text-shadow uppercase flex flex-wrap items-center gap-1.5">
+                    <span>{role.label}</span>
+                    <span className="text-[8px] text-emerald-300 border border-emerald-800 px-1 py-0.5">
+                      {role.tier}
+                    </span>
+                  </div>
+                  <p className="text-zinc-400 leading-relaxed">{role.note}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 1d. ROLE-TARGETED RESUMES — one document per role family */}
         <section id="role-resumes" className="space-y-4 font-mono">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#121214] pb-2">
             <h2 className="font-pixel text-xs sm:text-sm uppercase tracking-wider text-white flex items-center gap-2 mc-text-shadow">
@@ -482,7 +519,7 @@ export default async function RecruiterPage({ searchParams }: RecruiterPageProps
           </div>
 
           <p className="text-xs sm:text-sm text-[#f5eedc] font-mono leading-relaxed">
-            I respond within 24 hours. Available for motorsport software, telemetry engineering, and AI/ML systems engineering roles.
+            I respond within 24 hours. Open to AI/ML and software engineering internships, with full-stack delivery close behind. Motorsport software is my domain edge.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">

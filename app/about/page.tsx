@@ -54,11 +54,11 @@ export default function AboutPage() {
           </h1>
 
           <div className="font-pixel text-xs sm:text-sm text-yellow-400 mc-text-shadow-gold mt-2 uppercase">
-            MOTORSPORT SOFTWARE ENGINEER · AI / ML SYSTEMS ENGINEER
+            AI / ML ENGINEER · SOFTWARE ENGINEER · FULL STACK DEVELOPER
           </div>
 
           <p className="text-xs sm:text-sm text-[#f5eedc] font-mono leading-relaxed mt-3 max-w-3xl">
-            Based in Trichy, Tamil Nadu, India. Developing high-consequence software, numerical lap simulation solvers, real-time telemetry architectures, and intelligent decision systems for engineering problems.
+            Based in Trichy, Tamil Nadu, India. Developing applied machine learning, backend and full-stack software, and real-time telemetry systems for engineering problems. Motorsport software is the domain edge.
           </p>
 
           <div className="flex items-center gap-2 text-[10px] text-amber-200/90 font-pixel mt-4 pt-3 border-t border-amber-800/60 mc-text-shadow-gold">

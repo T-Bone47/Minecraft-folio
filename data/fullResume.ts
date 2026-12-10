@@ -29,7 +29,7 @@ function mergeProjects(): RoleResume["projects"] {
 }
 
 export const fullResume: ResumeContent = {
-  headline: "MOTORSPORT SOFTWARE ENGINEER  |  AI / ML ENGINEER",
+  headline: "AI / ML ENGINEER  |  SOFTWARE ENGINEER",
   summary:
     "Integrated M.Tech CSE student (expected 2029) and AI/ML & software development intern at IGNICT. " +
     "Work covers embedding-based applicant-job matching, Python/TypeScript APIs, PostgreSQL systems, " +

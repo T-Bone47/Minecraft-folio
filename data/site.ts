@@ -25,10 +25,70 @@ export const siteUrls = {
   resume: `${productionOrigin}${siteAssets.resumePdf}`,
 } as const;
 
+/**
+ * The candidate's role order, strongest evidence first:
+ * AI/ML, software engineering, full stack, motorsport as the domain edge,
+ * game development last.
+ *
+ * Each note repeats a claim the role resumes or the project case studies
+ * already make. Nothing here is new evidence.
+ */
+export type RoleTier = "PRIMARY" | "SECOND" | "THIRD" | "DOMAIN EDGE" | "EXPLORATORY";
+
+export interface PriorityRole {
+  id: string;
+  label: string;
+  tier: RoleTier;
+  note: string;
+  resumeId?: "ai-ml" | "software-engineering";
+  href?: string;
+}
+
+export const rolePriority: PriorityRole[] = [
+  {
+    id: "ai-ml",
+    label: "AI / ML ENGINEER",
+    tier: "PRIMARY",
+    note: "Embedding retrieval and profile-aware ranking with sentence-transformers and pgvector. NDCG@3, MRR and Precision@1 of 1.0 on 32 documented test cases.",
+    resumeId: "ai-ml",
+  },
+  {
+    id: "software-engineering",
+    label: "SOFTWARE ENGINEER",
+    tier: "SECOND",
+    note: "Fastify and Prisma APIs, PostgreSQL models, Docker configuration and automated validation in the Interniate backend migration.",
+    resumeId: "software-engineering",
+  },
+  {
+    id: "full-stack",
+    label: "FULL STACK DEVELOPER",
+    tier: "THIRD",
+    note: "React and Angular front ends over FastAPI and Fastify back ends. RailConnect is deployed on Vercel and tested with a browser suite.",
+  },
+  {
+    id: "motorsport",
+    label: "MOTORSPORT SOFTWARE",
+    tier: "DOMAIN EDGE",
+    note: "Telemetry ingestion, numerical lap simulation and strategy logic. This domain separates the other roles from a general software profile.",
+    href: "/work",
+  },
+  {
+    id: "game-development",
+    label: "GAME DEVELOPMENT",
+    tier: "EXPLORATORY",
+    note: "Unity and C# work in progress. The F1 Race Manager simulation core is not finished, so this stays last.",
+    href: "/work/f1-race-manager",
+  },
+];
+
+export const primaryRole = rolePriority
+  .filter((role) => role.tier === "PRIMARY" || role.tier === "SECOND")
+  .map((role) => role.label);
+
 export const siteIdentity = {
   name: "ASISH OLIVER M",
   productName: "ASISH: THE ENGINEERING FRONTIER",
-  primaryRole: ["MOTORSPORT SOFTWARE ENGINEER", "AI / ML ENGINEER"],
+  primaryRole,
   supportingStatement:
     "Building software, simulation, telemetry and intelligent systems for engineering problems.",
   social: {
@@ -40,13 +100,14 @@ export const siteIdentity = {
 };
 
 export const seo = {
-  title: "ASISH OLIVER M — Motorsport Software Engineer & AI/ML Engineer",
+  title: "ASISH OLIVER M — AI/ML Engineer & Software Engineer",
   description:
-    "Portfolio of Asish Oliver M — building motorsport software, simulation, telemetry and AI/ML systems. Real-time F1 telemetry pipelines, numerical vehicle simulation, and applied machine learning.",
+    "Portfolio of Asish Oliver M — AI/ML and software engineering, with motorsport as the domain edge. Embedding retrieval, applied machine learning, Python and TypeScript APIs, and real-time telemetry.",
   keywords: [
     "Asish Oliver M",
-    "Motorsport Software Engineer",
     "AI/ML Engineer",
+    "Software Engineer",
+    "Full Stack Developer",
     "F1 Telemetry",
     "Lap Time Simulation",
     "RaceMind-AI",

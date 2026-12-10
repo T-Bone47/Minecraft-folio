@@ -111,15 +111,15 @@ export default function HomePage() {
 
               <div className="font-pixel text-[11px] sm:text-xs text-[#00d2be] mc-text-shadow tracking-wide mt-3 uppercase flex items-center gap-2">
                 <Gauge className="w-3.5 h-3.5 text-[#ff8000] shrink-0" />
-                <span>MOTORSPORT SOFTWARE</span>
+                <span>AI / ML ENGINEER</span>
                 <span className="text-zinc-500">•</span>
-                <span>AI / ML SYSTEMS</span>
+                <span>SOFTWARE ENGINEER</span>
               </div>
             </div>
 
             {/* Legible Technical Bio */}
             <p className="text-xs sm:text-sm text-zinc-300 font-mono leading-relaxed max-w-xl bg-black/40 p-3.5 border-l-2 border-[#ff8000] shadow-sm">
-              {siteIdentity.supportingStatement} Specializing in real-time telemetry pipelines, physics-based vehicle lap simulation, predictive race strategy, and machine learning models for high-consequence engineering decisions.
+              {siteIdentity.supportingStatement} Applied machine learning and retrieval systems, Python and TypeScript APIs, and real-time telemetry pipelines. Motorsport software is the domain edge.
             </p>
 
             {/* Structured CTAs — Intentional 2-Tier Hierarchy */}

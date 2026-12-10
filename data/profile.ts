@@ -47,7 +47,12 @@ export interface ProfileData {
 
 export const profileData: ProfileData = {
   name: "ASISH OLIVER M",
-  roles: ["MOTORSPORT SOFTWARE ENGINEER", "AI / ML ENGINEER"],
+  roles: [
+    "AI / ML ENGINEER",
+    "SOFTWARE ENGINEER",
+    "FULL STACK DEVELOPER",
+    "MOTORSPORT SOFTWARE",
+  ],
   statement:
     "Building software, simulation, telemetry and intelligent systems for engineering problems.",
   location: {
@@ -94,7 +99,7 @@ export const profileData: ProfileData = {
     alt: "ASISH Chrome Era race engineer with silver jacket, red trim and headset",
   },
   metadata: {
-    discipline: "MOTORSPORT SOFTWARE · AI / ML",
+    discipline: "AI / ML · SOFTWARE ENGINEERING",
     world: "ENGINEERING WORLD",
     year: "2026",
   },

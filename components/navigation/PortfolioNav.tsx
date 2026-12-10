@@ -102,7 +102,7 @@ export const PortfolioNav: React.FC = () => {
               {siteIdentity.name}
             </div>
             <div className="text-[10px] font-mono text-zinc-300 tracking-wider uppercase whitespace-nowrap hidden md:block mt-0.5">
-              MOTORSPORT SOFTWARE · AI / ML
+              AI / ML · SOFTWARE ENGINEERING
             </div>
           </div>
         </Link>

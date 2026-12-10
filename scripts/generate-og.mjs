@@ -167,9 +167,9 @@ drawText("ASISH ENGINEERING WORLD", 80, 55, 3, ORANGE);
 // Identity.
 drawText("ASISH OLIVER M", 56, 150, 11, WHITE);
 
-drawText("MOTORSPORT SOFTWARE", 56, 262, 4, CYAN);
-fillRect(56 + textWidth("MOTORSPORT SOFTWARE", 4) + 14, 278, 16, 3, FAINT);
-drawText("AI / ML ENGINEER", 56 + textWidth("MOTORSPORT SOFTWARE", 4) + 44, 262, 4, YELLOW);
+drawText("AI / ML ENGINEER", 56, 262, 4, CYAN);
+fillRect(56 + textWidth("AI / ML ENGINEER", 4) + 14, 278, 16, 3, FAINT);
+drawText("SOFTWARE ENGINEER", 56 + textWidth("AI / ML ENGINEER", 4) + 44, 262, 4, YELLOW);
 
 // Supporting statement, wrapped.
 const statement = [
@@ -208,7 +208,7 @@ for (let i = 1; i < points.length; i++) {
 }
 
 // Capability row.
-const caps = ["REAL-TIME TELEMETRY", "NUMERICAL SIMULATION", "APPLIED AI / ML"];
+const caps = ["APPLIED AI / ML", "PYTHON AND TYPESCRIPT APIS", "REAL-TIME TELEMETRY"];
 let capX = 56;
 for (const cap of caps) {
   fillRect(capX, 556, 10, 10, GREEN);

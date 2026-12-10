@@ -21,7 +21,7 @@ export const PortfolioFooter: React.FC = () => {
             </div>
 
             <div className="font-pixel text-[10px] text-[#00d2be] mc-text-shadow uppercase tracking-wide">
-              MOTORSPORT SOFTWARE · AI / ML SYSTEMS
+              AI / ML ENGINEER · SOFTWARE ENGINEER · MOTORSPORT DOMAIN EDGE
             </div>
 
             {/* Inset Statement Box */}
