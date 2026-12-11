@@ -309,7 +309,7 @@ export const StationModal: React.FC = () => {
                 <div className="p-2.5 bg-zinc-900/90 border border-purple-500/40">
                   <span className="font-bold text-purple-400">[7] AI & DATA INTELLIGENCE LAB</span>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
-                    Football Intelligence OS (128D embeddings), VyaparPulse & SAKSHAM.
+                    EA FC Intelligence, Football Intelligence OS, VyaparPulse & SAKSHAM.
                   </p>
                 </div>
                 <div className="p-2.5 bg-zinc-900/90 border border-sky-500/40">
@@ -1223,10 +1223,10 @@ export const StationModal: React.FC = () => {
             </div>
             <div className="flex items-center gap-2 mb-4">
               <span className="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 border border-emerald-700 font-mono">
-                128D PLAYER EMBEDDING PIPELINE
+                SUITABILITY SCORING PIPELINE
               </span>
               <span className="text-xs text-zinc-400 font-mono">
-                Multi-Dimensional Vector Similarity Matrix
+                Frozen V3.2.1 Engine · FastAPI · PostgreSQL
               </span>
             </div>
 

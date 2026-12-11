@@ -60,7 +60,7 @@ export const TOUR_WAYPOINTS: TourWaypoint[] = [
     pos: [0, 9, 15],
     lookAt: [0, 3, 24],
     title: "AI & ML RESEARCH LAB",
-    facility: "VyaparPulse · SAKSHAM · EA FC OS",
+    facility: "VyaparPulse · SAKSHAM · EA FC · Football OS",
     subtitle: "Seeded datasets, fitted local models, held-out evaluation and baselines",
     tags: ["Classification", "Regression", "Forecasting", "Evaluation"],
   },

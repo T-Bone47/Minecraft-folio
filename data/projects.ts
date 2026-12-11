@@ -467,102 +467,227 @@ const authoredProjects: Project[] = [
   {
     id: "ea-fc-intelligence",
     slug: "ea-fc-intelligence",
-    title: "Football Intelligence OS (EA FC Intelligence)",
-    shortTitle: "Football Intelligence OS",
+    title: "EA FC Intelligence",
+    shortTitle: "EA FC Intelligence",
     category: "ai-ml",
     domains: ["ai-ml", "data"],
     status: "active",
-    year: "2025",
+    year: "2026",
     featured: false,
     facility: "AI / Data Lab",
 
-    tagline: "Player-intelligence and recommendation engine over the FC26 player dataset",
+    tagline: "Deterministic squad-suitability engine and evidence-grounded AI coach for EA SPORTS FC",
+
     description:
-      "An AI/ML player-intelligence and recommendation engine built over the FC26 player dataset of 16,228 players. It cleans and normalises the attribute table, projects players into a latent representation space, and serves role-similarity recommendations. This engine is scoped to the FC26 dataset itself and is distinct from any separate research into FUT card data, APIs or licensing.",
+      "A full-stack tactical analysis, squad-optimisation and coaching platform for EA SPORTS FC (FC26 and FC27). A frozen, deterministic V3.2.1 engine rates role suitability from explicit weighted components, an 11-player solver builds squads, and a hybrid AI coach calls 77+ typed tool handlers so the model retrieves and explains rather than guesses.",
 
     technologies: [
       "Python",
-      "Pandas",
+      "FastAPI",
+      "PostgreSQL",
+      "Pydantic",
       "NumPy",
-      "Scikit-learn",
-      "Matplotlib",
-      "Seaborn",
+      "Pandas",
+      "SciPy",
+      "scikit-learn",
+      "OpenCV",
+      "PyAV",
+      "React 18",
+      "TypeScript",
+      "Vite",
     ],
 
     metrics: [
-      { value: "16,228", label: "FC26 Players In Dataset", isVerified: true, evidence: "verified" },
-      { value: "128D", label: "Latent Player Embedding Space", isVerified: true, evidence: "verified" },
-      { value: "Unsupervised", label: "Representation Learning", isVerified: true, evidence: "verified" },
+      { value: "V3.2.1", label: "Frozen Deterministic Suitability Engine", isVerified: false, evidence: "repository-reported" },
+      { value: "77+", label: "Typed Football Tool Handlers", isVerified: false, evidence: "repository-reported" },
+      { value: "11", label: "Player Squad Solver Slots", isVerified: false, evidence: "repository-reported" },
     ],
 
     // 01 PROBLEM
     problemStatement:
-      "The FC26 player dataset describes 16,228 players across many correlated physical, technical and behavioural attributes. Reading that table by hand does not reveal which players are genuinely interchangeable within a tactical role, and similarity search across raw columns is dominated by scale differences between attribute groups.",
+      "An overall rating hides role fit. Two players with the same rating can differ in how well they suit a position, a tactic, and the other ten players on the pitch. A language model asked directly makes this worse: it returns plausible numbers that no engine computed and no fixture can check.",
 
     // 02 SYSTEM
     systemOverview:
-      "An AI/ML intelligence pipeline that transforms raw player attribute metrics into dense latent representation vectors, applies dimensionality reduction, and evaluates tactical similarity through cosine distance and cluster analysis.",
+      "EA FC Intelligence is a full-stack platform that separates calculation from explanation. Deterministic football engines compute suitability, squad cohesion, counterfactual regret and expected threat. A hybrid coach layer then selects typed tools, retrieves football knowledge and explains the computed result.",
 
     // 03 ARCHITECTURE
     architecture: {
       summary:
-        "Data-to-intelligence pipeline: attribute data ingestion and robust outlier filtering feed normalization and feature weighting into dense embedding vectors, evaluated by similarity scoring algorithms.",
+        "A React 18 / Vite workspace calls a FastAPI backend over relative API and SSE routes. Deterministic engines score players and squads, the hybrid coach router runs per-model circuit breakers over 77+ typed tools, and PostgreSQL 16 stores state with optional Redis for shared quota.",
       pipeline: [
-        { label: "Raw Sports Player Dataset Ingestion" },
-        { label: "Data Cleaning & Missing-Value Imputation" },
-        { label: "Domain-Weighted Feature Normalization (MinMax / RobustScaler)" },
-        { label: "Dimensionality Reduction & Latent Space Embeddings (PCA / t-SNE)" },
-        { label: "Tactical Role Profiling & Archetype Clustering (K-Means / GMM)" },
-        { label: "Cosine Similarity Matrix & Replacement Recommendation Engine" },
-        { label: "Multi-Axis Radar Profiler & Visual Scouting Report Generation" },
+        { label: "React 18 / Vite Workspace (Discover, Compare, Squad Lab, Gameplay Studio)" },
+        { label: "FastAPI Boundary (JWT / bcrypt Auth, Rate Limits, Context Ownership Validation)" },
+        { label: "Frozen V3.2.1 Suitability Scoring (Six Weighted Components)" },
+        { label: "Squad & Partnership Solver (11-Player Assignment, Whole-XI Channel Cohesion)" },
+        { label: "Counterfactual Replay & Expected Threat (xT) Engine" },
+        { label: "Hybrid Coach Router (Gemini 14 s / OpenRouter 16 s, Per-Model Breakers)" },
+        { label: "77+ Typed Tool Handlers & Okapi BM25 Knowledge Retrieval" },
+        { label: "PostgreSQL 16 Storage (Migrations 002-018) + Optional Redis Quota" },
       ],
-      stack: ["Python", "Pandas", "Scikit-learn", "NumPy"],
+      stack: ["Python", "FastAPI", "PostgreSQL 16", "React 18", "Vite 5", "OpenCV", "PyAV"],
     },
 
     // 04 ENGINEERING APPROACH
     engineeringApproach:
-      "Applies unsupervised learning and geometric vector space mathematics. Player attributes are grouped into positional domains (e.g., ball progression, defensive duel win rates, recovery pacing) and normalized to prevent absolute physical attributes from skewing tactical recommendations.",
+      "Suitability is decomposed into named, weighted terms: overall_quality 0.15, attribute_fit 0.30, position_fit 0.15, tactical_fit 0.15, playstyle_fit 0.15 and team_fit 0.10. The weights stay visible and testable, so a recommendation can be traced to the attributes that produced it. FC26 and FC27 data are held behind a strict version wall.",
 
     // 05 IMPLEMENTATION
     implementationDetails:
-      "Engineered in Python using Pandas for tabular data wrangling and Scikit-learn for dimensionality reduction and distance calculations. Role-weighted cosine similarity measures the angular distance between player capability vectors, surfacing non-obvious player alternatives across leagues.",
+      "Backend in Python 3.12 with FastAPI, Pydantic v2 and psycopg over PostgreSQL 16, with migrations 002 to 018. The squad solver uses SciPy linear sum assignment for 11-player lineups. Gameplay clips are decoded with PyAV and processed with OpenCV: HSV turf contours, DLT/RANSAC pitch homography and ByteTrack association. The frontend is React 18 with TypeScript and Vite 5.",
 
     // 06 VALIDATION
     validationStrategy:
-      "Clustering quality is assessed with silhouette scores over the latent space, and nearest-neighbour retrieval is inspected qualitatively against known positional groups before recommendations are trusted.",
+      "The frozen engine is pinned by golden fixtures (test_golden_fixtures_v3_2.py) and phase suites, plus a security suite and a production integration suite under pytest. Frontend checks are tsc --noEmit, a production build and Vitest.",
 
     // 07 RESULTS / EVIDENCE
     resultsAndEvidence:
-      "The engine produces a 128-dimensional representation for each of the 16,228 players and returns role-similarity recommendations from that space. No accuracy or alignment score is claimed: this is an active implementation and its quantitative evaluation is still in progress.",
+      "The repository reports a frozen V3.2.1 engine checked by golden fixtures, a working squad lab with confirmation-gated edits, and a hybrid coach with 77+ typed tools. The classical vision baseline covers 79.5% to 80.3% of the pitch on 960x540 test clips at 6.98 to 14.25 FPS. Those runs were not repeated here, and the reported detector scores (player AP@50 0.8758, IDF1 0.9339) come from a calibrated synthetic geometry proxy, not human-annotated broadcast footage.",
 
     // 08 LIMITATIONS
     limitations:
-      "Evaluates seasonal aggregate player attributes only. It does not process real-time spatio-temporal tracking data, and it works from the public FC26 attribute dataset — it has no access to any licensed or proprietary EA data feed. Separate FUT card data / API / licensing research is a distinct effort and is not part of this engine.",
+      "The trained ONNX detector weights are not bundled, so object detection runs on the classical HSV/contour baseline. The coach depends on free-tier Gemini and OpenRouter capacity, where 503 and 429 responses are expected. It never hooks the game client, reads memory or bypasses anti-cheat. Pro-gamer comparisons stay feature-gated until licensed esports telemetry exists. No benchmark of the suitability engine exists outside the project's own fixtures.",
 
     // 09 WHAT I LEARNED
     whatILearned:
-      "Domain knowledge in feature engineering is far more decisive than model complexity. Properly grouping and weighting tactical sub-attributes yielded significantly better recommendations than feeding unweighted raw metrics into deep neural architectures.",
+      "Splitting calculation from explanation keeps a language model useful without letting it invent numbers. Explicit component weights also make squad advice debuggable: every score can be attributed to a named term.",
 
     // 10 NEXT ITERATION
     nextIteration:
-      "Integrating age-progression trajectory curves to forecast player attribute development over subsequent seasons.",
+      "Training the YOLOX detector on a leakage-free match split, then evaluating it against human-annotated gameplay footage.",
 
     engineeringDecisions: [
       {
-        title: "Domain-Weighted Positional Embeddings",
+        title: "Deterministic Engine Before Language Model",
         rationale:
-          "Prevents generic attributes like sprint speed from overpowering specialized tactical metrics like progressive passing accuracy in midfield role searches.",
+          "Every score comes from typed, testable maths. The model only selects tools and explains results, so a number can never be a guess.",
       },
       {
-        title: "Strict Analytics Scope",
+        title: "Strict FC26 / FC27 Version Wall",
         rationale:
-          "Focuses strictly on the machine learning player intelligence and recommendation architecture, keeping it separate from external card-gaming APIs.",
+          "Separate game generations behind an explicit boundary keep research data from leaking one title's attributes into another's recommendations.",
+      },
+      {
+        title: "Free-Tier Coach With Fail-Fast Timeouts",
+        rationale:
+          "Gemini at 14 s and OpenRouter at 16 s behind per-model circuit breakers bound latency and cost, with a deterministic offline fallback.",
       },
     ],
 
-    currentState: "Active — analytics pipeline and scouting recommendation algorithms.",
+    currentState: "Active — frozen V3.2.1 engine, squad lab, decision replay and hybrid coach; detector training pending.",
     links: {
-      repository: "https://github.com/T-Bone47",
+      repository: "https://github.com/T-Bone47/EA_FC_INTELLIGENCE",
+    },
+  },
+
+  {
+    id: "football-intelligence-os",
+    slug: "football-intelligence-os",
+    title: "Football Intelligence OS",
+    shortTitle: "Football Intelligence OS",
+    category: "ai-ml",
+    domains: ["ai-ml", "data"],
+    status: "in-development",
+    year: "2026",
+    featured: false,
+    facility: "AI / Data Lab",
+
+    tagline: "Football data ingestion and decision-intelligence platform, in pre-production",
+
+    description:
+      "A FastAPI platform that ingests football data and aims to support recruitment, valuation and match decision intelligence. It is a pre-production prototype: an independent audit on 2026-10-11 found fabricated outputs, an unauthenticated API and a valuation model that fails its own release gate. The first remediation pass is in the repository.",
+
+    technologies: [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "Alembic",
+      "Redis",
+      "MinIO",
+      "Docker",
+      "StatsBomb",
+      "api-football",
+      "Pydantic",
+    ],
+
+    metrics: [
+      { value: "Pre-production", label: "Prototype Status", isVerified: false, evidence: "in-development" },
+      { value: "Release-blocked", label: "Valuation Model Gate", isVerified: false, evidence: "repository-reported" },
+    ],
+
+    // 01 PROBLEM
+    problemStatement:
+      "Football recruitment and match decisions need one place where match data, player valuation and tactical questions meet. Scattered ingestion scripts and one-off notebooks leave no auditable path from a raw match record to a decision, and no way to tell a computed figure from a guessed one.",
+
+    // 02 SYSTEM
+    systemOverview:
+      "Football Intelligence OS is a pre-production FastAPI platform for football data ingestion and decision intelligence. Provider adapters pull competition and match data into a bronze snapshot layer, PostgreSQL holds the schema, and an ingestion API records each run behind bearer-token authentication.",
+
+    // 03 ARCHITECTURE
+    architecture: {
+      summary:
+        "A FastAPI service authenticates each caller, records ingestion runs against provider adapters, and writes raw snapshots to a local filesystem or MinIO bronze store. PostgreSQL with Alembic migrations holds state; Redis and MinIO come up from a health-checked Docker compose stack.",
+      pipeline: [
+        { label: "Client Request (Bearer Token)" },
+        { label: "FastAPI Ingestion API (/api/v1/ingestion/runs)" },
+        { label: "Provider Adapter (StatsBomb keyless, api-football keyed)" },
+        { label: "Run Tracking and Status Endpoint" },
+        { label: "Bronze Snapshot Store (Local Filesystem or MinIO)" },
+        { label: "PostgreSQL Schema (Alembic Migrations)" },
+        { label: "Analytics Layer (Valuation and Match Prediction — Not Released)" },
+      ],
+      stack: ["Python", "FastAPI", "PostgreSQL", "Alembic", "Redis", "MinIO", "Docker"],
+    },
+
+    // 04 ENGINEERING APPROACH
+    engineeringApproach:
+      "Provider adapters sit behind one ingestion boundary. StatsBomb competition data works with no key, so a fresh checkout can exercise the real path. api-football is the only active external provider and needs API_FOOTBALL_KEY. A provider diagnostics command prints a sanitised DNS, TLS, authentication and quota report and never prints the key.",
+
+    // 05 IMPLEMENTATION
+    implementationDetails:
+      "FastAPI application under apps/api, served by uvicorn, with Alembic upgrading the schema. Docker compose brings up Postgres, Redis and MinIO plus a one-shot bucket initialiser, wired with health checks so the API starts only when its dependencies report healthy. The web and worker applications (apps/web, apps/worker) do not exist yet.",
+
+    // 06 VALIDATION
+    validationStrategy:
+      "pytest runs unit tests and StatsBomb integration tests. Integration tests need a real PostgreSQL instance, and live provider tests are opt-in and need a real key plus network. The audit document records which earlier claims could not be reproduced.",
+
+    // 07 RESULTS / EVIDENCE
+    resultsAndEvidence:
+      "The repository is a pre-production prototype. Ingestion from StatsBomb needs zero configuration and is exercised by tests. The valuation model can serve labelled exploratory output but is refused by the production serving path (MODEL_RELEASE_BLOCKED). Match prediction has no trained artifact. Phase 9 to 16 operational state lives in memory and is lost on restart. The earlier 'certified release' and '564 passed' claims were not reproduced.",
+
+    // 08 LIMITATIONS
+    limitations:
+      "Most phases are incomplete. There is no trained match-prediction artifact and no released valuation model. apps/web and apps/worker are not built, so the system has no interface of its own. Operational state is not persisted. The architecture specification named as the source of truth is not in the checkout. An audit on 2026-10-11 found fabricated outputs and an unauthenticated API; remediation is partial.",
+
+    // 09 WHAT I LEARNED
+    whatILearned:
+      "An audit that records what does not work is worth more than a release badge. Checking the API boundary and the model release gate first showed exactly which claims could not stand.",
+
+    // 10 NEXT ITERATION
+    nextIteration:
+      "Record a real pytest result in DEVELOPMENT_STATUS.md and close the remediation list from the production truth audit.",
+
+    engineeringDecisions: [
+      {
+        title: "Free, Keyless Provider First",
+        rationale:
+          "StatsBomb competitions work with no configuration, so a fresh checkout can test the real ingestion path before any key is set.",
+      },
+      {
+        title: "Model Release Gate Enforced in Code",
+        rationale:
+          "The valuation model stays out of the production serving path until it passes its own gate, while the exploratory API can still show clearly labelled output.",
+      },
+      {
+        title: "Health-Checked Compose Stack",
+        rationale:
+          "The API starts only when Postgres, Redis and MinIO report healthy, not when their containers are merely created.",
+      },
+    ],
+
+    currentState: "Pre-production prototype — ingestion API and schema working; valuation model release-blocked, no trained match-prediction artifact.",
+    links: {
+      repository: "https://github.com/T-Bone47/Football_OS",
     },
   },
 
@@ -887,7 +1012,8 @@ const reviewedSources: Record<string,{repository:string;documentation?:string;su
  "racemind-ai": {repository:"https://github.com/T-Bone47/RaceMind-AI",documentation:"https://github.com/T-Bone47/RaceMind-AI/tree/main/docs",summary:"The README describes a FastAPI backend, a normalised telemetry boundary, a strategy engine and AI engineer. It reports backend verification while describing website and desktop applications as pending. No numeric latency or ingestion-rate benchmark was verified in this review."},
  "f1-lap-time-simulator": {repository:"https://github.com/T-Bone47/f1-pro-simulator-",documentation:"https://github.com/T-Bone47/f1-pro-simulator-/blob/master/LIMITATIONS.md",summary:"The public source includes a point-mass simulation and explicit limitations. Its limitations document describes a Python reference fallback where MATLAB is unavailable. The playable campus car is a separate educational model; no equivalence to the project solver is claimed."},
  "f1-race-manager": {repository:"https://github.com/T-Bone47/race-manager",documentation:"https://github.com/T-Bone47/race-manager/tree/main/Documentation",summary:"The repository describes an in-progress data pipeline and C# determinism scaffold. Its README explicitly lists the real simulation core and local Unity project as future work. This is not a completed racing game."},
- "ea-fc-intelligence": {repository:"https://github.com/T-Bone47/EA_FC_INTELLIGENCE",summary:"Public source repository located. Dataset counts, embedding dimensions and evaluation claims in the legacy narrative have not been independently validated here."},
+ "ea-fc-intelligence": {repository:"https://github.com/T-Bone47/EA_FC_INTELLIGENCE",summary:"The README reports a frozen deterministic V3.2.1 suitability engine checked by golden fixtures, a squad lab with an 11-player solver, 77+ typed coach tools and a classical OpenCV/PyAV vision baseline covering 79.5%-80.3% of the pitch on 960x540 test clips. Reported detector accuracy comes from a calibrated synthetic geometry proxy, and the trained ONNX weights are not bundled. None of these runs were reproduced here."},
+ "football-intelligence-os": {repository:"https://github.com/T-Bone47/Football_OS",documentation:"https://github.com/T-Bone47/Football_OS/blob/main/docs/PRODUCTION_TRUTH_AUDIT.md",summary:"A pre-production prototype with a FastAPI ingestion API over StatsBomb and api-football providers, PostgreSQL with Alembic migrations and a Docker compose stack. An audit dated 2026-10-11 found fabricated outputs, an unauthenticated API and a valuation model that fails its own release gate; the first remediation pass is present. The valuation model is release-blocked, match prediction has no trained artifact, and apps/web and apps/worker do not exist."},
  "vyaparpulse": {repository:"https://github.com/T-Bone47/vyaparpulse-ai",summary:"Public source describes an offline-first intelligence engine for forecasting, anomaly detection and explainable business insights. The local teaching forecast uses synthetic data; it is not a benchmark of this project."},
  "racewise": {repository:"https://github.com/T-Bone47/RACEWISE",documentation:"https://github.com/T-Bone47/RACEWISE/blob/master/docs/EVALUATION.md",summary:"The repository describes an investigation engine over FastF1 and F1DB with 12 allow-listed deterministic tools and an enforced evidence taxonomy. It reports 162 tests and one benchmark on 2026-09-17 with 8/8 investigations completed and 40/40 tool executions successful. Neither run was reproduced here. Live timing, persistent investigation storage and model-credential phases are not present."}
 };

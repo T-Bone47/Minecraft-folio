@@ -262,7 +262,7 @@ export default function HomePage() {
                 <VoxelStatusLamp state="cyan" className="mt-1" />
                 <div>
                   <div className="font-pixel text-[9px] text-white mc-text-shadow">Held-Out ML Evaluation</div>
-                  <div className="text-[11px] text-zinc-400">16,228 player embeddings &amp; offline speech parsing</div>
+                  <div className="text-[11px] text-zinc-400">Deterministic player scoring &amp; offline speech parsing</div>
                 </div>
               </div>
             </div>
@@ -450,19 +450,19 @@ export default function HomePage() {
             {/* EA FC Intelligence */}
             <div className="mc-slot-box p-5 space-y-3 shadow-inner">
               <div className="font-pixel text-[11px] text-[#00d2be] mc-text-shadow uppercase">
-                SPORTS PLAYER EMBEDDINGS
+                TACTICAL SUITABILITY ENGINE
               </div>
               <h3 className="font-pixel text-xs sm:text-sm text-white mc-text-shadow">
-                EA FC Intelligence Pipeline
+                EA FC Intelligence
               </h3>
               <p className="text-xs text-zinc-300 font-mono leading-relaxed">
-                Cleans and normalises the 16,228-player FC26 dataset, projects 128-dimensional player embeddings, and serves role-similarity recommendations from that space.
+                Scores role suitability with a frozen deterministic engine, solves 11-player squads, and explains every score through 77+ typed coach tools.
               </p>
               <Link
                 href="/work/ea-fc-intelligence"
                 className="text-xs font-mono text-yellow-400 hover:underline flex items-center gap-1 font-bold pt-1"
               >
-                <span>Read Vector Embedding Architecture</span>
+                <span>Read the Suitability Engine Architecture</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>

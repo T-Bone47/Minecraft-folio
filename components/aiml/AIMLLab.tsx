@@ -89,9 +89,9 @@ export const AIMLLab: React.FC<AIMLLabProps> = ({
     registerObject({
       id: "eafc_tactical_board",
       type: "station",
-      label: "EA FC Tactical Vector Dugout",
-      sublabel: "128D Player Embedding & Cosine Similarity Matrix",
-      actionPrompt: "[E] OPEN VECTOR SCOUT MATRIX",
+      label: "EA FC Squad Suitability Dugout",
+      sublabel: "Frozen V3.2.1 Suitability & 11-Player Squad Solver",
+      actionPrompt: "[E] OPEN SQUAD SUITABILITY BOARD",
       position: [position[0] - 7.6, position[1] + 0.7, position[2] - 6],
       boundsRadius: 4.5,
       projectSlug: "ea-fc-intelligence",

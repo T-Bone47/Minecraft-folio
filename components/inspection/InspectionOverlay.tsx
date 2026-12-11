@@ -205,7 +205,13 @@ export const InspectionOverlay: React.FC = () => {
 
         {project.slug === "ea-fc-intelligence" && (
           <div className="mb-5 bg-purple-950/40 border-2 border-purple-500/60 p-3 text-purple-300 text-[11px] font-mono leading-relaxed">
-            [NOTE] FOOTBALL INTELLIGENCE OS. 128D latent player vector representations and cosine similarity recommendations over 16,228 FC26 players.
+            [NOTE] EA FC INTELLIGENCE. Frozen deterministic V3.2.1 suitability engine, an 11-player squad lab and 77+ typed coach tools for FC26 and FC27.
+          </div>
+        )}
+
+        {project.slug === "football-intelligence-os" && (
+          <div className="mb-5 bg-amber-950/40 border-2 border-amber-500/60 p-3 text-amber-300 text-[11px] font-mono leading-relaxed">
+            [NOTE] FOOTBALL INTELLIGENCE OS. PRE-PRODUCTION PROTOTYPE. FastAPI ingestion over StatsBomb and api-football; the valuation model is release-blocked and match prediction has no trained artifact.
           </div>
         )}
 

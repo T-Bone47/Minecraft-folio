@@ -503,16 +503,16 @@ export const WorldCommandPalette: React.FC = () => {
     {
       command: "/ea-fc",
       category: "PROJECTS",
-      title: "FOOTBALL INTELLIGENCE OS (EA FC)",
-      description: "Inspect player vector embeddings & similarity engine",
+      title: "EA FC INTELLIGENCE",
+      description: "Inspect the deterministic suitability engine and AI coach",
       action: () => travelTo("aiml", "ea-fc-intelligence"),
     },
     {
       command: "/football-os",
       category: "PROJECTS",
       title: "FOOTBALL INTELLIGENCE OS",
-      description: "Inspect 128D latent representation space and tactical scouting",
-      action: () => travelTo("aiml", "ea-fc-intelligence"),
+      description: "Inspect the pre-production ingestion and valuation platform",
+      action: () => travelTo("aiml", "football-intelligence-os"),
     },
     {
       command: "/vyaparpulse",

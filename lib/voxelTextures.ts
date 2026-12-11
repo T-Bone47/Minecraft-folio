@@ -1135,7 +1135,7 @@ export function createEAFCCardTexture(): THREE.CanvasTexture {
   ctx.closePath();
   ctx.stroke();
 
-  // Radar fill (128D embedding vector projection)
+  // Radar fill (suitability component projection)
   ctx.fillStyle = "rgba(56, 189, 248, 0.5)";
   ctx.beginPath();
   const values = [0.89, 0.92, 0.48, 0.86, 0.88, 0.94];
@@ -1211,7 +1211,7 @@ export function createEAFCLedTexture(): THREE.CanvasTexture {
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f8fafc";
   ctx.font = "bold 20px monospace";
-  ctx.fillText("EA SPORTS FC ◆ VECTOR SCOUTING ENGINE ◆ 128D EMBEDDINGS", 256, 32);
+  ctx.fillText("EA SPORTS FC ◆ SQUAD SUITABILITY ENGINE ◆ FC26 / FC27", 256, 32);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;

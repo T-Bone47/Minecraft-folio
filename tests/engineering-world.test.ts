@@ -58,6 +58,7 @@ describe("1. Content Integrity & Validation", () => {
       "racemind-ai",
       "f1-race-manager",
       "ea-fc-intelligence",
+      "football-intelligence-os",
       "vyaparpulse",
       "saksham",
       "racewise",
