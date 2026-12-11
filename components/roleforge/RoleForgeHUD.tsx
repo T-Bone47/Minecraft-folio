@@ -47,7 +47,7 @@ export function RoleForgeHUD() {
   return (
     <div
       data-testid="roleforge-hud-container"
-      className="fixed top-32 left-4 z-40 flex flex-col items-start gap-2 font-mono select-none pointer-events-auto"
+      className="fixed top-[13rem] left-4 z-40 flex flex-col items-start gap-2 font-mono select-none pointer-events-auto"
     >
       <div className="flex items-center gap-1.5 p-1 rounded-lg border border-cyan-500/40 bg-slate-950/85 backdrop-blur-md shadow-lg shadow-cyan-950/50">
         {/* Toggle RoleForge Terminal */}

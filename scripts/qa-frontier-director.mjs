@@ -55,7 +55,7 @@ async function runFrontierDirectorQA() {
     await page.goto(`${BASE_URL}/experience`, { waitUntil: "networkidle0", timeout: 15000 });
     const hubTitle = await page.$eval("h1", (el) => el.textContent);
     console.log(`Found H1: "${hubTitle}"`);
-    if (hubTitle.includes("Engineering Demonstrations")) {
+    if (hubTitle.includes("MISSION BOARD")) {
       results.push({ name: "/experience Hub Loaded", status: "PASS" });
     } else {
       results.push({ name: "/experience Hub Loaded", status: "FAIL" });
@@ -148,7 +148,7 @@ async function runFrontierDirectorQA() {
     });
     const layer4Heading = await page.$eval("h2", (el) => el.textContent);
     console.log(`Found H2: "${layer4Heading}"`);
-    if (layer4Heading.includes("Reproducible Benchmarks")) {
+    if (layer4Heading.includes("Verified Test Proofs")) {
       results.push({ name: "Evidence Layer 4: Evidence", status: "PASS" });
     } else {
       results.push({ name: "Evidence Layer 4: Evidence", status: "FAIL" });

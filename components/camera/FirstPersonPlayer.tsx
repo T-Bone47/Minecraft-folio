@@ -35,6 +35,18 @@ const MAX_STEP_HEIGHT =
 const THIRD_PERSON_DISTANCE = 3.6;
 const THIRD_PERSON_HEIGHT_OFFSET = 1.7;
 
+// Per-frame scratch vectors. The controller runs every frame, so allocating
+// movement, look and camera vectors inside the loop caused constant garbage
+// collection and visible frame hitches while walking.
+const _forward = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _moveDir = new THREE.Vector3();
+const _inspectPos = new THREE.Vector3();
+const _inspectLook = new THREE.Vector3();
+const _currentLook = new THREE.Vector3();
+const _lookTarget = new THREE.Vector3();
+const _thirdPersonPos = new THREE.Vector3();
+
 export const FirstPersonPlayer: React.FC = () => {
   const { camera, gl } = useThree();
   const {
@@ -399,19 +411,18 @@ export const FirstPersonPlayer: React.FC = () => {
 
     // 1b. INSPECT MODE: Glide camera smoothly to facility station view
     if (mode === "inspect") {
-      const inspectPos = new THREE.Vector3(...targetPosition);
-      const inspectLook = new THREE.Vector3(...targetLookAt);
+      const inspectPos = _inspectPos.set(...targetPosition);
+      const inspectLook = _inspectLook.set(...targetLookAt);
 
       if (reducedMotion) {
         camera.position.copy(inspectPos);
         camera.lookAt(inspectLook);
       } else {
         camera.position.lerp(inspectPos, 1.0 - Math.exp(-4.0 * delta));
-        const currentTarget = new THREE.Vector3();
-        camera.getWorldDirection(currentTarget);
-        currentTarget.add(camera.position);
-        currentTarget.lerp(inspectLook, 1.0 - Math.exp(-4.0 * delta));
-        camera.lookAt(currentTarget);
+        camera.getWorldDirection(_currentLook);
+        _currentLook.add(camera.position);
+        _currentLook.lerp(inspectLook, 1.0 - Math.exp(-4.0 * delta));
+        camera.lookAt(_currentLook);
       }
       return;
     }
@@ -434,11 +445,11 @@ export const FirstPersonPlayer: React.FC = () => {
     const dt = totalDt / subSteps;
 
     // Camera directional vectors
-    const forward = new THREE.Vector3(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
-    const right = new THREE.Vector3(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
+    const forward = _forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
+    const right = _right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
 
     // Input vector
-    const moveDir = new THREE.Vector3(0, 0, 0);
+    const moveDir = _moveDir.set(0, 0, 0);
     if (keys.current.forward || touchInput.forward) moveDir.add(forward);
     if (keys.current.backward || touchInput.backward) moveDir.sub(forward);
     if (keys.current.right || touchInput.right) moveDir.add(right);
@@ -542,7 +553,7 @@ export const FirstPersonPlayer: React.FC = () => {
         playerPos.current.z
       );
 
-      const lookTarget = new THREE.Vector3(
+      const lookTarget = _lookTarget.set(
         playerPos.current.x - Math.sin(yaw.current) * Math.cos(pitch.current),
         playerPos.current.y + EYE_HEIGHT + Math.sin(pitch.current),
         playerPos.current.z - Math.cos(yaw.current) * Math.cos(pitch.current)
@@ -564,7 +575,7 @@ export const FirstPersonPlayer: React.FC = () => {
         pitch.current
       );
 
-      camera.position.lerp(new THREE.Vector3(safeCamPos.x, safeCamPos.y, safeCamPos.z), reducedMotion || collidesAt(camera.position.x, camera.position.z, 0.25) ? 1 : 1 - Math.exp(-18 * dt));
+      camera.position.lerp(_thirdPersonPos.set(safeCamPos.x, safeCamPos.y, safeCamPos.z), reducedMotion || collidesAt(camera.position.x, camera.position.z, 0.25) ? 1 : 1 - Math.exp(-18 * dt));
       camera.lookAt(focusPoint.x, focusPoint.y - 0.25, focusPoint.z);
     }
 

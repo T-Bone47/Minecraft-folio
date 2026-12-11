@@ -1,12 +1,20 @@
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useWorldStore } from "@/state/worldStore";
 import { useInteractionRegistry, InteractiveObject } from "@/state/interactionRegistry";
+import type { InteractionTarget } from "@/types/world";
 import { facilities } from "@/data/facilities";
 
 // Module-level reusable scratch vectors to eliminate garbage collection stutters
 const _forward = new THREE.Vector3();
+
+/** The interaction registry has station/wall kinds that the HUD target union does not. */
+function toTargetType(kind: InteractiveObject["type"]): InteractionTarget["type"] {
+  if (kind === "station") return "terminal";
+  if (kind === "wall") return "facility";
+  return kind;
+}
 const _targetPos = new THREE.Vector3();
 const _toTarget = new THREE.Vector3();
 
@@ -30,6 +38,9 @@ export const BlockHighlight: React.FC = () => {
       if (activeTargetIdRef.current !== null) {
         activeTargetIdRef.current = null;
         setActiveTarget(null);
+        // Clear the prompt too, otherwise a stale "[E] ..." action stays on the
+        // HUD after a station or facility inspection closes.
+        setNearbyTarget(null);
       }
       return;
     }
@@ -109,7 +120,7 @@ export const BlockHighlight: React.FC = () => {
         setActiveTarget(bestTarget);
         setNearbyTarget({
           id: bestTarget.id,
-          type: "facility",
+          type: toTargetType(bestTarget.type),
           label: bestTarget.label,
           sublabel: bestTarget.sublabel,
           position: bestTarget.position,
@@ -128,11 +139,17 @@ export const BlockHighlight: React.FC = () => {
     }
   });
 
+  // Reuse one box for the outline; an inline `new BoxGeometry` in JSX created
+  // a fresh geometry on every render and never disposed the old one.
+  const outlineGeometry = useMemo(
+    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)),
+    []
+  );
+
   return (
     <group ref={groupRef} visible={false}>
       {/* Subtle authentic Minecraft 3D Block Wireframe Outline (Black, 1.02 scale) */}
-      <lineSegments>
-        <edgesGeometry args={[new THREE.BoxGeometry(1.02, 1.02, 1.02)]} />
+      <lineSegments geometry={outlineGeometry}>
         <lineBasicMaterial color="#000000" linewidth={2} depthTest={false} transparent opacity={0.85} />
       </lineSegments>
     </group>

@@ -65,6 +65,9 @@ export const DigitalTwinWorldReactivity: React.FC = () => {
     []
   );
 
+  // Scratch vectors so the per-frame spline sampling does not allocate.
+  const pulsePosition = useMemo(() => new THREE.Vector3(), []);
+
   // Animation Loop
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
@@ -72,15 +75,13 @@ export const DigitalTwinWorldReactivity: React.FC = () => {
     // Pulse 1 traveling along Route 1 (Garage -> Tower)
     if (pulseGroup1Ref.current) {
       const progress1 = (t * 0.4) % 1;
-      const pos1 = curve1.getPointAt(progress1);
-      pulseGroup1Ref.current.position.copy(pos1);
+      pulseGroup1Ref.current.position.copy(curve1.getPointAt(progress1, pulsePosition));
     }
 
     // Pulse 2 traveling along Route 2 (Tower -> Labs)
     if (pulseGroup2Ref.current) {
       const progress2 = (t * 0.35 + 0.5) % 1;
-      const pos2 = curve2.getPointAt(progress2);
-      pulseGroup2Ref.current.position.copy(pos2);
+      pulseGroup2Ref.current.position.copy(curve2.getPointAt(progress2, pulsePosition));
     }
 
     // Telemetry Tower Beacon Reaction

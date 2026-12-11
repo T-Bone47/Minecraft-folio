@@ -45,7 +45,7 @@ export function MultiverseHUD() {
   return (
     <div
       data-testid="multiverse-hud-container"
-      className="fixed top-20 left-4 z-40 flex flex-col items-start gap-2 font-mono select-none pointer-events-auto"
+      className="fixed top-40 left-4 z-40 flex flex-col items-start gap-2 font-mono select-none pointer-events-auto"
     >
       <div className="flex items-center gap-1.5 p-1 rounded-lg border border-sky-500/30 bg-slate-950/80 backdrop-blur-md shadow-lg shadow-sky-950/40">
         {/* Toggle Multiverse Directory */}

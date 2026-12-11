@@ -25,5 +25,5 @@ input.cli-prompt-input:focus-visible{outline:none;outline-offset:0}
 @media(prefers-reduced-motion:reduce){.mc-splash-text{animation:none}}
 
 .frontier-nearby strong{color:var(--chrome-bright)}.frontier-nearby button{background:var(--chrome-graphite);border-color:var(--chrome-metal);color:var(--chrome-white)}
-.chrome-interaction-prompt{position:fixed;left:50%;bottom:138px;transform:translateX(-50%);max-width:calc(100vw - 32px)}.chrome-interaction-prompt>button{padding:8px 14px}.chrome-interaction-prompt>button>div{font-size:10px}@media(max-width:640px){.chrome-interaction-prompt{bottom:138px;width:calc(100vw - 32px)}.chrome-interaction-prompt>button{width:100%}}
+.chrome-interaction-prompt{position:fixed;left:50%;bottom:138px;transform:translateX(-50%);max-width:calc(100vw - 32px)}.chrome-interaction-prompt>button{padding:8px 14px}.chrome-interaction-prompt>button>div{font-size:10px}@media(max-width:640px){/* Touch devices use the on-screen Interact button, so the centre prompt only collided with the thumb controls. */.chrome-interaction-prompt{display:none}}
 .mc-sign{background:linear-gradient(145deg,var(--chrome-graphite),var(--chrome-carbon));border-color:var(--chrome-metal);color:var(--chrome-white)}

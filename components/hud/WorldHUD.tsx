@@ -290,31 +290,32 @@ export const WorldHUD: React.FC = () => {
           <div className="mc-crosshair" />
         )}
 
-        {/* 2. TOP BAR */}
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        {/* 2. TOP BAR. The mobile top padding keeps the readout clear of the
+            centred Frontier Director launcher. */}
+        <div className="flex flex-wrap items-start justify-between gap-2 pt-10 sm:pt-0">
           {/* Top-Left: Minecraft F3-style Coordinates & Biome Readout */}
-          <div className="pointer-events-auto shrink-0 mc-panel-dark px-3.5 py-2.5 text-[11px] leading-relaxed text-zinc-300">
-            <div className="flex items-center gap-2 mb-1">
+          <div className="pointer-events-auto shrink-0 mc-panel-dark px-3.5 py-2.5 text-[11px] leading-relaxed text-zinc-300 max-w-[70vw] sm:max-w-none">
+            <div className="hidden sm:flex items-center gap-2 mb-1">
               <span className="w-2 h-2 rounded-none bg-emerald-400 animate-pulse inline-block" />
               <span className="font-pixel text-[9px] text-amber-300 tracking-wider">
                 ASISH OLIVER M // WORLD
               </span>
             </div>
             <PlayerCoordinatesDisplay />
-            <div className="text-zinc-400 text-[10px]">
+            <div className="hidden sm:block text-zinc-400 text-[10px]">
               Biome: <span className="text-emerald-300">Motorsport Island</span>
             </div>
-            <div className="text-zinc-400 text-[10px]">
+            <div className="hidden sm:block text-zinc-400 text-[10px]">
               Camera:{" "}
               <span className="text-amber-300 font-bold uppercase">{perspective}</span>
             </div>
             {currentFacility && (
-              <div className="text-zinc-300 text-[10px]">
+              <div className="text-zinc-300 text-[10px] truncate hidden sm:block">
                 Facility: <span className="text-sky-300">{currentFacility.name}</span>
               </div>
             )}
             {/* Living Digital Twin Guided Mission Objective */}
-            <div className="mt-1 pt-1 border-t border-zinc-800 text-[9px] flex items-center gap-1.5">
+            <div className="mt-1 pt-1 border-t border-zinc-800 text-[9px] items-center gap-1.5 hidden sm:flex">
               <span className="w-1.5 h-1.5 bg-cyan-400 animate-pulse" />
               <span className="text-zinc-400 uppercase">MISSION:</span>
               <span className="text-cyan-300 font-bold truncate max-w-[160px]">
@@ -538,7 +539,7 @@ export const WorldHUD: React.FC = () => {
         {/* 4. BOTTOM MINECRAFT HOTBAR & STATUS BARS */}
         <div className="flex flex-col items-center gap-2 pb-1">
           {/* Engineering System Availability Bar (Authentic Minecraft-styled status) */}
-          <div className="flex items-center justify-between w-full max-w-sm px-2 font-mono text-[10px]">
+          <div className="hidden sm:flex items-center justify-between w-full max-w-sm px-2 font-mono text-[10px]">
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 bg-emerald-400 inline-block" />
               <span className="text-zinc-300 font-pixel text-[8px]">ENGINEERING STATUS:</span>
@@ -551,7 +552,7 @@ export const WorldHUD: React.FC = () => {
           </div>
 
           {/* System Sub-Bus Indicator */}
-          <div className="w-full max-w-sm h-1.5 bg-zinc-900 border border-zinc-700 relative overflow-hidden flex items-center px-0.5 gap-1">
+          <div className="hidden sm:flex w-full max-w-sm h-1.5 bg-zinc-900 border border-zinc-700 relative overflow-hidden items-center px-0.5 gap-1">
             <div className="h-0.5 bg-emerald-400 flex-1" />
             <div className="h-0.5 bg-sky-400 flex-1" />
             <div className="h-0.5 bg-amber-400 flex-1" />

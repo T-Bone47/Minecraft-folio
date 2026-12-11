@@ -12,7 +12,7 @@ export const AdvancementToasts: React.FC = () => {
   if (!activeToast) return null;
 
   return (
-    <div className="fixed top-5 right-5 z-50 pointer-events-auto animate-slide-left max-w-sm">
+    <div className="fixed top-36 right-5 z-50 pointer-events-auto animate-slide-left max-w-sm">
       <div
         onClick={() => {
           openModal();

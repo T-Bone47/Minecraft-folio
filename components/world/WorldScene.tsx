@@ -108,14 +108,6 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ quality }) => {
         <Facility key={id} id={id} />
       ))}
 
-      {/* Signature voxel engineer avatar — present at spawn and near the garage. */}
-      <VoxelEngineerAvatar
-        position={[-13, -100, -5]}
-        rotation={[0, -0.35, 0]}
-        scale={1}
-        idlePose
-      />
-
       {/* Avatar preview for Engineering HQ identity panel. */}
       <VoxelEngineerAvatar
         position={[-27.5, 0.53, -17.5]}
