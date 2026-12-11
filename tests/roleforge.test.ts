@@ -173,7 +173,7 @@ test("Job Parser correctly detects priority and negations", () => {
 test("Evidence Graph contains verified nodes with valid commit SHAs and paths", () => {
   assert.ok(ENGINEERING_EVIDENCE_GRAPH.length >= 10, "Evidence graph must contain at least 10 nodes");
 
-  const validProjects = new Set(["racemind", "live-f1", "sentinel", "vyaparpulse", "world"]);
+  const validProjects = new Set(["racemind", "live-f1", "sentinel", "vyaparpulse", "world", "racewise"]);
   const validCommits = new Set([
     ...Object.values(VERIFIED_REPOSITORY_COMMITS),
     "b8e4f1a", "4c7189d", "a192c73", "f589b21", "a7c8e4b"

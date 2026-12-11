@@ -642,7 +642,7 @@ export const WorldCommandPalette: React.FC = () => {
       command: "/work",
       category: "NAVIGATION",
       title: "SYSTEMS & CASE STUDIES",
-      description: "Browse all seven canonical systems and 10-step technical narratives",
+      description: "Browse every canonical system and its 10-step technical narrative",
       action: () => {
         setCommandPaletteOpen(false);
         router.push("/work");

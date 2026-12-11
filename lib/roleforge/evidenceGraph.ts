@@ -14,6 +14,7 @@ export const VERIFIED_REPOSITORY_COMMITS = {
   "live-f1": "975836a2df0e50f9d8be25005ad010168241f985",
   sentinel: "e2014234bdd9e7b9449c9569dbde0e3342b27873",
   vyaparpulse: "6500f738bf0f7fe6c535118bd8c8801a54e2a218",
+  racewise: "f05b5d96e9353f6d10c9a261c9d015ba3466eb55",
   world: "10d2f63",
 } as const;
 
@@ -261,7 +262,7 @@ export const ENGINEERING_EVIDENCE_GRAPH: EngineeringEvidenceNode[] = [
     projectId: "vyaparpulse",
     skillIds: ["ai-time-series", "ai-feature-engineering", "lang-python"],
     title: "7-Day XGBoost Inventory Demand Forecasting Pipeline",
-    description: "Gradient boosted trees trained on 7-day and 14-day lagged sales features with weekday seasonal weighting, achieving RMSE of 3.2 units.",
+    description: "Gradient boosted trees trained on 7-day and 14-day lagged sales features with weekday seasonal weighting. The repository publishes no forecast error rate, so no RMSE value is claimed here.",
     sourceRepository: "https://github.com/T-Bone47/vyaparpulse-ai",
     sourceCommit: VERIFIED_REPOSITORY_COMMITS.vyaparpulse,
     sourceFilePath: "ml2/model.py",
@@ -272,7 +273,6 @@ export const ENGINEERING_EVIDENCE_GRAPH: EngineeringEvidenceNode[] = [
       "Requires minimum of 14 days of transaction history; cold-start commodities fall back to 7-day moving averages.",
     ],
     keyFormulas: ["\\hat{D}_{t+k} = \\sum_{m=1}^{M} w_{q(x_t)}"],
-    metricCallout: { label: "Forecast RMSE", value: "3.2 Units" },
   },
 
   {
@@ -330,6 +330,48 @@ export const ENGINEERING_EVIDENCE_GRAPH: EngineeringEvidenceNode[] = [
       "Gracefully falls back to 2D accessible interface on mobile or environments without WebGL hardware acceleration.",
     ],
     metricCallout: { label: "Frame Budget", value: "16.6 ms (60 FPS)" },
+  },
+
+  // ===========================================================================
+  // 6. RACEWISE (COMMIT f05b5d9) — evidence read from the repository README only,
+  // so the provenance level is DOCUMENTED_CAPABILITY, not VERIFIED_IMPLEMENTATION.
+  // ===========================================================================
+  {
+    id: "ev-racewise-tools",
+    projectId: "racewise",
+    skillIds: ["ms-tyre-degradation", "de-canonical-normalization", "lang-python"],
+    title: "Allow-Listed Deterministic Analysis Tools over FastF1 and F1DB",
+    description:
+      "Twelve allow-listed tools compute lap, degradation and traffic figures from FastF1 engineering data and a canonical F1DB pipeline, so no report number comes from the model.",
+    sourceRepository: "https://github.com/T-Bone47/RACEWISE",
+    sourceCommit: VERIFIED_REPOSITORY_COMMITS.racewise,
+    sourceFilePath: "src/racewise/tools/analytics.py",
+    testReferences: ["python -m pytest -q (162 tests reported by the repository)"],
+    provenance: "DOCUMENTED_CAPABILITY",
+    limitations: [
+      "Recorded sessions only; the engine has no live timing feed.",
+      "Degradation is a linear model and traffic is a cumulative-time approximation.",
+    ],
+    metricCallout: { label: "Allow-Listed Tools", value: "12" },
+  },
+
+  {
+    id: "ev-racewise-falsification",
+    projectId: "racewise",
+    skillIds: ["ai-model-evaluation", "se-testing"],
+    title: "Mandatory Falsification Gate and Labelled Claim Taxonomy",
+    description:
+      "An investigation state machine refuses a conclusion until the leading hypothesis has been challenged, and every claim carries FACT, CALCULATION, INFERENCE, COUNTERFACTUAL or ASSUMPTION in the data model and the interface.",
+    sourceRepository: "https://github.com/T-Bone47/RACEWISE",
+    sourceCommit: VERIFIED_REPOSITORY_COMMITS.racewise,
+    sourceFilePath: "src/racewise/investigation/engine.py",
+    testReferences: ["python -m pytest -q (162 tests reported by the repository)"],
+    provenance: "DOCUMENTED_CAPABILITY",
+    limitations: [
+      "Model-driven phases are implemented but unexercised without provider credentials.",
+      "Investigations are held in memory per API process and do not survive a restart.",
+    ],
+    metricCallout: { label: "Benchmark, Repository-Reported", value: "8/8" },
   },
 ];
 

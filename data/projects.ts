@@ -778,6 +778,106 @@ const authoredProjects: Project[] = [
       repository: "https://github.com/T-Bone47",
     },
   },
+
+  {
+    id: "racewise",
+    slug: "racewise",
+    title: "RaceWise — Evidence-Driven Race Engineering",
+    shortTitle: "RaceWise",
+    category: "motorsport",
+    domains: ["motorsport", "ai-ml", "data"],
+    status: "active",
+    year: "2026",
+    featured: false,
+    facility: "Telemetry Tower / Race Control",
+
+    tagline: "An investigation engine that answers F1 engineering questions with cited evidence, not guesses",
+    description:
+      "A research engine that takes an engineering question about a historical Formula 1 race, builds competing hypotheses, gathers evidence with a fixed set of deterministic analysis tools, tries to falsify its own leading explanation, runs counterfactual pit-stop scenarios, and writes a report where every number carries its provenance.",
+
+    technologies: [
+      "Python",
+      "FastAPI",
+      "React",
+      "Vite",
+      "FastF1",
+      "Pydantic",
+      "pytest",
+    ],
+
+    problemStatement:
+      "Answers to race questions such as why a car lost pace in a stint are easy to assert and hard to prove. A lap-time delta, a degradation slope or a pit-loss figure can come from several sources, and a fluent answer hides whether a number was measured, calculated, assumed or invented. The project asks what an AI-assisted engineering answer looks like when every claim must be traceable to an executed tool.",
+
+    systemOverview:
+      "RaceWise separates two jobs: the model investigates, and deterministic software calculates. An investigation state machine moves through hypothesis, evidence collection, a mandatory falsification gate and counterfactual scenarios, then produces a report whose claims are labelled FACT, CALCULATION, INFERENCE, COUNTERFACTUAL or ASSUMPTION in both the data model and the interface.",
+
+    architecture: {
+      summary:
+        "A FastAPI backend runs the investigation engine over 12 allow-listed deterministic tools on FastF1 and F1DB data; a React workstation shows the hypotheses, the evidence and the resulting report.",
+      pipeline: [
+        { label: "Engineering Question Input" },
+        { label: "Hypothesis Construction (State Machine)" },
+        {
+          label: "Evidence Collection via Deterministic Tools",
+          children: [
+            "FastF1 Adapter (Laps, Stints, Pit Stops, Weather, Race Control)",
+            "Historical Canonical Pipeline (F1DB Sessions, Results, Qualifying)",
+            "Lap, Degradation and Traffic Analytics",
+            "Contract and Allow-List Enforcement",
+          ],
+        },
+        { label: "Mandatory Falsification Gate" },
+        { label: "Counterfactual Strategy Simulator" },
+        { label: "Hash-Chained Provenance Log" },
+        { label: "Engineering Report with Labelled Claims" },
+      ],
+      stack: ["Python", "FastAPI", "React", "Vite", "FastF1"],
+    },
+
+    engineeringApproach:
+      "The design rule is that AI investigates while deterministic software calculates. Lap times, degradation slopes and pit losses come from versioned tools with hashed provenance, and the engine refuses to settle a conclusion without at least one attempted challenge to the leading hypothesis. When no model credentials are configured, investigations run on a clearly labelled deterministic plan instead of pretending to be model-driven.",
+
+    implementationDetails:
+      "Python package with separate modules for domain schemas, a FastF1 adapter, a historical pipeline over F1DB, a tool contract with an allow-list, an investigation engine, a provider abstraction for the model layer and a counterfactual strategy simulator. The web workstation calls a FastAPI service and shows hypotheses, evidence, the falsification result and the final report.",
+
+    validationStrategy:
+      "The repository describes 162 pytest tests covering canonical data, analytics, the simulator, the engine, the API and MCP. Analytics are pinned to hand-checked values from the 2023 Bahrain Grand Prix, and unit tests assert those reference values so a data-handling regression fails the suite. These runs are described by the repository and were not rerun for this portfolio.",
+
+    resultsAndEvidence:
+      "The repository reports one recorded benchmark on 2026-09-17: 8 of 8 investigations completed, with falsification and counterfactual steps executed in every run, and 40 of 40 tool executions successful. It also reports a 162-test suite. Neither run was reproduced here.",
+
+    limitations:
+      "No live timing: the engine works on recorded sessions only. The benchmark covers one reference session, and the stated target of 14 to 20 investigation questions is not met. Without model credentials the model phases are implemented but unexercised. Investigations are held in memory per API process, so they do not survive a restart. Degradation is a linear model, and traffic is a cumulative-time approximation rather than dirty-air physics.",
+
+    whatILearned:
+      "Separating the investigative role from the calculation role made the system easier to trust and easier to test. A claim label is cheap to add at the data model and expensive to add later, so I now start evidence-heavy work with the taxonomy.",
+
+    nextIteration:
+      "Persisting investigations across restarts, extending the benchmark to 14 to 20 questions, and exercising the model-driven phases against a configured provider.",
+
+    engineeringDecisions: [
+      {
+        title: "AI Investigates, Software Calculates",
+        rationale:
+          "Keeps every number in a report reproducible from an executed tool instead of a model guess.",
+      },
+      {
+        title: "Evidence Taxonomy Enforced in the Data Model",
+        rationale:
+          "Each claim carries its type, so a calculation can never be read as a measurement.",
+      },
+      {
+        title: "Mandatory Falsification Gate",
+        rationale:
+          "Stops the engine from returning a confident answer that was never challenged.",
+      },
+    ],
+
+    currentState: "Active research project — recorded-session investigations and a web workstation.",
+    links: {
+      repository: "https://github.com/T-Bone47",
+    },
+  },
 ];
 
 // Public repository review on 2026-11-07. Historical narratives remain author-reported;
@@ -788,7 +888,8 @@ const reviewedSources: Record<string,{repository:string;documentation?:string;su
  "f1-lap-time-simulator": {repository:"https://github.com/T-Bone47/f1-pro-simulator-",documentation:"https://github.com/T-Bone47/f1-pro-simulator-/blob/master/LIMITATIONS.md",summary:"The public source includes a point-mass simulation and explicit limitations. Its limitations document describes a Python reference fallback where MATLAB is unavailable. The playable campus car is a separate educational model; no equivalence to the project solver is claimed."},
  "f1-race-manager": {repository:"https://github.com/T-Bone47/race-manager",documentation:"https://github.com/T-Bone47/race-manager/tree/main/Documentation",summary:"The repository describes an in-progress data pipeline and C# determinism scaffold. Its README explicitly lists the real simulation core and local Unity project as future work. This is not a completed racing game."},
  "ea-fc-intelligence": {repository:"https://github.com/T-Bone47/EA_FC_INTELLIGENCE",summary:"Public source repository located. Dataset counts, embedding dimensions and evaluation claims in the legacy narrative have not been independently validated here."},
- "vyaparpulse": {repository:"https://github.com/T-Bone47/vyaparpulse-ai",summary:"Public source describes an offline-first intelligence engine for forecasting, anomaly detection and explainable business insights. The local teaching forecast uses synthetic data; it is not a benchmark of this project."}
+ "vyaparpulse": {repository:"https://github.com/T-Bone47/vyaparpulse-ai",summary:"Public source describes an offline-first intelligence engine for forecasting, anomaly detection and explainable business insights. The local teaching forecast uses synthetic data; it is not a benchmark of this project."},
+ "racewise": {repository:"https://github.com/T-Bone47/RACEWISE",documentation:"https://github.com/T-Bone47/RACEWISE/blob/master/docs/EVALUATION.md",summary:"The repository describes an investigation engine over FastF1 and F1DB with 12 allow-listed deterministic tools and an enforced evidence taxonomy. It reports 162 tests and one benchmark on 2026-09-17 with 8/8 investigations completed and 40/40 tool executions successful. Neither run was reproduced here. Live timing, persistent investigation storage and model-credential phases are not present."}
 };
 export const projects: Project[] = authoredProjects.map(p => {
  const source=reviewedSources[p.slug];

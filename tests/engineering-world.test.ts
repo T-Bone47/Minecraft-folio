@@ -60,6 +60,7 @@ describe("1. Content Integrity & Validation", () => {
       "ea-fc-intelligence",
       "vyaparpulse",
       "saksham",
+      "racewise",
     ];
 
     for (const slug of expectedSlugs) {

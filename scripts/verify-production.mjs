@@ -50,7 +50,7 @@ const SUBSET_QUALIFIER = /\b(top|first|featured|selected|flagship|any|each)\s*$/
 const PAGES = [
   { path: "/", expect: [new RegExp(`${FACILITIES} INTERACTIVE FACILITIES`)], counts: true },
   { path: "/about", expect: [/trigger all 7 facilities/], counts: true },
-  { path: "/work", expect: [/CANONICAL REPOSITORIES/, /seven canonical engineering systems/], counts: true },
+  { path: "/work", expect: [/CANONICAL REPOSITORIES/, /eight canonical engineering systems/], counts: true },
   { path: "/recruiter", expect: [new RegExp(`ALL ${SYSTEMS} SYSTEMS`), /Expected 2029/i], counts: true },
   { path: "/recruiter?role=ai-ml", expect: [/ROLE-TARGETED RESUMES/, /SELECTED LINK FOCUS/], counts: false },
   { path: "/recruiter?role=software-engineering", expect: [/ROLE-TARGETED RESUMES/, /SELECTED LINK FOCUS/], counts: false },
