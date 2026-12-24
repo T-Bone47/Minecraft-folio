@@ -24,16 +24,34 @@ fn print_help() {
     );
 }
 
-fn parse_out_dir(args: &[String]) -> PathBuf {
+fn parse_out_dir(args: &[String]) -> Result<PathBuf, String> {
+    let mut out_dir: Option<PathBuf> = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
-        if arg == "--out-dir"
-            && let Some(dir) = iter.next()
-        {
-            return PathBuf::from(dir);
+        if arg == "--out-dir" {
+            let val = iter
+                .next()
+                .ok_or_else(|| "Missing value for --out-dir".to_string())?;
+            if val.trim().is_empty() {
+                return Err("Value for --out-dir cannot be empty".to_string());
+            }
+            if out_dir.is_some() {
+                return Err("Duplicate --out-dir flag".to_string());
+            }
+            out_dir = Some(PathBuf::from(val));
+        } else if let Some(val) = arg.strip_prefix("--out-dir=") {
+            if val.trim().is_empty() {
+                return Err("Value for --out-dir cannot be empty".to_string());
+            }
+            if out_dir.is_some() {
+                return Err("Duplicate --out-dir flag".to_string());
+            }
+            out_dir = Some(PathBuf::from(val));
+        } else {
+            return Err(format!("Unknown argument or flag: {arg}"));
         }
     }
-    PathBuf::from("public")
+    Ok(out_dir.unwrap_or_else(|| PathBuf::from("public")))
 }
 
 fn run_validate() -> bool {
@@ -71,7 +89,14 @@ fn main() -> ExitCode {
     }
 
     let cmd = args[0].as_str();
-    let out_dir = parse_out_dir(&args[1..]);
+    let out_dir = match parse_out_dir(&args[1..]) {
+        Ok(dir) => dir,
+        Err(err) => {
+            eprintln!("CLI error: {err}");
+            print_help();
+            return ExitCode::FAILURE;
+        }
+    };
 
     match cmd {
         "validate" => {
@@ -181,5 +206,46 @@ fn main() -> ExitCode {
             print_help();
             ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_out_dir;
+    use std::path::PathBuf;
+
+    fn args(items: &[&str]) -> Vec<String> {
+        items.iter().map(|s| (*s).to_string()).collect()
+    }
+
+    #[test]
+    fn parse_out_dir_defaults_to_public_when_no_flags_passed() {
+        assert_eq!(parse_out_dir(&[]), Ok(PathBuf::from("public")));
+    }
+
+    #[test]
+    fn parse_out_dir_accepts_explicit_directory() {
+        assert_eq!(
+            parse_out_dir(&args(&["--out-dir", "dist/assets"])),
+            Ok(PathBuf::from("dist/assets"))
+        );
+        assert_eq!(
+            parse_out_dir(&args(&["--out-dir=dist/assets"])),
+            Ok(PathBuf::from("dist/assets"))
+        );
+    }
+
+    #[test]
+    fn parse_out_dir_rejects_missing_or_empty_value() {
+        assert!(parse_out_dir(&args(&["--out-dir"])).is_err());
+        assert!(parse_out_dir(&args(&["--out-dir", ""])).is_err());
+        assert!(parse_out_dir(&args(&["--out-dir="])).is_err());
+    }
+
+    #[test]
+    fn parse_out_dir_rejects_unknown_flags_or_extra_args() {
+        assert!(parse_out_dir(&args(&["--unknown"])).is_err());
+        assert!(parse_out_dir(&args(&["--out-dir", "dist", "--bogus"])).is_err());
+        assert!(parse_out_dir(&args(&["positional"])).is_err());
     }
 }

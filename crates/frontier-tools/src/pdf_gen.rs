@@ -74,6 +74,13 @@ pub fn to_ascii(text: &str) -> String {
     out
 }
 
+fn escape_pdf_string(value: &str) -> String {
+    to_ascii(value)
+        .replace('\\', "\\\\")
+        .replace('(', "\\(")
+        .replace(')', "\\)")
+}
+
 pub fn measure(text: &str, size: f64, font: FontKey) -> f64 {
     let table = if font == FontKey::Bold {
         &HELVETICA_BOLD
@@ -189,10 +196,7 @@ impl PdfBuilder {
     }
 
     pub fn text(&mut self, value: &str, x: f64, y: f64, font: FontKey, size: f64, color: Rgb) {
-        let escaped = to_ascii(value)
-            .replace('\\', "\\\\")
-            .replace('(', "\\(")
-            .replace(')', "\\)");
+        let escaped = escape_pdf_string(value);
         let cmd = format!(
             "BT /{} {} Tf {} {} {} rg 1 0 0 1 {} {} Tm ({}) Tj ET\n",
             font.resource(),
@@ -353,9 +357,10 @@ impl PdfBuilder {
         objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>".to_string());
 
         for annot in &self.annotations {
+            let escaped_uri = escape_pdf_string(&annot.uri);
             objects.push(format!(
                 "<< /Type /Annot /Subtype /Link /Rect [{} {} {} {}] /Border [0 0 0] /A << /S /URI /URI ({}) >> >>",
-                annot.rect[0], annot.rect[1], annot.rect[2], annot.rect[3], annot.uri
+                annot.rect[0], annot.rect[1], annot.rect[2], annot.rect[3], escaped_uri
             ));
         }
 
@@ -847,4 +852,34 @@ pub fn write_all_pdfs(out_dir: &Path) -> Result<Vec<PathBuf>, String> {
     written.push(summary_path);
 
     Ok(written)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FontKey, PdfBuilder, render_full_resume_pdf};
+
+    #[test]
+    fn link_uris_escape_parentheses_and_backslashes() {
+        let mut pdf = PdfBuilder::new();
+        pdf.link(
+            "link",
+            36.0,
+            700.0,
+            9.0,
+            "https://example.test/path\\segment(1)",
+            FontKey::Regular,
+        );
+        let bytes = pdf.build();
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(
+            text.contains("/URI (https://example.test/path\\\\segment\\(1\\))"),
+            "Expected escaped URI in PDF output, got:\n{text}"
+        );
+    }
+
+    #[test]
+    fn canonical_full_resume_pdf_byte_length_is_preserved() {
+        let bytes = render_full_resume_pdf();
+        assert_eq!(bytes.len(), 13592);
+    }
 }
