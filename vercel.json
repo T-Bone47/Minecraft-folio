@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/recruite", "destination": "/recruiter", "permanent": true },
+    { "source": "/recuiter", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruit", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruiters", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruiting", "destination": "/recruiter", "permanent": true },
+    { "source": "/recrutier", "destination": "/recruiter", "permanent": true },
+    { "source": "/recuriter", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruitor", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruter", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruiterr", "destination": "/recruiter", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/world", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_Resume.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Resume.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_Recruiter_Summary.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Recruiter_Summary.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ]
+}

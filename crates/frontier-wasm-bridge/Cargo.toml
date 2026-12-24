@@ -1,0 +1,12 @@
+[package]
+name = "frontier-wasm-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+frontier-core = { path = "../frontier-core" }
+wasm-bindgen.workspace = true

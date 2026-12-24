@@ -1,0 +1,10 @@
+[package]
+name = "frontier-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+frontier-data = { path = "../frontier-data" }
+glam.workspace = true
+serde.workspace = true

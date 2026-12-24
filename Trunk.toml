@@ -1,0 +1,16 @@
+[build]
+target = "crates/frontier-web/index.html"
+dist = "dist"
+
+[watch]
+watch = [
+    "crates/frontier-web",
+    "crates/frontier-core",
+    "crates/frontier-data",
+    "static-bridge",
+    "styles",
+]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 3005

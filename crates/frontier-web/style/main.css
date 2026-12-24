@@ -1,0 +1,123 @@
+:root {
+  --vx-deepslate: #101115;
+  --vx-carbon: #191b20;
+  --vx-dark-iron: #262a31;
+  --vx-chrome-silver: #c8cdd2;
+  --vx-bright-iron: #e8ebed;
+  --vx-racing-red: #d71d35;
+  --vx-text-primary: #f4f4f5;
+  --vx-text-secondary: #b7c0cb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--vx-deepslate);
+  color: var(--vx-text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.chrome-shell {
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chrome-panel {
+  max-width: 860px;
+  padding: 24px;
+  background: var(--vx-carbon);
+  border: 3px solid #3d4450;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.chrome-kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--vx-chrome-silver);
+}
+
+.chrome-title {
+  margin: 0 0 12px;
+  font-size: 28px;
+  color: var(--vx-bright-iron);
+}
+
+.chrome-subtitle {
+  margin: 0 0 16px;
+  color: var(--vx-text-secondary);
+}
+
+.chrome-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.chrome-badge {
+  padding: 6px 10px;
+  background: var(--vx-dark-iron);
+  border: 2px solid #525964;
+  font-size: 12px;
+}
+
+.chrome-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.chrome-btn-primary,
+.chrome-btn-secondary {
+  display: inline-block;
+  padding: 10px 16px;
+  text-decoration: none;
+  font-weight: 700;
+  border: 3px solid #525964;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.chrome-btn-primary {
+  background: var(--vx-racing-red);
+  color: #ffffff;
+}
+
+.chrome-btn-secondary {
+  background: var(--vx-dark-iron);
+  color: var(--vx-bright-iron);
+}
+
+.chrome-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chrome-status {
+  padding: 8px 12px;
+  background: var(--vx-carbon);
+  border: 2px solid #3d4450;
+  font-size: 12px;
+}
+
+.world-stage {
+  width: 100%;
+  height: 540px;
+  border: 3px solid #3d4450;
+  background: #0a0b0e;
+}
+
+.world-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,0 +1,23 @@
+[package]
+name = "frontier-world"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+frontier-data = { path = "../frontier-data" }
+frontier-core = { path = "../frontier-core" }
+bevy.workspace = true
+bevy_rapier3d.workspace = true
+glam.workspace = true
+wasm-bindgen.workspace = true
+console_error_panic_hook.workspace = true
+web-sys = { workspace = true, features = [
+    "Window",
+    "Document",
+    "Element",
+    "HtmlCanvasElement",
+] }
