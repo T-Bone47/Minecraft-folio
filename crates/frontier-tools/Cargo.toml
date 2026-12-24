@@ -7,3 +7,6 @@ license.workspace = true
 [dependencies]
 frontier-data = { path = "../frontier-data" }
 frontier-core = { path = "../frontier-core" }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+serde_json = "1.0.157"
+url = "2.5.9"

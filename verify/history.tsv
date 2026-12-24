@@ -1,0 +1,7 @@
+ts	id	event	commit	hash	note	result
+2026-12-24T18:51:55Z	content-integrity	add	0723282	86a6d3bfc03e773f	All 9 canonical projects, 7 facilities, handoff registries, silicon circuits, and SourceCore vectors validate with zero problems	unchecked
+2026-12-24T18:51:55Z	site-origin	add	0723282	158ae05e6a0618d3	Site origin validation rejects non-HTTPS/local origins without leaking raw values and restricts sitemap/robots indexing to production	unchecked
+2026-12-24T18:51:56Z	content-integrity	run	0723282	86a6d3bfc03e773f	exit 0, 3.8 s	holds
+2026-12-24T18:52:00Z	site-origin	run	0723282	158ae05e6a0618d3	exit 0, 0.4 s	holds
+2026-12-24T18:52:34Z	content-integrity	mutate	0723282	86a6d3bfc03e773f	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/content-integrity.txt	killed 2 of 2
+2026-12-24T18:53:00Z	site-origin	mutate	0723282	158ae05e6a0618d3	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/site-origin.txt	killed 1 of 1
