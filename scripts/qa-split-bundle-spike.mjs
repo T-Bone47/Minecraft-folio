@@ -56,6 +56,21 @@ function startStaticServer() {
   });
 }
 
+async function inspectWorldCanvas(page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector('canvas#frontier-world-canvas');
+    if (!canvas) return { ok: false, reason: 'missing canvas', hasWebgl2Context: false };
+    const gl = canvas.getContext('webgl2');
+    return {
+      ok: canvas.width > 100 && canvas.height > 100 && Boolean(gl),
+      width: canvas.width,
+      height: canvas.height,
+      hasWebgl2Context: Boolean(gl),
+      renderer: gl ? gl.getParameter(gl.RENDERER) : null,
+    };
+  });
+}
+
 const chromePath =
   process.env.QA_BROWSER_PATH ??
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
@@ -136,29 +151,105 @@ try {
   );
   console.log('PASS /world lazily fetched frontier_world_bg.wasm once');
 
-  const canvasCheck = await page.evaluate(() => {
-    const canvas = document.querySelector('canvas#frontier-world-canvas');
-    if (!canvas) return { ok: false, reason: 'missing canvas' };
-    const gl = canvas.getContext('webgl2');
-    return {
-      ok: canvas.width > 0 && canvas.height > 0,
-      width: canvas.width,
-      height: canvas.height,
-      hasWebgl2Context: Boolean(gl),
-      renderer: gl ? gl.getParameter(gl.RENDERER) : null,
-    };
-  });
-  assert.ok(canvasCheck.ok, `Canvas failed dimension check: ${JSON.stringify(canvasCheck)}`);
+  const canvasCheck = await inspectWorldCanvas(page);
+  assert.equal(
+    canvasCheck.hasWebgl2Context,
+    true,
+    `Expected WebGL2 context on "/world", got: ${JSON.stringify(canvasCheck)}`
+  );
+  assert.ok(canvasCheck.ok, `Canvas failed WebGL2 check: ${JSON.stringify(canvasCheck)}`);
   console.log('PASS /world initialized WebGL2 canvas:', JSON.stringify(canvasCheck));
   if (process.env.QA_SPIKE_SHOTS === '1') {
     await new Promise((r) => setTimeout(r, 400));
     await page.screenshot({ path: '.100x/shots/task-0-world.png' });
   }
 
+  // 3. SPA re-navigation: /world -> / -> /world must re-attach live WebGL2 canvas with zero extra WASM fetch
+  await page.click('a[href="/"]');
+  await page.waitForSelector('[data-testid="frontier-shell"]', { timeout: 15_000 });
+  await page.click('a[href="/world"]');
+  await page.waitForSelector('canvas#frontier-world-canvas', { timeout: 15_000 });
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector('[data-testid="world-mount-status"]');
+      return el && el.getAttribute('data-world-ready') === 'true';
+    },
+    { timeout: 15_000 }
+  );
+
+  const reentryCanvasCheck = await inspectWorldCanvas(page);
+  assert.equal(
+    reentryCanvasCheck.hasWebgl2Context,
+    true,
+    `Expected live WebGL2 context after /world -> / -> /world re-entry, got: ${JSON.stringify(reentryCanvasCheck)}`
+  );
+  assert.ok(
+    reentryCanvasCheck.ok,
+    `Re-entry canvas failed check: ${JSON.stringify(reentryCanvasCheck)}`
+  );
+  const reentryWasmRequests = requests.filter((u) => u.includes('frontier_world_bg.wasm'));
+  assert.equal(
+    reentryWasmRequests.length,
+    1,
+    `Expected still 1 total frontier_world_bg.wasm request after re-entry, got: ${JSON.stringify(reentryWasmRequests)}`
+  );
+  console.log(
+    'PASS SPA re-navigation (/world -> / -> /world) preserved WebGL2 canvas with 0 extra WASM fetches:',
+    JSON.stringify(reentryCanvasCheck)
+  );
+
   assert.equal(httpErrors.length, 0, `HTTP errors: ${JSON.stringify(httpErrors)}`);
   assert.equal(pageErrors.length, 0, `Page errors: ${JSON.stringify(pageErrors)}`);
   assert.equal(consoleErrors.length, 0, `Console errors: ${JSON.stringify(consoleErrors)}`);
-  console.log('PASS 0 page errors and 0 console errors');
+  console.log('PASS 0 HTTP, page, and console errors');
+
+  // 4. Transient load failure recovery: failed first fetch must reset lock and retry on re-entry
+  const retryPage = await browser.newPage();
+  const retryPageErrors = [];
+  retryPage.on('pageerror', (err) => retryPageErrors.push(err.message));
+  await retryPage.setRequestInterception(true);
+  let failNextWorldWasm = true;
+  retryPage.on('request', (req) => {
+    if (failNextWorldWasm && req.url().includes('frontier_world_bg.wasm')) {
+      failNextWorldWasm = false;
+      req.respond({ status: 503, contentType: 'text/plain', body: 'Simulated transient error' });
+      return;
+    }
+    req.continue();
+  });
+
+  await retryPage.goto(`${baseUrl}/world`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await retryPage.waitForFunction(
+    () => {
+      const el = document.querySelector('[data-testid="world-mount-status"]');
+      return el && el.textContent && el.textContent.includes('WORLD MOUNT ERROR');
+    },
+    { timeout: 30_000 }
+  );
+  const failedStatusReady = await retryPage.$eval('[data-testid="world-mount-status"]', (el) =>
+    el.getAttribute('data-world-ready')
+  );
+  assert.equal(failedStatusReady, 'false', 'Expected data-world-ready to remain false after load error');
+
+  await retryPage.click('a[href="/"]');
+  await retryPage.waitForSelector('[data-testid="frontier-shell"]', { timeout: 15_000 });
+  await retryPage.click('a[href="/world"]');
+  await retryPage.waitForFunction(
+    () => {
+      const el = document.querySelector('[data-testid="world-mount-status"]');
+      return el && el.getAttribute('data-world-ready') === 'true';
+    },
+    { timeout: 60_000 }
+  );
+  const recoveredCheck = await inspectWorldCanvas(retryPage);
+  assert.equal(
+    recoveredCheck.hasWebgl2Context,
+    true,
+    `Expected WebGL2 recovery after transient failure, got: ${JSON.stringify(recoveredCheck)}`
+  );
+  assert.equal(retryPageErrors.length, 0, `Retry page errors: ${JSON.stringify(retryPageErrors)}`);
+  console.log('PASS transient /world load failure resets lock and recovers on re-entry');
+  await retryPage.close();
 } finally {
   if (browser) await browser.close();
   server.close();

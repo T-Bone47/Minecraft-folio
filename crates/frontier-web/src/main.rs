@@ -5,11 +5,12 @@ use leptos_router::path;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen(
-    inline_js = "export async function loadAndMountWorld(canvasId) { const mod = await import('/static-bridge/world-loader.js'); return await mod.mountFrontierWorld(canvasId); }"
+    inline_js = "export async function loadAndMountWorld(canvasId) { const mod = await import('/static-bridge/world-loader.js'); return await mod.mountFrontierWorld(canvasId); } export function parkWorldCanvas() { if (typeof window.__frontierParkWorldCanvas === 'function') { window.__frontierParkWorldCanvas(); } }"
 )]
 extern "C" {
     #[wasm_bindgen(catch)]
     async fn loadAndMountWorld(canvas_id: &str) -> Result<JsValue, JsValue>;
+    fn parkWorldCanvas();
 }
 
 #[component]
@@ -39,10 +40,19 @@ fn WorldPage() -> impl IntoView {
     Effect::new(move |_| {
         wasm_bindgen_futures::spawn_local(async move {
             match loadAndMountWorld("frontier-world-canvas").await {
-                Ok(_) => set_status_text.set(String::from("3D WORLD ACTIVE (WEBGL2 + RAPIER3D)")),
-                Err(err) => set_status_text.set(format!("WORLD MOUNT ERROR: {err:?}")),
+                Ok(_) => {
+                    let _ = set_status_text
+                        .try_set(String::from("3D WORLD ACTIVE (WEBGL2 + RAPIER3D)"));
+                }
+                Err(err) => {
+                    let _ = set_status_text.try_set(format!("WORLD MOUNT ERROR: {err:?}"));
+                }
             }
         });
+    });
+
+    on_cleanup(move || {
+        parkWorldCanvas();
     });
 
     view! {
