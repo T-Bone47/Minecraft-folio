@@ -155,6 +155,7 @@ pub fn facility_collider_specs() -> Vec<ColliderSegment> {
 pub struct StationSpec {
     pub facility: ActiveFacilityKind,
     pub position: Vec3,
+    pub center: Vec3,
     pub radius: f32,
 }
 
@@ -176,7 +177,12 @@ impl CampusStations {
                         fac.approach_position[1] as f32,
                         fac.approach_position[2] as f32,
                     ),
-                    radius: 7.0,
+                    center: Vec3::new(
+                        fac.coordinates[0] as f32,
+                        fac.coordinates[1] as f32,
+                        fac.coordinates[2] as f32,
+                    ),
+                    radius: 7.5,
                 })
             })
             .collect();
@@ -186,9 +192,11 @@ impl CampusStations {
     pub fn nearest_prompt(&self, player_x: f64, player_z: f64) -> Option<StationPromptPayload> {
         let mut best: Option<(f64, ActiveFacilityKind, bool)> = None;
         for st in &self.stations {
-            let dx = player_x - f64::from(st.position.x);
-            let dz = player_z - f64::from(st.position.z);
-            let dist = dx.hypot(dz);
+            let d_approach =
+                (player_x - f64::from(st.position.x)).hypot(player_z - f64::from(st.position.z));
+            let d_center =
+                (player_x - f64::from(st.center.x)).hypot(player_z - f64::from(st.center.z));
+            let dist = d_approach.min(d_center);
             let in_range = dist <= f64::from(st.radius);
             if in_range && best.is_none_or(|(bd, _, _)| dist < bd) {
                 best = Some((dist, st.facility, true));

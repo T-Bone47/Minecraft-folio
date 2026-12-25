@@ -1,0 +1,287 @@
+{
+  "measuredAt": "2026-12-25T16:24:28.666Z",
+  "totalFiles": 69,
+  "total": {
+    "raw": 20399710,
+    "gzip": 7593559,
+    "brotli": 5148947
+  },
+  "initialHomeDownload": {
+    "files": [
+      "frontier-web-6f5a5cd306ef5948.js",
+      "frontier-web-e13f34e597fd434e_bg.wasm",
+      "generated-f780ee009b88e8ab.css",
+      "index.html",
+      "snippets/frontier-web-1255af7220ae260b/inline0.js"
+    ],
+    "raw": 3925213,
+    "gzip": 1488511,
+    "brotli": 1081651,
+    "breakdown": [
+      {
+        "path": "frontier-web-6f5a5cd306ef5948.js",
+        "raw": 64919,
+        "gzip": 10760,
+        "brotli": 9105,
+        "ext": ".js"
+      },
+      {
+        "path": "frontier-web-e13f34e597fd434e_bg.wasm",
+        "raw": 3738068,
+        "gzip": 1454364,
+        "brotli": 1053628,
+        "ext": ".wasm"
+      },
+      {
+        "path": "generated-f780ee009b88e8ab.css",
+        "raw": 117455,
+        "gzip": 21425,
+        "brotli": 17380,
+        "ext": ".css"
+      },
+      {
+        "path": "index.html",
+        "raw": 3551,
+        "gzip": 1507,
+        "brotli": 1149,
+        "ext": ".html"
+      },
+      {
+        "path": "snippets/frontier-web-1255af7220ae260b/inline0.js",
+        "raw": 1220,
+        "gzip": 455,
+        "brotli": 389,
+        "ext": ".js"
+      }
+    ]
+  },
+  "worldLazyDownload": {
+    "files": [
+      "world-engine/frontier_world.js",
+      "world-engine/frontier_world_bg.wasm"
+    ],
+    "raw": 16148989,
+    "gzip": 5937423,
+    "brotli": 3918454,
+    "breakdown": [
+      {
+        "path": "world-engine/frontier_world.js",
+        "raw": 112640,
+        "gzip": 16070,
+        "brotli": 13534,
+        "ext": ".js"
+      },
+      {
+        "path": "world-engine/frontier_world_bg.wasm",
+        "raw": 16036349,
+        "gzip": 5921353,
+        "brotli": 3904920,
+        "ext": ".wasm"
+      }
+    ]
+  },
+  "byExt": {
+    "(none)": {
+      "files": 1,
+      "raw": 0,
+      "gzip": 20,
+      "brotli": 1
+    },
+    ".html": {
+      "files": 39,
+      "raw": 138366,
+      "gzip": 60555,
+      "brotli": 46775
+    },
+    ".pdf": {
+      "files": 4,
+      "raw": 47814,
+      "gzip": 14150,
+      "brotli": 11372
+    },
+    ".png": {
+      "files": 11,
+      "raw": 111269,
+      "gzip": 81980,
+      "brotli": 81542
+    },
+    ".ico": {
+      "files": 1,
+      "raw": 227,
+      "gzip": 250,
+      "brotli": 230
+    },
+    ".js": {
+      "files": 5,
+      "raw": 195488,
+      "gzip": 33243,
+      "brotli": 28131
+    },
+    ".wasm": {
+      "files": 2,
+      "raw": 19774417,
+      "gzip": 7375717,
+      "brotli": 4958548
+    },
+    ".css": {
+      "files": 1,
+      "raw": 117455,
+      "gzip": 21425,
+      "brotli": 17380
+    },
+    ".txt": {
+      "files": 4,
+      "raw": 11283,
+      "gzip": 5812,
+      "brotli": 4622
+    },
+    ".xml": {
+      "files": 1,
+      "raw": 3391,
+      "gzip": 407,
+      "brotli": 346
+    }
+  },
+  "largest": [
+    {
+      "path": "world-engine/frontier_world_bg.wasm",
+      "raw": 16036349,
+      "gzip": 5921353,
+      "brotli": 3904920,
+      "ext": ".wasm"
+    },
+    {
+      "path": "frontier-web-e13f34e597fd434e_bg.wasm",
+      "raw": 3738068,
+      "gzip": 1454364,
+      "brotli": 1053628,
+      "ext": ".wasm"
+    },
+    {
+      "path": "generated-f780ee009b88e8ab.css",
+      "raw": 117455,
+      "gzip": 21425,
+      "brotli": 17380,
+      "ext": ".css"
+    },
+    {
+      "path": "world-engine/frontier_world.js",
+      "raw": 112640,
+      "gzip": 16070,
+      "brotli": 13534,
+      "ext": ".js"
+    },
+    {
+      "path": "frontier-web-6f5a5cd306ef5948.js",
+      "raw": 64919,
+      "gzip": 10760,
+      "brotli": 9105,
+      "ext": ".js"
+    },
+    {
+      "path": "og-image.png",
+      "raw": 36803,
+      "gzip": 8840,
+      "brotli": 8619,
+      "ext": ".png"
+    },
+    {
+      "path": "world/avatar/asish-race-engineer-portrait.png",
+      "raw": 29700,
+      "gzip": 29330,
+      "brotli": 29280,
+      "ext": ".png"
+    },
+    {
+      "path": "world/avatar/asish-race-engineer.png",
+      "raw": 29700,
+      "gzip": 29330,
+      "brotli": 29280,
+      "ext": ".png"
+    },
+    {
+      "path": "Asish_Oliver_M_Resume.pdf",
+      "raw": 13592,
+      "gzip": 3795,
+      "brotli": 3058,
+      "ext": ".pdf"
+    },
+    {
+      "path": "static-bridge/sourcecore-python.worker.js",
+      "raw": 13518,
+      "gzip": 4756,
+      "brotli": 4096,
+      "ext": ".js"
+    },
+    {
+      "path": "Asish_Oliver_M_Recruiter_Summary.pdf",
+      "raw": 12788,
+      "gzip": 3977,
+      "brotli": 3155,
+      "ext": ".pdf"
+    },
+    {
+      "path": "world/avatar/asish-oliver-avatar.png",
+      "raw": 11170,
+      "gzip": 11058,
+      "brotli": 11032,
+      "ext": ".png"
+    },
+    {
+      "path": "Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf",
+      "raw": 10731,
+      "gzip": 3194,
+      "brotli": 2580,
+      "ext": ".pdf"
+    },
+    {
+      "path": "Asish_Oliver_M_AI_ML_Intern_Resume_2026.pdf",
+      "raw": 10703,
+      "gzip": 3184,
+      "brotli": 2579,
+      "ext": ".pdf"
+    },
+    {
+      "path": "_prerender/recruiter-ai-ml.html",
+      "raw": 5493,
+      "gzip": 2019,
+      "brotli": 1567,
+      "ext": ".html"
+    },
+    {
+      "path": "_prerender/recruiter-software-engineering.html",
+      "raw": 5427,
+      "gzip": 2012,
+      "brotli": 1562,
+      "ext": ".html"
+    },
+    {
+      "path": "_prerender/recruiter.html",
+      "raw": 4721,
+      "gzip": 2029,
+      "brotli": 1579,
+      "ext": ".html"
+    },
+    {
+      "path": "_prerender/dossier-systems.html",
+      "raw": 4615,
+      "gzip": 1921,
+      "brotli": 1520,
+      "ext": ".html"
+    },
+    {
+      "path": "projects/index.html",
+      "raw": 4575,
+      "gzip": 1989,
+      "brotli": 1558,
+      "ext": ".html"
+    },
+    {
+      "path": "_prerender/dossier-motorsport.html",
+      "raw": 4554,
+      "gzip": 1829,
+      "brotli": 1450,
+      "ext": ".html"
+    }
+  ]
+}

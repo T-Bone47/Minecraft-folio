@@ -2,6 +2,7 @@ use bevy::prelude::*;
 use bevy_rapier3d::prelude::*;
 use frontier_core::drive::{FIXED_DT, new_drive, reference_input, step_drive};
 use frontier_core::terrain::{COLLISION_BOXES, get_terrain_surface_y, sample_column};
+use frontier_core::world_bridge::ActiveFacilityKind;
 use frontier_data::FACILITIES;
 use frontier_data::facilities::{CollisionBox, Doorway, DoorwayAxis};
 use frontier_world::app::{WorldFixedDt, build_headless_test_app};
@@ -14,7 +15,7 @@ use frontier_world::car::{DriveSession, GhostTrack};
 use frontier_world::circuit::build_circuit_blocks;
 use frontier_world::drone::{TOUR_DURATION_SECONDS, TOUR_WAYPOINTS, sample_drone_tour};
 use frontier_world::facilities::{
-    CampusFacilityMarker, collider_segments_from_box, facility_collider_specs,
+    CampusFacilityMarker, CampusStations, collider_segments_from_box, facility_collider_specs,
 };
 use frontier_world::npc::NpcWorkforceState;
 use frontier_world::player::{
@@ -414,4 +415,49 @@ fn mouse_look_stays_immediate_and_teleports_snapshot_prev_state() {
     assert_eq!(state.prev_player_z, state.player_z);
     assert_eq!(state.prev_yaw, state.yaw);
     assert_eq!(state.prev_avatar_yaw, state.avatar_yaw);
+}
+
+#[test]
+fn return_to_spawn_places_player_on_garage_approach_lane() {
+    let mut state = WorldStateResource::new(WorldAppMode::Explore, QualityTier::Low);
+    state.player_x = 18.0;
+    state.player_z = 22.0;
+    state.yaw = 1.4;
+    state.pitch = -0.25;
+    state.mode = WorldAppMode::Driving;
+
+    state.return_to_spawn();
+
+    assert!(
+        (state.player_x - (-12.0)).abs() < 0.05,
+        "expected spawn x near -12.0, got {}",
+        state.player_x
+    );
+    assert!(
+        (state.player_z - 4.0).abs() < 0.05,
+        "expected spawn z near 4.0, got {}",
+        state.player_z
+    );
+    assert_eq!(state.yaw, 0.0);
+    assert_eq!(state.pitch, 0.0);
+    assert_eq!(state.mode, WorldAppMode::Explore);
+    assert_eq!(state.prev_player_x, state.player_x);
+    assert_eq!(state.prev_player_z, state.player_z);
+}
+
+#[test]
+fn campus_stations_keep_garage_in_range_at_approach_and_interior() {
+    let stations = CampusStations::from_canonical();
+
+    let approach = stations
+        .nearest_prompt(-12.0, 3.5)
+        .expect("garage approach must return prompt");
+    assert_eq!(approach.facility, ActiveFacilityKind::Garage);
+    assert!(approach.in_range);
+
+    let interior = stations
+        .nearest_prompt(-12.0, -4.4)
+        .expect("garage interior (-12.0, -4.4) must stay in range");
+    assert_eq!(interior.facility, ActiveFacilityKind::Garage);
+    assert!(interior.in_range);
 }

@@ -1,0 +1,46 @@
+{
+  "mode": "gameplay",
+  "date": "2026-12-25T17:04:33.722Z",
+  "summary": [
+    {
+      "script": "scripts/qa-visitors.mjs",
+      "env": {
+        "QA_URL": "http://127.0.0.1:52218",
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 0,
+      "durationMs": 970031,
+      "saved": "docs/rust-migration-visitors.json"
+    },
+    {
+      "script": "scripts/qa-controls-release.mjs",
+      "env": {
+        "QA_URL": "http://127.0.0.1:52218",
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 1,
+      "durationMs": 133016,
+      "saved": "docs/rust-migration-controls-release.json"
+    },
+    {
+      "script": "scripts/qa-release-audio.mjs",
+      "env": {
+        "QA_URL": "http://127.0.0.1:52218",
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 0,
+      "durationMs": 155050,
+      "saved": "docs/rust-migration-release-audio.json"
+    },
+    {
+      "script": "scripts/qa-cockpit.mjs",
+      "env": {
+        "QA_URL": "http://127.0.0.1:52218",
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 1,
+      "durationMs": 167243,
+      "saved": "docs/rust-migration-cockpit.json"
+    }
+  ]
+}

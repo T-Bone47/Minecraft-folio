@@ -289,7 +289,7 @@ impl WorldStateResource {
     }
 
     pub fn return_to_spawn(&mut self) {
-        let freed = frontier_core::terrain::depenetrate(0.0, 10.0, 0.38);
+        let freed = frontier_core::terrain::depenetrate(-12.0, 4.0, 0.38);
         self.player_x = freed.x;
         self.player_z = freed.z;
         self.player_y = frontier_core::terrain::get_terrain_surface_y(freed.x, freed.z);

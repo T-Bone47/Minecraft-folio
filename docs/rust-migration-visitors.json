@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "Recruiter direct journey completes, pauses and cancels",
+    "Developer direct journey completes, pauses and cancels",
+    "AI/ML engineer direct journey completes, pauses and cancels",
+    "Motorsport engineer direct journey completes, pauses and cancels",
+    "Explorer direct journey completes, pauses and cancels",
+    "Every canonical project supports all three depths",
+    "Architecture trace, source links, evidence gap, gallery and guides",
+    "Mobile field guide fits with reduced motion",
+    "Recruiter physical tour reaches every waypoint",
+    "Developer physical tour reaches every waypoint",
+    "AI/ML engineer physical tour reaches every waypoint",
+    "Motorsport engineer physical tour reaches every waypoint",
+    "Explorer physical tour reaches every waypoint",
+    "No runtime exceptions"
+  ],
+  "errors": [],
+  "date": "2026-12-25T16:40:49.988Z",
+  "frames": {
+    "samples": 20,
+    "meanMs": 3433.9,
+    "p95Ms": 3683.20000000007
+  },
+  "passed": true
+}

@@ -24,7 +24,7 @@ const ORIGIN = (
 
 /** Must match lib/siteFacts.ts; tests/copy-counts.test.ts enforces the source. */
 const FACILITIES = 7;
-const SYSTEMS = 7;
+const SYSTEMS = 9;
 
 const STALE = [
   /\ball 6 campus facilities\b/i,
@@ -50,13 +50,13 @@ const SUBSET_QUALIFIER = /\b(top|first|featured|selected|flagship|any|each)\s*$/
 const PAGES = [
   { path: "/", expect: [new RegExp(`${FACILITIES} INTERACTIVE FACILITIES`)], counts: true },
   { path: "/about", expect: [/trigger all 7 facilities/], counts: true },
-  { path: "/work", expect: [/CANONICAL REPOSITORIES/, /nine canonical engineering systems/], counts: true },
+  { path: "/work", expect: [/CANONICAL REPOSITORIES/, new RegExp(`${SYSTEMS} ENGINEERING SYSTEMS`)], counts: true },
   { path: "/recruiter", expect: [new RegExp(`ALL ${SYSTEMS} SYSTEMS`), /Expected 2029/i], counts: true },
   { path: "/recruiter?role=ai-ml", expect: [/ROLE-TARGETED RESUMES/, /SELECTED LINK FOCUS/], counts: false },
   { path: "/recruiter?role=software-engineering", expect: [/ROLE-TARGETED RESUMES/, /SELECTED LINK FOCUS/], counts: false },
   { path: "/profile", expect: [/SEVEN ENGINEERING FACILITIES/], counts: true },
   { path: "/dossier?track=architect", expect: [new RegExp(`${FACILITIES} campus facilities`)], counts: false },
-  { path: "/observatory", expect: [/BUILD-TIME SNAPSHOT/], counts: false },
+  { path: "/observatory", expect: [/(?:BUILD-TIME|STATIC) SNAPSHOT/], counts: false },
   { path: "/handoff", expect: [], counts: false },
   { path: "/handoff/ownership", expect: [], counts: false },
   { path: "/contact", expect: [/mailto:dreamteamoliver@gmail\.com/, /linkedin\.com\/in\/asish-oliver/], counts: false },

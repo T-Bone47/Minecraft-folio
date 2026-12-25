@@ -340,7 +340,7 @@ pub fn HomePageBody() -> impl IntoView {
                 <section class="mc-sign p-6 sm:p-8 shadow-[0_6px_0_#000000]">
                     <div class="font-pixel text-[11px] uppercase tracking-wider text-yellow-300 mc-text-shadow-gold mb-2 flex items-center gap-2">
                         <IconTerminal class="w-4 h-4 text-amber-400" />
-                        <span>">_ ENGINEERING STATEMENT"</span>
+                        <span>"ENGINEERING STATEMENT"</span>
                     </div>
                     <blockquote class="text-sm sm:text-base text-[#f5eedc] font-mono leading-relaxed italic mb-3">
                         "\"In competitive motorsport and intelligent systems, advantage is not created by accumulating more data—it is created by establishing mathematical guarantees and extracting decisive actions from noisy streams before the car exits the next apex.\""
@@ -508,7 +508,7 @@ pub fn HomePageBody() -> impl IntoView {
                                 "Applied Intelligence vs Buzzwords"
                             </h2>
                             <p class="text-xs text-zinc-300 font-mono mt-2 leading-relaxed max-w-2xl">
-                                "Artificial intelligence is applied strictly where mathematical equations need statistical discovery:"
+                                "Apply artificial intelligence only where mathematical equations need statistical discovery:"
                             </p>
                         </div>
 
@@ -551,7 +551,7 @@ pub fn HomePageBody() -> impl IntoView {
                 // Experience & Education
                 <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div class="lg:col-span-8 space-y-4">
-                        <div class="border-b-4 border-[#121214] pb-2 flex items-center justify-between">
+                        <div class="border-b-4 border-[#121214] pb-2 flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <div class="font-pixel text-[9px] uppercase text-emerald-400 mc-text-shadow">
                                     "EXPERIENCE TRAJECTORY"
@@ -699,11 +699,11 @@ pub fn HomePageBody() -> impl IntoView {
                                 "LET'S BUILD SOMETHING USEFUL."
                             </h2>
                             <p class="text-xs sm:text-sm font-mono text-zinc-300 max-w-xl">
-                                "Open to discussions regarding motorsport software engineering, telemetry architecture, and applied AI/ML systems."
+                                "Open to discussions about motorsport software engineering, telemetry architecture, and applied AI/ML systems."
                             </p>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+                        <div class="flex flex-col sm:flex-row flex-wrap items-center gap-3">
                             <a href=email_href class="voxel-btn voxel-btn-gold px-5 py-3 text-xs flex items-center gap-2">
                                 <IconMail class="w-4 h-4" />
                                 <span>"EMAIL ASISH"</span>

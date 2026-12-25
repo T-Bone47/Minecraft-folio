@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-25T17:04:35.863Z",
+  "checks": [],
+  "errors": [],
+  "failure": "TimeoutError: Navigation timeout of 30000 ms exceeded"
+}

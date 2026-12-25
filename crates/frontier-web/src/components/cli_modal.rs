@@ -472,7 +472,7 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
                             let _ = is_open.try_set(true);
                         }
                     }
-                    class="px-3 py-1.5 flex items-center justify-center gap-2 font-pixel text-[10px] bg-[#171A20]/95 border-2 border-[#64C99B]/80 text-[#E8EBED] shadow-[0_4px_12px_rgba(0,0,0,0.85)] hover:bg-[#132920] hover:text-[#64C99B] transition-all hover:scale-105 active:scale-95"
+                    class="min-h-[44px] min-w-[44px] px-3 py-1.5 flex items-center justify-center gap-2 font-pixel text-[10px] bg-[#171A20]/95 border-2 border-[#64C99B]/80 text-[#E8EBED] shadow-[0_4px_12px_rgba(0,0,0,0.85)] hover:bg-[#132920] hover:text-[#64C99B] transition-all hover:scale-105 active:scale-95"
                     title="Toggle Quake Engineering Shell (` or ~)"
                     aria-label=move || {
                         if is_open.get() {

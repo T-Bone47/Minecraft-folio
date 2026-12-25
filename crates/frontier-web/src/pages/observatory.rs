@@ -134,15 +134,31 @@ pub fn ObservatoryPage() -> impl IntoView {
                             <h2 class="font-pixel text-[10px] text-white uppercase">"Recorded Incident Responses"</h2>
                             {snap.incident_log.into_iter().map(|inc| {
                                 let title = field_str(&inc, "title").to_string();
-                                let status = field_str(&inc, "status").to_string();
-                                let summary = field_str(&inc, "summary").to_string();
+                                let repo = field_str(&inc, "repo").to_string();
+                                let date = field_str(&inc, "date").to_string();
+                                let root_cause = field_str(&inc, "rootCause").to_string();
+                                let exact_fix = field_str(&inc, "exactFix").to_string();
+                                let mins = inc.get("resolutionTimeMinutes").and_then(Value::as_u64);
+                                let verified = inc.get("verifiedInCi").and_then(Value::as_bool).unwrap_or(false);
+                                let badge = match (verified, mins) {
+                                    (true, Some(m)) => format!("VERIFIED · {m}m"),
+                                    (true, None) => "VERIFIED".to_string(),
+                                    (false, Some(m)) => format!("RECORDED · {m}m"),
+                                    (false, None) => "RECORDED".to_string(),
+                                };
                                 view! {
-                                    <div class="p-2.5 bg-[#121418] border border-[#2d333d] space-y-1">
-                                        <div class="flex justify-between gap-2">
-                                            <span class="text-amber-300 font-bold">{title}</span>
-                                            <span class="text-[10px] text-emerald-300 uppercase">{status}</span>
+                                    <div class="p-2.5 bg-[#121418] border border-[#2d333d] space-y-1.5">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400">
+                                            <span class="text-cyan-300">{format!("{repo} · {date}")}</span>
+                                            <span class="text-emerald-300 uppercase">{badge}</span>
                                         </div>
-                                        <div class="text-zinc-400 text-[11px]">{summary}</div>
+                                        <div class="text-amber-300 font-bold">{title}</div>
+                                        <div class="text-zinc-300 text-[11px] leading-snug">
+                                            <strong class="text-zinc-400">"Cause: "</strong>{root_cause}
+                                        </div>
+                                        <div class="text-zinc-400 text-[11px] leading-snug">
+                                            <strong class="text-emerald-400">"Fix: "</strong>{exact_fix}
+                                        </div>
                                     </div>
                                 }
                             }).collect_view()}

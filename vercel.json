@@ -46,8 +46,29 @@
       "destination": "/_prerender/dossier-architect.html"
     },
     { "source": "/recruiter", "destination": "/_prerender/recruiter.html" },
+    { "source": "/recruiter/opengraph-image", "destination": "/og-image.png" },
     { "source": "/dossier", "destination": "/_prerender/dossier-motorsport.html" },
-    { "source": "/world", "destination": "/index.html" }
+    { "source": "/world", "destination": "/_prerender/world.html" },
+    { "source": "/avatar", "destination": "/index.html" },
+    { "source": "/chaos", "destination": "/index.html" },
+    { "source": "/cli", "destination": "/index.html" },
+    { "source": "/engineering/:path*", "destination": "/index.html" },
+    { "source": "/experience", "destination": "/index.html" },
+    { "source": "/experience/:path*", "destination": "/index.html" },
+    { "source": "/forge", "destination": "/index.html" },
+    { "source": "/garage", "destination": "/index.html" },
+    { "source": "/handoff/:path*", "destination": "/index.html" },
+    { "source": "/multiverse", "destination": "/index.html" },
+    { "source": "/multiverse/:path*", "destination": "/index.html" },
+    { "source": "/proofcast", "destination": "/index.html" },
+    { "source": "/proofcast/:path*", "destination": "/index.html" },
+    { "source": "/roleforge", "destination": "/index.html" },
+    { "source": "/roleforge/:path*", "destination": "/index.html" },
+    { "source": "/silicon", "destination": "/index.html" },
+    { "source": "/sourcecore", "destination": "/index.html" },
+    { "source": "/sourcecore/:path*", "destination": "/index.html" },
+    { "source": "/strategy", "destination": "/index.html" },
+    { "source": "/telemetry", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -88,6 +109,13 @@
       "headers": [
         { "key": "Content-Type", "value": "application/pdf" },
         { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/recruiter/opengraph-image",
+      "headers": [
+        { "key": "Content-Type", "value": "image/png" },
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
       ]
     },

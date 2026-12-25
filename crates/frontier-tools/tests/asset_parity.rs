@@ -6,7 +6,10 @@ use frontier_tools::og_gen::{OG_HEIGHT, OG_WIDTH, encode_og_png, write_og_image}
 use frontier_tools::pdf_gen::{
     render_full_resume_pdf, render_recruiter_summary_pdf, render_role_resume_pdf, write_all_pdfs,
 };
-use frontier_tools::prerender::{prerender_routes, resolve_resume_text, write_prerendered_shells};
+use frontier_tools::prerender::{
+    prerender_routes, resolve_resume_text, write_prerendered_shells,
+    write_prerendered_shells_with_options,
+};
 use frontier_tools::sitemap_gen::{
     SiteEnvironment, generate_robots_txt, generate_sitemap_xml, resolve_site_config,
 };
@@ -221,19 +224,55 @@ fn site_origin_sitemap_and_robots_enforce_production_rules() {
 #[test]
 fn prerender_generates_static_seo_shells_for_all_routes() {
     let out_dir = temp_test_dir("prerender");
+    let _ = std::fs::remove_dir_all(&out_dir);
+    std::fs::create_dir_all(&out_dir).unwrap();
     let routes = prerender_routes();
-    assert_eq!(routes.len(), 15);
+    assert_eq!(routes.len(), 33);
     let written =
         write_prerendered_shells(&out_dir).expect("write_prerendered_shells should succeed");
-    assert_eq!(written.len(), 25);
+    assert_eq!(written.len(), 43);
+
     let index_html = std::fs::read_to_string(out_dir.join("index.html")).unwrap();
     assert!(index_html.contains("ASISH OLIVER M"));
     assert!(index_html.contains("/og-image.png"));
-    assert!(
-        out_dir
-            .join("projects/live-f1-intelligence/index.html")
-            .exists()
-    );
+    assert!(index_html.contains("7 INTERACTIVE FACILITIES"));
+
+    for rel in [
+        "work/index.html",
+        "work/live-f1-intelligence/index.html",
+        "work/racewise/index.html",
+        "projects/index.html",
+        "projects/live-f1-intelligence/index.html",
+        "projects/racewise/index.html",
+        "about/index.html",
+        "contact/index.html",
+        "observatory/index.html",
+        "handoff/index.html",
+        "handoff/ownership/index.html",
+        "profile/index.html",
+        "summary/index.html",
+        "visit/index.html",
+        "engineering/index.html",
+    ] {
+        assert!(out_dir.join(rel).exists(), "missing prerendered file {rel}");
+    }
+
+    let about_html = std::fs::read_to_string(out_dir.join("about/index.html")).unwrap();
+    assert!(about_html.contains("trigger all 7 facilities"));
+    let work_html = std::fs::read_to_string(out_dir.join("work/index.html")).unwrap();
+    assert!(work_html.contains("CANONICAL REPOSITORIES"));
+    assert!(work_html.contains("9 ENGINEERING SYSTEMS"));
+    let profile_html = std::fs::read_to_string(out_dir.join("profile/index.html")).unwrap();
+    assert!(profile_html.contains("SEVEN ENGINEERING FACILITIES"));
+    let contact_html = std::fs::read_to_string(out_dir.join("contact/index.html")).unwrap();
+    assert!(contact_html.contains("mailto:dreamteamoliver@gmail.com"));
+    assert!(contact_html.contains("linkedin.com/in/asish-oliver"));
+    let obs_html = std::fs::read_to_string(out_dir.join("observatory/index.html")).unwrap();
+    assert!(obs_html.contains("STATIC SNAPSHOT"));
+    assert!(obs_html.contains("2026-11-13T09:00:00Z"));
+    let rec_html = std::fs::read_to_string(out_dir.join("_prerender/recruiter.html")).unwrap();
+    assert!(rec_html.contains("ALL 9 SYSTEMS"));
+    assert!(rec_html.contains("Expected 2029"));
 
     let not_found_html = std::fs::read_to_string(out_dir.join("404.html")).unwrap();
     assert!(not_found_html.contains("404"));
@@ -271,7 +310,7 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
     );
     assert!(
         !out_dir.join("world/index.html").exists(),
-        "world/index.html must not shadow /world -> /index.html SPA rewrite"
+        "world/index.html must not shadow /world -> /_prerender/world.html rewrite"
     );
     assert!(out_dir.join("_prerender/recruiter.html").exists());
     assert!(out_dir.join("_prerender/world.html").exists());
@@ -292,6 +331,8 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
     );
     assert!(rec_ai.contains("data-frontier-route=\"/recruiter?role=ai-ml\""));
     assert!(rec_swe.contains("data-frontier-route=\"/recruiter?role=software-engineering\""));
+    assert!(rec_ai.contains("ROLE-TARGETED RESUMES"));
+    assert!(rec_ai.contains("SELECTED LINK FOCUS"));
 
     for (track, expected_title) in [
         (
@@ -310,7 +351,157 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
             "dossier-{track}.html missing title {expected_title}"
         );
         assert!(html.contains(&format!("data-frontier-route=\"/dossier?track={track}\"")));
+        if track == "architect" {
+            assert!(html.contains("7 campus facilities"));
+        }
     }
 
+    let _ = std::fs::remove_dir_all(&out_dir);
+}
+
+#[test]
+fn prerender_preserves_trunk_shell_scripts_and_is_idempotent() {
+    let out_dir = temp_test_dir("prerender-trunk-shell");
+    let _ = std::fs::remove_dir_all(&out_dir);
+    std::fs::create_dir_all(&out_dir).unwrap();
+
+    let trunk_shell = r#"<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Original Trunk description" />
+    <title>Original Trunk Title</title>
+    <meta property="og:image" content="/og-image.png" />
+    <link rel="stylesheet" href="/generated-abc123.css" />
+    <script type="module">
+import init, * as bindings from '/frontier-web-deadbeef.js';
+await init({ module_or_path: '/frontier-web-cafebabe_bg.wasm' });
+    </script>
+    <link rel="preload" href="/frontier-web-cafebabe_bg.wasm" as="fetch" type="application/wasm">
+  </head>
+  <body class="bg-[#0e0e13]"></body>
+</html>
+"#;
+    std::fs::write(out_dir.join("index.html"), trunk_shell).unwrap();
+
+    let origin = Some("https://asish-engineering-world.vercel.app");
+    write_prerendered_shells_with_options(&out_dir, None, origin)
+        .expect("first prerender with Trunk shell should succeed");
+    // Second run must be idempotent without duplicating #prerender-shell or canonical tags.
+    write_prerendered_shells_with_options(&out_dir, None, origin)
+        .expect("second prerender with Trunk shell should succeed");
+
+    for (rel, route, expected_canonical) in [
+        (
+            "index.html",
+            "/",
+            "https://asish-engineering-world.vercel.app/",
+        ),
+        (
+            "work/index.html",
+            "/work",
+            "https://asish-engineering-world.vercel.app/work",
+        ),
+        (
+            "projects/live-f1-intelligence/index.html",
+            "/projects/live-f1-intelligence",
+            "https://asish-engineering-world.vercel.app/projects/live-f1-intelligence",
+        ),
+        (
+            "_prerender/recruiter-ai-ml.html",
+            "/recruiter?role=ai-ml",
+            "https://asish-engineering-world.vercel.app/recruiter?role=ai-ml",
+        ),
+        (
+            "_prerender/world.html",
+            "/world",
+            "https://asish-engineering-world.vercel.app/world",
+        ),
+    ] {
+        let html = std::fs::read_to_string(out_dir.join(rel)).unwrap();
+        assert!(
+            html.contains("/frontier-web-deadbeef.js"),
+            "{rel} lost Trunk JS module script"
+        );
+        assert!(
+            html.contains("/frontier-web-cafebabe_bg.wasm"),
+            "{rel} lost Trunk WASM preload/init"
+        );
+        assert!(
+            html.contains("/generated-abc123.css"),
+            "{rel} lost Trunk CSS stylesheet link"
+        );
+        assert_eq!(
+            html.matches("id=\"prerender-shell\"").count(),
+            1,
+            "{rel} must contain exactly one #prerender-shell"
+        );
+        assert_eq!(
+            html.matches("rel=\"canonical\"").count(),
+            1,
+            "{rel} must contain exactly one canonical link"
+        );
+        assert!(
+            html.contains(&format!("href=\"{expected_canonical}\"")),
+            "{rel} missing canonical {expected_canonical}"
+        );
+        assert!(
+            html.contains(&format!("data-frontier-route=\"{route}\"")),
+            "{rel} missing route marker {route}"
+        );
+        assert!(
+            !html.contains("Original Trunk Title"),
+            "{rel} failed to replace Trunk title"
+        );
+    }
+
+    let _ = std::fs::remove_dir_all(&out_dir);
+}
+
+#[test]
+fn build_all_cli_subcommand_writes_assets_seo_and_prerender_preserving_shell() {
+    let out_dir = temp_test_dir("build-all-cli");
+    let _ = std::fs::remove_dir_all(&out_dir);
+    std::fs::create_dir_all(&out_dir).unwrap();
+    let trunk_shell = "<!DOCTYPE html><html lang=\"en\"><head><title>Trunk</title><link rel=\"stylesheet\" href=\"/app.css\"/><script type=\"module\">import init from '/app.js';</script></head><body></body></html>";
+    std::fs::write(out_dir.join("index.html"), trunk_shell).unwrap();
+
+    let status = std::process::Command::new(env!("CARGO_BIN_EXE_frontier-tools"))
+        .args(["build-all", "--out-dir", out_dir.to_str().unwrap()])
+        .env("NODE_ENV", "production")
+        .env("VERCEL_ENV", "production")
+        .env("SITE_ORIGIN", "https://asish-engineering-world.vercel.app")
+        .status()
+        .expect("run frontier-tools build-all");
+    assert!(status.success(), "frontier-tools build-all must exit 0");
+
+    for rel in [
+        "Asish_Oliver_M_Resume.pdf",
+        "cursors/minecraft-arrow.png",
+        "og-image.png",
+        "sitemap.xml",
+        "robots.txt",
+        "resume.txt",
+        "resume/ai-ml.txt",
+        "resume/software-engineering.txt",
+        "work/index.html",
+        "work/racewise/index.html",
+        "projects/live-f1-intelligence/index.html",
+        "about/index.html",
+        "contact/index.html",
+        "observatory/index.html",
+        "handoff/ownership/index.html",
+        "profile/index.html",
+        "summary/index.html",
+        "visit/index.html",
+        "engineering/index.html",
+        "_prerender/world.html",
+        "404.html",
+    ] {
+        assert!(out_dir.join(rel).exists(), "build-all missing {rel}");
+    }
+    let idx = std::fs::read_to_string(out_dir.join("index.html")).unwrap();
+    assert!(idx.contains("/app.js") && idx.contains("id=\"prerender-shell\""));
     let _ = std::fs::remove_dir_all(&out_dir);
 }

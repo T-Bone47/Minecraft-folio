@@ -279,13 +279,13 @@ pub fn ForgePage() -> impl IntoView {
                                     .iter()
                                     .enumerate()
                                     .map(|(i, n)| {
-                                        let x = 30.0 + ((i % 4) as f64) * 142.0;
-                                        let y = 30.0 + ((i / 4) as f64) * 86.0;
+                                        let x = 20.0 + ((i % 4) as f64) * 184.0;
+                                        let y = 26.0 + ((i / 4) as f64) * 92.0;
                                         (n.id.clone(), (x, y))
                                     })
                                     .collect();
                                 let rows = (bp.nodes.len().div_ceil(4)).max(1);
-                                let svg_h = (rows * 86 + 60).max(200);
+                                let svg_h = (rows * 92 + 52).max(210);
                                 let sel_id = selected_node_id.get();
 
                                 view! {
@@ -305,21 +305,21 @@ pub fn ForgePage() -> impl IntoView {
                                         </div>
 
                                         <div class="bg-[#0e1015] border border-[#2d333d] p-2">
-                                            <svg viewBox=format!("0 0 600 {svg_h}") class="w-full h-auto max-w-full block" role="img" aria-label="Systems Forge directed graph">
+                                            <svg viewBox=format!("0 0 760 {svg_h}") class="w-full h-auto max-w-full block" role="img" aria-label="Systems Forge directed graph">
                                                 <defs>
                                                     <marker id="forge-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                                                         <polygon points="0 0, 8 3, 0 6" fill="#22d3ee" />
                                                     </marker>
                                                 </defs>
                                                 {bp.edges.iter().map(|e| {
-                                                    let p1 = pos_map.get(&e.source_node_id).copied().unwrap_or((30.0, 30.0));
-                                                    let p2 = pos_map.get(&e.target_node_id).copied().unwrap_or((180.0, 30.0));
+                                                    let p1 = pos_map.get(&e.source_node_id).copied().unwrap_or((20.0, 26.0));
+                                                    let p2 = pos_map.get(&e.target_node_id).copied().unwrap_or((204.0, 26.0));
                                                     view! {
                                                         <line
-                                                            x1={format!("{:.1}", p1.0 + 116.0)}
-                                                            y1={format!("{:.1}", p1.1 + 24.0)}
+                                                            x1={format!("{:.1}", p1.0 + 156.0)}
+                                                            y1={format!("{:.1}", p1.1 + 28.0)}
                                                             x2={format!("{:.1}", p2.0)}
-                                                            y2={format!("{:.1}", p2.1 + 24.0)}
+                                                            y2={format!("{:.1}", p2.1 + 28.0)}
                                                             stroke="#22d3ee"
                                                             stroke-width="2"
                                                             marker-end="url(#forge-arrow)"
@@ -327,7 +327,7 @@ pub fn ForgePage() -> impl IntoView {
                                                     }
                                                 }).collect_view()}
                                                 {bp.nodes.iter().map(|n| {
-                                                    let pos = pos_map.get(&n.id).copied().unwrap_or((30.0, 30.0));
+                                                    let pos = pos_map.get(&n.id).copied().unwrap_or((20.0, 26.0));
                                                     let bdef = blocks.get(&n.block_type);
                                                     let cat = bdef.map(|b| b.category.as_str()).unwrap_or("other");
                                                     let stroke = if sel_id.as_deref() == Some(n.id.as_str()) {
@@ -336,15 +336,35 @@ pub fn ForgePage() -> impl IntoView {
                                                         category_color(cat)
                                                     };
                                                     let nid = n.id.clone();
-                                                    let label: String = bdef.map(|b| b.name.as_str()).unwrap_or(&n.block_type).chars().take(16).collect();
+                                                    let raw_name = bdef.map(|b| b.name.as_str()).unwrap_or(&n.block_type);
+                                                    let (line1, line2): (String, String) = if raw_name.chars().count() <= 22 {
+                                                        (raw_name.to_string(), String::new())
+                                                    } else {
+                                                        let mut l1 = String::new();
+                                                        let mut l2 = String::new();
+                                                        for word in raw_name.split_whitespace() {
+                                                            let next_len = if l1.is_empty() { word.len() } else { l1.len() + 1 + word.len() };
+                                                            if l2.is_empty() && next_len <= 22 {
+                                                                if !l1.is_empty() { l1.push(' '); }
+                                                                l1.push_str(word);
+                                                            } else {
+                                                                if !l2.is_empty() { l2.push(' '); }
+                                                                l2.push_str(word);
+                                                            }
+                                                        }
+                                                        (l1, l2.chars().take(24).collect())
+                                                    };
                                                     view! {
                                                         <g
                                                             class="cursor-pointer"
                                                             on:click=move |_| { let _ = selected_node_id.try_set(Some(nid.clone())); }
                                                         >
-                                                            <rect x={format!("{:.1}", pos.0)} y={format!("{:.1}", pos.1)} width="116" height="48" fill="#181c24" stroke={stroke} stroke-width="2" />
-                                                            <text x={format!("{:.1}", pos.0 + 6.0)} y={format!("{:.1}", pos.1 + 18.0)} fill="#f8fafc" font-size="9" font-family="monospace">{label}</text>
-                                                            <text x={format!("{:.1}", pos.0 + 6.0)} y={format!("{:.1}", pos.1 + 36.0)} fill="#94a3b8" font-size="8" font-family="monospace">{n.id.clone()}</text>
+                                                            <rect x={format!("{:.1}", pos.0)} y={format!("{:.1}", pos.1)} width="156" height="56" fill="#181c24" stroke={stroke} stroke-width="2" />
+                                                            <text x={format!("{:.1}", pos.0 + 7.0)} y={format!("{:.1}", pos.1 + 17.0)} fill="#f8fafc" font-size="9.5" font-family="monospace">{line1}</text>
+                                                            {(!line2.is_empty()).then(|| view! {
+                                                                <text x={format!("{:.1}", pos.0 + 7.0)} y={format!("{:.1}", pos.1 + 30.0)} fill="#e2e8f0" font-size="9.5" font-family="monospace">{line2}</text>
+                                                            })}
+                                                            <text x={format!("{:.1}", pos.0 + 7.0)} y={format!("{:.1}", pos.1 + 46.0)} fill="#94a3b8" font-size="8" font-family="monospace">{n.id.clone()}</text>
                                                         </g>
                                                     }
                                                 }).collect_view()}

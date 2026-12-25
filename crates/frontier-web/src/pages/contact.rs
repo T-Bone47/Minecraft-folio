@@ -397,7 +397,7 @@ pub fn ContactPage() -> impl IntoView {
                                 <div class="text-xs font-bold text-white mt-1 break-all">{default_email.clone()}</div>
                             </div>
                         </div>
-                        <a href=email_href class="mc-btn-emerald py-2.5 px-3 text-[10px] flex items-center justify-between">
+                        <a href=email_href class="mc-btn-emerald min-h-[44px] py-2.5 px-3 text-[10px] flex items-center justify-between">
                             <span>"SEND EMAIL"</span>
                             <IconChevronRight class="w-3.5 h-3.5" />
                         </a>
@@ -418,7 +418,7 @@ pub fn ContactPage() -> impl IntoView {
                                 <div class="text-xs font-bold text-white mt-1 break-all">"linkedin.com/in/asish-oliver-56b454324"</div>
                             </div>
                         </div>
-                        <a href=default_linkedin.clone() target="_blank" rel="noopener noreferrer" class="mc-btn-stone py-2.5 px-3 text-[10px] flex items-center justify-between !border-cyan-700 text-cyan-200">
+                        <a href=default_linkedin.clone() target="_blank" rel="noopener noreferrer" class="mc-btn-stone min-h-[44px] py-2.5 px-3 text-[10px] flex items-center justify-between !border-cyan-700 text-cyan-200">
                             <span>"CONNECT ON LINKEDIN"</span>
                             <IconArrowUpRight class="w-3.5 h-3.5" />
                         </a>
@@ -439,7 +439,7 @@ pub fn ContactPage() -> impl IntoView {
                                 <div class="text-xs font-bold text-white mt-1 break-all">"github.com/T-Bone47"</div>
                             </div>
                         </div>
-                        <a href=default_github target="_blank" rel="noopener noreferrer" class="mc-btn-stone py-2.5 px-3 text-[10px] flex items-center justify-between">
+                        <a href=default_github target="_blank" rel="noopener noreferrer" class="mc-btn-stone min-h-[44px] py-2.5 px-3 text-[10px] flex items-center justify-between">
                             <span>"INSPECT REPOSITORIES"</span>
                             <IconArrowUpRight class="w-3.5 h-3.5" />
                         </a>

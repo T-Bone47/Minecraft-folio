@@ -29,3 +29,6 @@ ts	id	event	commit	hash	note	result
 2026-12-25T05:21:12Z	forge-dag-cycle	mutate	2e7843b	00e39656c7cc751d	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/forge-dag-cycle.txt	killed 3 of 3
 2026-12-25T05:21:19Z	forge-dag-cycle	run	2e7843b	00e39656c7cc751d	exit 0, 13.4 s	holds
 2026-12-25T05:21:32Z	forge-dag-cycle	sync	2e7843b	00e39656c7cc751d	Fix Round 1: early-return on MAX_NODES/MAX_EDGES, explicit DUPLICATE_NODE_ID error, and Kahn comparison against in_degree.len(); re-verified 3/3 mutations killed.	holds
+2026-12-25T15:15:43Z	sourcecore-integrity	run	3ffd26e	50f8a23685120d66	exit 0, 19.5 s	holds
+2026-12-25T15:16:03Z	sourcecore-integrity	sync	3ffd26e	50f8a23685120d66	Verified adapter_digest() getter added in 854fdc7; sourcecore SHA-256 integrity, allowlist, and conformance invariants remain exhaustive	holds
+2026-12-25T15:21:10Z	sourcecore-integrity	mutate	3ffd26e	50f8a23685120d66	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/sourcecore-integrity.txt	killed 3 of 3

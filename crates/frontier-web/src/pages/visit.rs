@@ -66,6 +66,10 @@ impl TourStatus {
     }
 }
 
+fn format_tour_status(status: TourStatus, idx: usize, len: usize) -> String {
+    format!("{} · Stop {} of {len}", status.as_str(), (idx + 1).min(len))
+}
+
 #[component]
 pub fn VisitPage() -> impl IntoView {
     let tab = RwSignal::new(String::from("journey"));
@@ -510,7 +514,7 @@ pub fn VisitPage() -> impl IntoView {
                                         view! {
                                             <div class="mc-slot-box p-4 space-y-3 text-xs">
                                                 <p role="status" class="text-amber-300 font-pixel text-[10px]">
-                                                    {format!("{} · Stop {} of {len}", st.as_str().to_uppercase(), (idx + 1).min(len))}
+                                                    {format_tour_status(st, idx, len)}
                                                 </p>
                                                 <ol class="space-y-1 pl-4 list-decimal">
                                                     {route
@@ -591,5 +595,26 @@ pub fn VisitPage() -> impl IntoView {
 
             <PortfolioFooter />
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tour_status_label_uses_lowercase_parity() {
+        assert_eq!(
+            format_tour_status(TourStatus::Active, 0, 3),
+            "active · Stop 1 of 3"
+        );
+        assert_eq!(
+            format_tour_status(TourStatus::Paused, 0, 3),
+            "paused · Stop 1 of 3"
+        );
+        assert_eq!(
+            format_tour_status(TourStatus::Completed, 2, 3),
+            "completed · Stop 3 of 3"
+        );
     }
 }

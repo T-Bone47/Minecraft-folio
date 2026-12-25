@@ -1,0 +1,83 @@
+# Rust-Native Engineering Portfolio — Full E2E Verification Report
+
+**Date:** 2026-12-25  
+**Branch:** `100x/rust-native-portfolio`  
+**Base Commit (preserved untouched on `main`):** `0ac043a`  
+**Target:** Local production-parity preview of `dist/` via `scripts/serve-dist.mjs` (`startVercelStaticServer` honoring `vercel.json` redirects, query rewrites, headers, and `404.html`).
+
+---
+
+## 1. Release Build & Static Verification
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Formatting | `cargo fmt --all; cargo fmt --check` | **PASS** (exit 0) |
+| Lints | `cargo clippy --workspace --all-targets -- -D warnings` | **PASS** (0 warnings) |
+| Unit & integration tests | `cargo test --workspace` | **PASS** (**109/109** passed, 0 failed, 0 ignored) |
+| Release 3D WASM | `cargo build -p frontier-world --target wasm32-unknown-unknown --release --lib` + `wasm-bindgen --target web --no-typescript` + `wasm-opt -Oz --all-features` | **PASS** (`16,036,349 B` raw / `5,921,353 B` gz / `3,904,920 B` br) |
+| Release Web Shell | `trunk build --release` | **PASS** (`3,738,068 B` raw / `1,454,364 B` gz / `1,053,628 B` br) |
+| SEO / Assets / Prerender | `frontier-tools build-all --out-dir dist` (`SITE_ORIGIN=https://asish-engineering-world.vercel.app`, `NODE_ENV=production`, `VERCEL_ENV=production`) | **PASS** (9 systems, 7 facilities, 43 prerendered/resume files) |
+| Production route & asset check | `scripts/verify-production.mjs <local-url>` | **PASS** (`13/13` pages served, `12/12` assets served, `SYSTEMS = 9`) |
+| `100x verify` mutation ledger | `100x verify status` | **PASS** (`6/6 holds`: `content-integrity`, `site-origin`, `drive-kinematics`, `terrain-collision`, `sourcecore-integrity`, `forge-dag-cycle`) |
+| `100x text lint` (UI copy) | `100x text lint .100x/shots/final/texts.txt --profile ui` | **PASS** (slop `3.2/1k words` *light*, clarity `11.7/1k` *clear*, `937` words, `195` sentences, burstiness `1.44`) |
+
+Test breakdown (`cargo test --workspace`): `frontier-core` 34, `frontier-data` 7, `frontier-tools` 14, `frontier-wasm-bridge` 4, `frontier-web` 33, `frontier-world` 12, `minecraft-folio-api` 5 (**109 total**).
+
+---
+
+## 2. Behavioral Parity Defects Found & Fixed During Task 10
+
+Legacy browser QA scripts surfaced 3 real Rust behavioral parity defects. All 3 were fixed in Rust under strict TDD (RED test recorded before implementation, then GREEN) rather than loosening QA assertions:
+
+1. **`ReturnToSpawn` destination (`crates/frontier-world/src/bridge.rs`):**
+   - Previously returned to `depenetrate(0.0, 10.0, 0.38)` instead of the legacy Garage approach lane `[-12, 2.15, 4]`.
+   - Fixed to `frontier_core::terrain::depenetrate(-12.0, 4.0, 0.38)`. Verified by `return_to_spawn_places_player_on_garage_approach_lane` and `qa-controls-release.mjs` (walking north into Garage `Open The Drive`).
+2. **`CampusStations` proximity inside facilities (`crates/frontier-world/src/facilities.rs`):**
+   - Previously measured distance only to `fac.approach_position` (`[-12, 3.5]`, `radius = 7.0`), dropping `station_prompt` to `None` inside the Garage at `(-12.0, -4.4)`.
+   - Fixed by storing both `position` (`approach_position`) and `center` (`coordinates`), using `d_approach.min(d_center)` with `radius = 7.5`. Verified by `campus_stations_keep_garage_in_range_at_approach_and_interior`, `qa-release-audio.mjs`, `qa-controls-release.mjs`, and `qa-cockpit.mjs`.
+3. **`/visit` tour status lowercase parity (`crates/frontier-web/src/pages/visit.rs`):**
+   - Previously rendered `ACTIVE` / `PAUSED` / `COMPLETED` via `.to_uppercase()`, breaking legacy `VisitorJourney.tsx` / `qa-visitors.mjs` literal text assertions (`paused`, `completed`).
+   - Removed `.to_uppercase()` via `format_tour_status()`. Verified by `tour_status_label_uses_lowercase_parity` and `qa-visitors.mjs` (`5/5` personas).
+
+---
+
+## 3. Browser E2E & Legacy QA Suite Matrix
+
+All suites ran sequentially against the rebuilt `dist/` (`--mute-audio`, zero Chrome contention).
+
+| Script | GL Mode | Result | Duration | Notes |
+| --- | --- | --- | ---: | --- |
+| `scripts/e2e-all-routes-audit.mjs` | SW GL | **PASS (`36/36`)** | 76 s | 18 routes × Desktop `1440×900` + Mobile `390×844`; HTTP `200`, `0` overflow, `0` `#prerender-shell` duplicates, `0` errors. Screenshots saved only to `docs/screenshots/rust-migration/`. |
+| `scripts/qa-shell-a11y.mjs` | SW GL | **PASS (`16/16`)** | 33 s | Skip-link order, 5 voxel cursors, `@media print`, `aria-current`, CLI focus trap (25 tabs), mobile drawer Escape restore, `SecurityError` storage. |
+| `scripts/qa-part1-routes.mjs` | SW GL | **PASS (`11/11`)** | 90 s | 19 routes desktop + mobile, `?role=`, `?track=`, `?layer=`, `/work/does-not-exist`, `/contact` validation + 503 fallback, `/profile` modal, `/visit`. |
+| `scripts/qa-part2-routes.mjs` | SW GL | **PASS (`16/16`)** | 141 s | 46 routes desktop + mobile, SourceCore worker + SHA-256 gate + `sentinel-rules` refusal, `/forge` `CYCLE_DETECTED`, `/proofcast`, `/observatory`, `/roleforge`, `/handoff/ownership`. |
+| `scripts/qa-split-bundle-spike.mjs` | SW GL | **PASS (`6/6`)** | 53 s | `/` never fetches `frontier_world_bg.wasm`; `/world` fetches once; SPA `/world -> / -> /world` keeps WebGL2 canvas with 0 extra WASM fetches; load-failure recovery verified. |
+| `scripts/qa-task9-world-hud.mjs` | SW GL | **PASS (`15/15`)** | 524 s | Storage denial, `[B]` theme toggle, `ENTER`/XYZ/`V`, map freeze + return to spawn, driving + `0.36` audio gain, `ArrowRight`/`R`, autonomous 4-sector lap debrief + replay, 5 personas, `HIGH`/`MED`/`LOW`, `F3`, mobile touch + drag-to-look non-replay + 8 hotbar buttons, `#frontier-world-canvas` WebGL2 context loss -> 2D fallback, Director showcase 1..4 + 6-layer Inspector, `/avatar` Front/Side/Back + WebGL-off portrait fallback. |
+| `scripts/qa-release-routes.mjs` | SW GL | **PASS (`8/8`)** | 17 s | 4 routes × (`1280`, `390`), `0` overflow, `0` errors. Saved to `docs/rust-migration-non-gameplay-perf.json`. |
+| `scripts/qa-voxel-design.mjs` | SW GL | **PASS (`8` routes, `16` shots)** | 36 s | `0` errors across `1440`, `1280`, `1024`, `375`. Saved to `docs/rust-migration-voxel-qa.json`. |
+| `scripts/qa-visitors.mjs` | SW GL | **PASS (`14/14`)** | 970 s | All 5 direct journeys (pause/resume/complete/cancel), all project depths, architecture trace, mobile reduced motion, all 5 physical tours (`Quick travel`/`Confirm visit`/`Tour complete`), 0 exceptions. |
+| `scripts/qa-release-audio.mjs` | SW GL | **PASS (`3/3`)** | 155 s | Storage denial, 123 bounded Web Audio gain targets (`min: 0.01`, `max: 0.45`, includes `0.36`), `/avatar` WebGL-off canonical portrait fallback. |
+| `scripts/qa-cockpit.mjs` | HW GL | **PASS (`10/10`)** | 102 s | Full real-time keyboard-event-driven 4-gate lap (`1,378` frames / `23.04 s` = `~59.8 FPS`), 4 sector rows, replay play/pause, 0 errors. *(Under SW GL, timed out reaching `z < -4` within `30 s`.)* |
+| `scripts/qa-chrome-performance.mjs` | HW GL | **PASS** | 91 s | `LOW 17.30 ms` / `MED 19.26 ms` / `HIGH 20.16 ms`, `0` long frames, JS heap `6.71–7.16 MB`. *(Under SW GL, `900` frames hit Puppeteer's `300 s` `protocolTimeout`.)* |
+| `scripts/qa-controls-release.mjs` | HW GL | **10/11 PASS (1 DOM selector mismatch)** | 115 s | Passed V, pointer lock, map freeze + return to spawn, jump, driving + cockpit + reset, exit car, HIGH/MED/LOW, reload, mobile touch move, mobile driving + cockpit. Check #11 called `[...querySelectorAll('canvas')].find(c => c.getContext('webgl2'))`, which hit an unclaimed `<canvas id="">` from `ambient.rs` earlier in DOM order (`{ id: '', hasGl: true, isLost: true }`), leaving `#frontier-world-canvas` healthy. `qa-task9-world-hud.mjs` targets `#frontier-world-canvas` explicitly and **PASSES** context loss -> 2D fallback. *(Under SW GL, timed out waiting for `y > 2.3` within `10 s` even though failure capture showed `y = 3.1`.)* |
+| `scripts/qa-avatar.mjs` | SW GL & HW GL | **TIMEOUT on `networkidle2` (script-level)** | 33 s / 37 s | All HTTP requests (including `frontier_world_bg.wasm`) complete HTTP `200` within `1.08 s`, verified via diagnostic probe, but Bevy's startup loop prevents Chromium's `networkidle2` heuristic from settling within `30 s`. `/avatar` itself is fully verified via `domcontentloaded` in `qa-task9-world-hud.mjs` and `qa-release-audio.mjs`. |
+
+*(Note: legacy QA scripts were intentionally left unmodified so behavioral gaps and selector/wait-mode interactions are surfaced honestly rather than hidden.)*
+
+---
+
+## 4. Responsive Matrix (`100x shots`) & Visual Review
+
+- **Pre-rebuild `100x shots --label final --matrix all-rotate --resize-test`** (`.100x/shots/final/matrix.json`, `.100x/shots/final/contact-sheet.png`): **16/16 captures, `0 broken`, `0 overflow`, `0 brokenImages`, `0 clipped`** across `280×653` through `3440×1440` plus no-reload rotate. (`100x shots` requires Playwright via `100x browsers`, which is not installed in this environment; home page `/` layout/UI did not change during the 3 behavioral parity fixes.)
+- **Post-rebuild Puppeteer 16-viewport sweep** on freshly rebuilt `dist/` (`fold-narrow 280×653` through `ultrawide 3440×1440` + `phone-rotated-no-reload 844×390`): **`16/16` viewports, `0` broken (`0` overflow, `0` broken images, `0` duplicate `#prerender-shell`, `0` page errors).**
+- **Direct visual inspection (`read_file`):**
+  - `docs/screenshots/rust-migration/home-desktop.png` & `home-mobile.png`: crisp pixel typography, balanced hero + Playable Engineering panel, clean CTA stacking, `0` clipping.
+  - `docs/screenshots/rust-migration/recruiter-desktop.png`: clean dossier framing, clear status cards, legible links and PDF/ATS buttons.
+  - `docs/screenshots/rust-migration/forge-desktop.png`: clear SVG directed-graph canvas, readable block palette, aligned toolbar.
+  - `docs/screenshots/rust-migration/observatory-desktop.png`: clear static snapshot provenance, enriched incident cards (`repo · date`, `Cause:`, `Fix:`, `VERIFIED · 18M`).
+  - `docs/screenshots/rust-migration/contact-desktop.png`: balanced 3-card direct uplink row with uniform `>= 44px` buttons.
+  - `.100x/shots/task-9-world-hud.png`, `task-9-cockpit.png`, `task-9-avatar.png`: sharp Bevy WebGL2 campus garage + voxel F1 car + NPCs, cockpit halo/dash/track view with live ghost delta, and real-time Race Engineer avatar rig.
+  - **Honest minor visual observations (non-blocking):**
+    1. At `phone-land-sm (667×375)` in `.100x/shots/final/contact-sheet.png`, the fixed bottom-right `> CLI SHELL [~]` button overlaps the trailing word of the hero description.
+    2. At initial `/world` spawn `(-12.0, 2.1, 7.2)` before pressing `Return to spawn`, the prompt displays `[E] ENTER TEAM OPERATIONS HQ` because `operations.approachPosition` is `(-12, 0, 7.5)` (`0.3 m` away vs Garage `[-12, 3.5]`). Calling `Return to spawn` moves the player to `(-12.0, 4.0)`, focusing Garage (`0.5 m` away).
+    3. On `/world`, an unclaimed `<canvas id="">` from `ambient.rs` exists ahead of `#frontier-world-canvas` in DOM order, which confuses `qa-controls-release.mjs`'s first-canvas query.
