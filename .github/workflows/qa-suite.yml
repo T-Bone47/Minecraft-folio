@@ -52,7 +52,10 @@ jobs:
         run: |
           echo "QA_BROWSER_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
           google-chrome --version
-          mkdir -p qa-results docs/screenshots/rust-migration
+          mkdir -p qa-results docs/screenshots/rust-migration .100x/shots
+          rm -f docs/rust-migration-*.json docs/*-results.json docs/voxel-qa-report.json
+          rm -f docs/screenshots/*.png docs/screenshots/rust-migration/*.png
+          rm -f .100x/shots/task-5-*.png .100x/shots/task-9-*.png .100x/shots/task-9-results.json
       - name: Start dist static preview server
         shell: bash
         run: |
@@ -92,5 +95,10 @@ jobs:
           if-no-files-found: warn
           path: |
             qa-results/server.log
+            docs/*-results.json
+            docs/voxel-qa-report.json
             docs/rust-migration-*.json
-            docs/screenshots/rust-migration/*.png
+            docs/screenshots/**/*.png
+            .100x/shots/task-5-*.png
+            .100x/shots/task-9-*.png
+            .100x/shots/task-9-results.json

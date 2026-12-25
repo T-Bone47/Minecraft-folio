@@ -56,8 +56,8 @@ Legacy `app/` contained `75` files (`68` route/metadata/OG/layout handlers). In 
 | `/contact` mail relay + `503` honest fallback | Parity | `api/contact.rs` uses `vercel_runtime`. Local `serve-dist.mjs` mocks the honest `503` fallback. |
 | `/world` 3D campus, 7 facilities, NPCs, drone tour | Parity | Bevy 0.20.1 + Rapier3D 0.37.0 WebGL2. `ReturnToSpawn` (`-12.0, 4.0`) and `CampusStations` range (`7.5 m`) fixed in Task 10. |
 | F1 car driving, cockpit, 4-gate lap, ghost replay | Parity | `qa-cockpit.mjs` (HW GL) completed full 4-gate lap (`1,378` frames / `23.04 s` = `~59.8 FPS`). |
-| Procedural Web Audio & mute/volume bounds | Parity | `qa-release-audio.mjs` verified `123` bounded targets (`0.01..=0.45`, includes `0.36`). |
-| WebGL2 unavailable / context-loss 2D fallback | Parity | Ambient canvases removed on `/world` and `/avatar`. `qa-controls-release.mjs` (HW GL) passes `11/11`. |
+| Procedural Web Audio & mute/volume bounds | Parity | `qa-release-audio.mjs` verified `90` bounded targets (`0.01..=0.45`, includes `0.36`). |
+| WebGL2 unavailable / context-loss 2D fallback | Parity | Ambient canvases removed on `/world` and `/avatar`. Post-retirement `qa-controls-release.mjs` (HW GL) passes `11/11`. |
 | Accessibility (skip link, focus trap, Escape restore, print) | Parity | `qa-shell-a11y.mjs` passes `16/16`. |
 | SourceCore Python execution (`racemind-undercut`, `livef1-dedup`) | Parity (external Pyodide CDN) | Runs CPython `3.13` via Pyodide `v0.28.3` in a minimal Web Worker. Requires CDN access on live run. |
 

@@ -80,11 +80,11 @@ node scripts/qa-chrome-performance.mjs
 
 ---
 
-## 4. Vercel configuration and CI lockfile note
+## 4. Vercel configuration and CI lockfile
 
 - `vercel.json` sets `"framework": null`, `"outputDirectory": "dist"`, and a `"buildCommand"` guard that fails immediately if `dist/index.html` is absent.
 - `.vercelignore` excludes `.git/`, `.next/`, `node_modules/`, `target/`, `crates/*/target/`, `.100x/`, `.superpowers/`, `.vercel/`, local logs, and unused media while keeping `dist/`, `Cargo.toml`, `Cargo.lock`, `crates/`, and `api/` uploadable.
-- **`package-lock.json` note:** Dependency pruning in `package.json` skipped network `npm install`. Before running `npm ci` in GitHub Actions (`.github/workflows/release-validation.yml`, `.github/workflows/qa-suite.yml`), regenerate the lockfile once with `npm install --package-lock-only` and commit it.
+- `package-lock.json` matches the pruned `package.json` (`npm install --package-lock-only --prefer-offline`, checked with `npm ci --dry-run`), so GitHub Actions `npm ci` runs cleanly in `.github/workflows/release-validation.yml` and `.github/workflows/qa-suite.yml`.
 
 ---
 
