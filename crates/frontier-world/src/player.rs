@@ -53,6 +53,24 @@ pub fn lerp_angle(from: f32, to: f32, alpha: f32) -> f32 {
     from + shortest_angle_delta(from, to) * alpha.clamp(0.0, 1.0)
 }
 
+/// Applies `Update`-rate mouse look directly to both `yaw` and `prev_yaw` so
+/// `FixedUpdate` `overstep_fraction()` interpolation only smooths `FixedUpdate`
+/// `touch.look_x` deltas while preserving immediate horizontal mouse response.
+pub fn apply_mouse_look(state: &mut WorldStateResource, delta_x: f32, delta_y: f32) {
+    let yaw_delta = delta_x * 0.0032;
+    state.yaw -= yaw_delta;
+    state.prev_yaw -= yaw_delta;
+    let max_p = match state.perspective {
+        PerspectiveMode::FirstPerson => 82.0_f32.to_radians(),
+        PerspectiveMode::ThirdPerson => 65.0_f32.to_radians(),
+    };
+    let min_p = match state.perspective {
+        PerspectiveMode::FirstPerson => -82.0_f32.to_radians(),
+        PerspectiveMode::ThirdPerson => -35.0_f32.to_radians(),
+    };
+    state.pitch = (state.pitch - delta_y * 0.0032).clamp(min_p, max_p);
+}
+
 pub fn step_player_locomotion(
     state: &mut WorldStateResource,
     dt: f64,
@@ -176,16 +194,27 @@ pub fn step_player_locomotion(
     sfx
 }
 
+pub fn apply_restored_player_pose(
+    state: &mut WorldStateResource,
+    x: f64,
+    z: f64,
+    yaw: f32,
+    pitch: f32,
+) {
+    let freed = depenetrate(x, z, PLAYER_RADIUS);
+    let gy = get_terrain_surface_y(freed.x, freed.z);
+    state.player_x = freed.x;
+    state.player_y = gy;
+    state.player_z = freed.z;
+    state.yaw = yaw;
+    state.pitch = pitch;
+    state.avatar_yaw = yaw + std::f32::consts::PI;
+    state.snapshot_prev_player();
+}
+
 pub fn restore_player_from_session(state: &mut WorldStateResource) {
     if let Some((x, _y, z, yaw, pitch)) = crate::bridge::wasm_bridge::load_player_session() {
-        let freed = depenetrate(x, z, PLAYER_RADIUS);
-        let gy = get_terrain_surface_y(freed.x, freed.z);
-        state.player_x = freed.x;
-        state.player_y = gy;
-        state.player_z = freed.z;
-        state.yaw = yaw;
-        state.pitch = pitch;
-        state.avatar_yaw = yaw + std::f32::consts::PI;
+        apply_restored_player_pose(state, x, z, yaw, pitch);
     }
 }
 

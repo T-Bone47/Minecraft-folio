@@ -17,7 +17,10 @@ use frontier_world::facilities::{
     CampusFacilityMarker, collider_segments_from_box, facility_collider_specs,
 };
 use frontier_world::npc::NpcWorkforceState;
-use frontier_world::player::{lerp_angle, shortest_angle_delta};
+use frontier_world::player::{
+    MoveInput, apply_mouse_look, apply_restored_player_pose, lerp_angle, shortest_angle_delta,
+    step_player_locomotion,
+};
 use frontier_world::raycast::raycast_terrain_block;
 use frontier_world::terrain::build_terrain_chunks;
 use frontier_world::textures::{
@@ -384,4 +387,31 @@ fn shortest_angle_interpolation_wraps_smoothly_and_blocks_flush_state() {
     app.update();
     let mode = app.world().resource::<WorldStateResource>().mode;
     assert_eq!(mode, WorldAppMode::Inspect);
+}
+
+#[test]
+fn mouse_look_stays_immediate_and_teleports_snapshot_prev_state() {
+    // 1. Mouse delta.x updates prev_yaw and yaw together so alpha=0.0 shows 100% immediate turn,
+    // while FixedUpdate touch.look_x updates only yaw so it interpolates smoothly from 0.0 -> 1.0.
+    let mut state = WorldStateResource::new(WorldAppMode::Explore, QualityTier::Medium);
+    apply_mouse_look(&mut state, 100.0, 0.0);
+    let expected_mouse_yaw = -0.32_f32;
+    assert!((state.yaw - expected_mouse_yaw).abs() < 1e-6);
+    assert!((state.prev_yaw - expected_mouse_yaw).abs() < 1e-6);
+    assert!((lerp_angle(state.prev_yaw, state.yaw, 0.0) - expected_mouse_yaw).abs() < 1e-6);
+
+    state.snapshot_prev_player();
+    state.touch.look_x = 0.2;
+    step_player_locomotion(&mut state, FIXED_DT, MoveInput::default());
+    assert!((lerp_angle(state.prev_yaw, state.yaw, 0.0) - expected_mouse_yaw).abs() < 1e-6);
+    assert!((lerp_angle(state.prev_yaw, state.yaw, 0.5) - (expected_mouse_yaw - 0.1)).abs() < 1e-5);
+    assert!((lerp_angle(state.prev_yaw, state.yaw, 1.0) - (expected_mouse_yaw - 0.2)).abs() < 1e-5);
+
+    // 2. Restoring player pose snapshots prev_* == curr_* immediately (zero interpolation smear).
+    apply_restored_player_pose(&mut state, 4.0, 10.0, 1.25, 0.15);
+    assert_eq!(state.prev_player_x, state.player_x);
+    assert_eq!(state.prev_player_y, state.player_y);
+    assert_eq!(state.prev_player_z, state.player_z);
+    assert_eq!(state.prev_yaw, state.yaw);
+    assert_eq!(state.prev_avatar_yaw, state.avatar_yaw);
 }

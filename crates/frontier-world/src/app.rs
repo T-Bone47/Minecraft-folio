@@ -21,7 +21,7 @@ use crate::npc::{
     NpcWorkforceState, apply_npc_transforms_system, spawn_campus_npcs, step_npcs_fixed,
 };
 use crate::player::{
-    EYE_HEIGHT, MoveInput, PlayerAnimState, PlayerAvatarMarker, lerp_angle,
+    EYE_HEIGHT, MoveInput, PlayerAnimState, PlayerAvatarMarker, apply_mouse_look, lerp_angle,
     resolve_third_person_camera, restore_player_from_session, step_player_locomotion,
     update_player_avatar_pose,
 };
@@ -781,16 +781,7 @@ fn handle_mouse_orbit_and_look(
             || buttons.pressed(MouseButton::Left)
             || buttons.pressed(MouseButton::Right)
         {
-            state.yaw -= delta.x * 0.0032;
-            let max_p = match state.perspective {
-                PerspectiveMode::FirstPerson => 82.0_f32.to_radians(),
-                PerspectiveMode::ThirdPerson => 65.0_f32.to_radians(),
-            };
-            let min_p = match state.perspective {
-                PerspectiveMode::FirstPerson => -82.0_f32.to_radians(),
-                PerspectiveMode::ThirdPerson => -35.0_f32.to_radians(),
-            };
-            state.pitch = (state.pitch - delta.y * 0.0032).clamp(min_p, max_p);
+            apply_mouse_look(&mut state, delta.x, delta.y);
         }
         if scroll.abs() > 0.01 && state.perspective == PerspectiveMode::ThirdPerson {
             state.third_person_dist = (state.third_person_dist - scroll * 0.25).clamp(1.5, 7.0);
@@ -825,6 +816,7 @@ fn fixed_simulation_step(
             state.player_x = 0.0;
             state.player_z = 5.0;
             state.player_y = frontier_core::terrain::get_terrain_surface_y(0.0, 5.0);
+            state.snapshot_prev_player();
         }
     } else if drive.active && !state.gameplay_blocked {
         let forward = pressed(KeyCode::KeyW) || pressed(KeyCode::ArrowUp) || state.touch.forward;
@@ -863,6 +855,7 @@ fn fixed_simulation_step(
             state.player_x = freed.x;
             state.player_z = freed.z;
             state.player_y = frontier_core::terrain::get_terrain_surface_y(freed.x, freed.z);
+            state.snapshot_prev_player();
             drive.stop();
             audio.stop_driving();
             state.mode = WorldAppMode::Explore;
