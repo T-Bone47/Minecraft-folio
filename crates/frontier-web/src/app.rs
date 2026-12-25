@@ -1,7 +1,6 @@
 use crate::components::ambient::{CursorTelemetryFX, MinecraftAtmosphere};
 use crate::components::cli_modal::GlobalQuakeTerminal;
-use crate::components::nav::render_static_for_path;
-use crate::router::{FrontierRoutes, HomePageBody};
+use crate::router::FrontierRoutes;
 use crate::state::provide_app_state;
 use leptos::prelude::*;
 use leptos_router::components::Router;
@@ -34,18 +33,4 @@ pub fn App() -> impl IntoView {
             </div>
         </Router>
     }
-}
-
-/// Renders a static shell HTML snapshot matching `<App />` element ordering for host tests.
-pub fn render_shell_contract_html(path: &str) -> String {
-    let nav_html = render_static_for_path(path);
-    Owner::new().with(|| {
-        provide_app_state();
-        let skip = view! { <SkipLink /> }.to_html();
-        let ambient = r#"<div data-ambient="minecraft-atmosphere" aria-hidden="true"></div>"#;
-        let cursor = r#"<canvas data-ambient="cursor-telemetry-fx" aria-hidden="true"></canvas>"#;
-        let cli_pill = r#"<button id="cli-trigger-btn" type="button" aria-expanded="false">CLI SHELL [~]</button>"#;
-        let home_body = view! { <HomePageBody /> }.to_html();
-        format!("{skip}{ambient}{cursor}{cli_pill}<div class=\"relative z-10 min-h-screen\"><div class=\"min-h-screen flex flex-col\">{nav_html}{home_body}</div></div>")
-    })
 }

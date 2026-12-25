@@ -406,33 +406,83 @@ pub fn VoxelModal(
     } else {
         max_width
     };
+    let dialog_ref = NodeRef::<leptos::html::Div>::new();
+
+    #[cfg(target_arch = "wasm32")]
+    let saved_opener = StoredValue::new_local(None::<web_sys::HtmlElement>);
+
+    let close_modal = move || {
+        let _ = is_open.try_set(false);
+        #[cfg(target_arch = "wasm32")]
+        {
+            if let Some(opener) = saved_opener.try_update_value(|slot| slot.take()).flatten() {
+                crate::components::focus::focus_element_after_frame(Some(opener));
+            }
+        }
+    };
 
     #[cfg(target_arch = "wasm32")]
     {
-        let _handle = window_event_listener(leptos::ev::keydown, move |e| {
-            if e.key() == "Escape" && is_open.try_get_untracked().unwrap_or(false) {
-                is_open.set(false);
+        Effect::new(move |prev_open: Option<bool>| {
+            let now_open = is_open.get();
+            if now_open && prev_open != Some(true) {
+                let opener = crate::components::focus::capture_active_element();
+                let _ = saved_opener.try_set_value(opener);
+                crate::components::focus::focus_first_after_frame(dialog_ref);
+            } else if !now_open
+                && prev_open == Some(true)
+                && let Some(opener) = saved_opener.try_update_value(|slot| slot.take()).flatten()
+            {
+                crate::components::focus::focus_element_after_frame(Some(opener));
+            }
+            now_open
+        });
+
+        let _trap_handle = window_event_listener(leptos::ev::keydown, move |e| {
+            if !is_open.try_get_untracked().unwrap_or(false) {
+                return;
+            }
+            if let Some(dialog) = dialog_ref.try_get_untracked().flatten() {
+                crate::components::focus::trap_tab_within_dialog(&e, &dialog);
             }
         });
     }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = &dialog_ref;
+
+    let on_dialog_keydown = move |e: web_sys::KeyboardEvent| {
+        if e.key() == "Escape" {
+            e.prevent_default();
+            e.stop_propagation();
+            close_modal();
+        }
+    };
 
     let title_for_bar = title.clone();
     view! {
         <Show when=move || is_open.get()>
             <div
+                node_ref=dialog_ref
                 role="dialog"
                 aria-modal="true"
                 aria-label=title.clone()
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+                on:keydown=on_dialog_keydown
+                class="fixed inset-0 z-50 flex items-center justify-center p-4"
             >
-                <div class=format!("w-full {width_class} voxel-panel-iron border-3 border-[#667285] max-h-[90vh] flex flex-col shadow-2xl")>
+                <div
+                    data-testid="voxel-modal-backdrop"
+                    class="fixed inset-0 bg-black/85 backdrop-blur-sm"
+                    on:click=move |_| close_modal()
+                ></div>
+                <div class=format!("relative z-10 w-full {width_class} voxel-panel-iron border-3 border-[#667285] max-h-[90vh] flex flex-col shadow-2xl")>
                     <div class="voxel-titlebar bg-[#222730] border-b-2 border-[#15171d] shrink-0">
                         <span class="font-pixel text-xs text-white uppercase tracking-wider">
                             {title_for_bar.clone()}
                         </span>
                         <button
                             type="button"
-                            on:click=move |_| is_open.set(false)
+                            on:click=move |_| close_modal()
                             aria-label="Close dialog"
                             class="p-1 hover:bg-[#343b48] border border-transparent hover:border-zinc-500 text-zinc-300 hover:text-white transition-colors"
                         >

@@ -227,27 +227,11 @@ fn link_is_active(current: &str, href: &str) -> bool {
     current == href || (href != "/" && current.starts_with(href))
 }
 
-#[cfg(target_arch = "wasm32")]
-fn focus_button(node_ref: NodeRef<html::Button>) {
-    if let Some(btn) = node_ref.try_get_untracked().flatten() {
-        let _ = btn.focus();
-    }
-}
-
 #[component]
 pub fn PortfolioNav() -> impl IntoView {
     let location = use_location();
     let pathname = Memo::new(move |_| location.pathname.get());
     view! { <PortfolioNavView current_path=pathname /> }
-}
-
-/// Renders static nav HTML for a specific route path in host contract tests.
-pub fn render_static_for_path(path: &str) -> String {
-    let path_owned = path.to_string();
-    Owner::new().with(|| {
-        let pathname = Memo::new(move |_| path_owned.clone());
-        view! { <PortfolioNavView current_path=pathname /> }.to_html()
-    })
 }
 
 #[component]
@@ -260,23 +244,24 @@ fn PortfolioNavView(current_path: Memo<String>) -> impl IntoView {
 
     #[cfg(target_arch = "wasm32")]
     {
+        use crate::components::focus;
         use wasm_bindgen::JsCast;
 
         let _keydown_handle = window_event_listener(leptos::ev::keydown, move |e| {
-            if e.key() == "Escape" {
-                if more_open.try_get_untracked().unwrap_or(false) {
-                    more_open.set(false);
-                    focus_button(more_btn_ref);
-                }
-                if mobile_open.try_get_untracked().unwrap_or(false) {
-                    mobile_open.set(false);
-                    focus_button(mobile_btn_ref);
-                }
+            if e.key() != "Escape" || e.default_prevented() || focus::has_open_modal_dialog() {
+                return;
+            }
+            if mobile_open.try_get_untracked().unwrap_or(false) {
+                mobile_open.set(false);
+                focus::focus_button_after_frame(mobile_btn_ref);
+            } else if more_open.try_get_untracked().unwrap_or(false) {
+                more_open.set(false);
+                focus::focus_button_after_frame(more_btn_ref);
             }
         });
 
         let _mousedown_handle = window_event_listener(leptos::ev::mousedown, move |e| {
-            if !more_open.try_get_untracked().unwrap_or(false) {
+            if !more_open.try_get_untracked().unwrap_or(false) || focus::has_open_modal_dialog() {
                 return;
             }
             if let Some(container) = more_ref.try_get_untracked().flatten() {

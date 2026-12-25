@@ -22,9 +22,11 @@
   --accent-cyan: var(--chrome-silver);
 }
 
-body {
-  background-color: var(--chrome-carbon) !important;
-  color: var(--chrome-white);
+@media screen {
+  body {
+    background-color: var(--chrome-carbon) !important;
+    color: var(--chrome-white);
+  }
 }
 
 .technical-grid-bg {
@@ -291,5 +293,15 @@ input.cli-prompt-input:focus-visible {
 @media (max-width: 640px) {
   .world-stage {
     height: 360px;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
   }
 }

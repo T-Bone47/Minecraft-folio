@@ -1,9 +1,13 @@
+#[cfg(target_arch = "wasm32")]
+use crate::components::focus;
 use crate::components::voxel_ui::{IconSend, IconTerminal, IconTrash};
 use crate::state::AppState;
 use frontier_core::cli::{autocomplete_cli, execute_cli_command};
 use leptos::html;
 use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
+
+pub use crate::components::focus::{TabTrapDecision, decide_focus_trap_tab};
 
 /// Returns `true` when `key` toggles the Quake CLI overlay outside text inputs.
 pub fn is_cli_toggle_key(key: &str, is_input_target: bool) -> bool {
@@ -32,31 +36,6 @@ pub fn decide_cli_tab(input: &str, shift_key: bool) -> TabAction {
         0 => TabAction::PassThrough,
         1 => TabAction::Complete(format!("{} ", matches[0])),
         _ => TabAction::ShowMatches(matches),
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum TabTrapDecision {
-    Block,
-    FocusIndex(usize),
-    AllowDefault,
-}
-
-/// Computes the next focus target when `Tab` / `Shift+Tab` fires inside the modal dialog.
-pub fn decide_focus_trap_tab(
-    focusable_count: usize,
-    active_index: Option<usize>,
-    shift_key: bool,
-) -> TabTrapDecision {
-    if focusable_count == 0 {
-        return TabTrapDecision::Block;
-    }
-    let last = focusable_count - 1;
-    match active_index {
-        None => TabTrapDecision::FocusIndex(if shift_key { last } else { 0 }),
-        Some(0) if shift_key => TabTrapDecision::FocusIndex(last),
-        Some(idx) if !shift_key && idx == last => TabTrapDecision::FocusIndex(0),
-        Some(_) => TabTrapDecision::AllowDefault,
     }
 }
 
@@ -91,101 +70,12 @@ fn current_timestamp() -> String {
 }
 
 #[cfg(target_arch = "wasm32")]
-mod dom_focus {
-    use super::{TabTrapDecision, decide_focus_trap_tab};
-    use leptos::html;
-    use leptos::prelude::*;
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen::closure::Closure;
-
-    const FOCUSABLE_SELECTOR: &str = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
-
-    pub fn focus_after_frame_button(node_ref: NodeRef<html::Button>) {
-        if let Some(win) = web_sys::window() {
-            let cb = Closure::once_into_js(move || {
-                if let Some(el) = node_ref.try_get_untracked().flatten() {
-                    let _ = el.focus();
-                }
-            });
-            let _ = win.request_animation_frame(cb.as_ref().unchecked_ref());
-        }
+fn scroll_to_bottom(bottom_ref: NodeRef<html::Div>) {
+    if let Some(el) = bottom_ref.try_get_untracked().flatten() {
+        let opts = web_sys::ScrollIntoViewOptions::new();
+        opts.set_behavior(web_sys::ScrollBehavior::Smooth);
+        el.scroll_into_view_with_scroll_into_view_options(&opts);
     }
-
-    pub fn focus_after_frame_input(node_ref: NodeRef<html::Input>) {
-        if let Some(win) = web_sys::window() {
-            let cb = Closure::once_into_js(move || {
-                if let Some(el) = node_ref.try_get_untracked().flatten() {
-                    let _ = el.focus();
-                }
-            });
-            let _ = win.request_animation_frame(cb.as_ref().unchecked_ref());
-        }
-    }
-
-    pub fn is_text_input_target(target: Option<web_sys::EventTarget>) -> bool {
-        let Some(el) = target.and_then(|t| t.dyn_into::<web_sys::HtmlElement>().ok()) else {
-            return false;
-        };
-        let tag = el.tag_name();
-        tag == "INPUT" || tag == "TEXTAREA" || el.is_content_editable()
-    }
-
-    pub fn trap_tab_within_dialog(e: &web_sys::KeyboardEvent, dialog: &web_sys::HtmlElement) {
-        if e.key() != "Tab" || e.default_prevented() {
-            return;
-        }
-        let Ok(list) = dialog.query_selector_all(FOCUSABLE_SELECTOR) else {
-            return;
-        };
-
-        let mut focusables: Vec<web_sys::HtmlElement> = Vec::new();
-        for i in 0..list.length() {
-            if let Some(node) = list.item(i)
-                && let Ok(el) = node.dyn_into::<web_sys::HtmlElement>()
-            {
-                let rect = el.get_bounding_client_rect();
-                if rect.width() > 0.0 && rect.height() > 0.0 {
-                    focusables.push(el);
-                }
-            }
-        }
-
-        let active_el = web_sys::window()
-            .and_then(|w| w.document())
-            .and_then(|d| d.active_element());
-        let active_index = active_el.as_ref().and_then(|active| {
-            focusables
-                .iter()
-                .position(|el| el.is_same_node(Some(active)))
-        });
-
-        match decide_focus_trap_tab(focusables.len(), active_index, e.shift_key()) {
-            TabTrapDecision::Block => e.prevent_default(),
-            TabTrapDecision::FocusIndex(idx) => {
-                e.prevent_default();
-                if let Some(target) = focusables.get(idx) {
-                    let _ = target.focus();
-                }
-            }
-            TabTrapDecision::AllowDefault => {}
-        }
-    }
-
-    pub fn scroll_to_bottom(bottom_ref: NodeRef<html::Div>) {
-        if let Some(el) = bottom_ref.try_get_untracked().flatten() {
-            let opts = web_sys::ScrollIntoViewOptions::new();
-            opts.set_behavior(web_sys::ScrollBehavior::Smooth);
-            el.scroll_into_view_with_scroll_into_view_options(&opts);
-        }
-    }
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-mod dom_focus {
-    use leptos::html;
-    use leptos::prelude::*;
-
-    pub fn focus_after_frame_button(_node_ref: NodeRef<html::Button>) {}
 }
 
 const QUICK_COMMANDS: [&str; 8] = [
@@ -238,12 +128,12 @@ pub fn TerminalWindow(
     {
         Effect::new(move |_| {
             let _len = lines.get().len();
-            dom_focus::scroll_to_bottom(bottom_ref);
+            scroll_to_bottom(bottom_ref);
         });
 
         if is_overlay {
             Effect::new(move |_| {
-                dom_focus::focus_after_frame_input(input_ref);
+                focus::focus_input_after_frame(input_ref);
             });
         }
     }
@@ -521,28 +411,39 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
     let navigate = use_navigate();
 
     let close_overlay = Callback::new(move |()| {
-        is_open.set(false);
-        dom_focus::focus_after_frame_button(trigger_ref);
+        let _ = is_open.try_set(false);
+        #[cfg(target_arch = "wasm32")]
+        focus::focus_button_after_frame(trigger_ref);
     });
 
     let handle_navigate = Callback::new(move |dest: String| {
         navigate(&dest, Default::default());
     });
 
+    let on_dialog_keydown = move |e: web_sys::KeyboardEvent| {
+        if e.key() == "Escape" {
+            e.prevent_default();
+            e.stop_propagation();
+            close_overlay.run(());
+        }
+    };
+
     #[cfg(target_arch = "wasm32")]
     {
         let _global_key = window_event_listener(leptos::ev::keydown, move |e| {
             let key = e.key();
-            let is_input = dom_focus::is_text_input_target(e.target());
+            let is_input = focus::is_text_input_target(e.target());
             let open_now = is_open.try_get_untracked().unwrap_or(false);
             if is_cli_toggle_key(&key, is_input) {
                 e.prevent_default();
                 if open_now {
                     close_overlay.run(());
                 } else {
-                    is_open.set(true);
+                    let _ = is_open.try_set(true);
                 }
             } else if key == "Escape" && open_now {
+                e.prevent_default();
+                e.stop_propagation();
                 close_overlay.run(());
             }
         });
@@ -552,7 +453,7 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
                 return;
             }
             if let Some(dialog) = dialog_ref.try_get_untracked().flatten() {
-                dom_focus::trap_tab_within_dialog(&e, &dialog);
+                focus::trap_tab_within_dialog(&e, &dialog);
             }
         });
     }
@@ -565,10 +466,10 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
                     node_ref=trigger_ref
                     type="button"
                     on:click=move |_| {
-                        if is_open.get_untracked() {
+                        if is_open.try_get_untracked().unwrap_or(false) {
                             close_overlay.run(());
                         } else {
-                            is_open.set(true);
+                            let _ = is_open.try_set(true);
                         }
                     }
                     class="px-3 py-1.5 flex items-center justify-center gap-2 font-pixel text-[10px] bg-[#171A20]/95 border-2 border-[#64C99B]/80 text-[#E8EBED] shadow-[0_4px_12px_rgba(0,0,0,0.85)] hover:bg-[#132920] hover:text-[#64C99B] transition-all hover:scale-105 active:scale-95"
@@ -595,6 +496,7 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
                     role="dialog"
                     aria-modal="true"
                     aria-label="Quake Engineering Shell"
+                    on:keydown=on_dialog_keydown
                     class="fixed inset-0 z-50 flex flex-col justify-start print:hidden"
                 >
                     <div
@@ -612,17 +514,4 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
             </Show>
         </>
     }
-}
-
-/// Renders an open CLI dialog markup snapshot for host accessibility contract tests.
-pub fn render_open_dialog_contract_html() -> String {
-    Owner::new().with(|| {
-        let close_cb = Callback::new(|()| {});
-        view! {
-            <div role="dialog" aria-modal="true" aria-label="Quake Engineering Shell">
-                <TerminalWindow is_overlay=false on_close=close_cb />
-            </div>
-        }
-        .to_html()
-    })
 }

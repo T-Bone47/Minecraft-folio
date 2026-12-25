@@ -206,7 +206,16 @@ fn router_covers_all_canonical_routes_and_static_precedence() {
 
 #[test]
 fn shell_markup_preserves_skip_link_order_aria_and_headings() {
-    let app_html = frontier_web::app::render_shell_contract_html("/");
+    use leptos::prelude::{ElementChild, Owner, RwSignal, Set, provide_context, view};
+    use leptos_router::components::Router;
+    use leptos_router::location::RequestUrl;
+
+    let app_html = Owner::new().with(|| {
+        provide_context(RequestUrl::new(
+            "https://asish-engineering-world.vercel.app/",
+        ));
+        view! { <frontier_web::app::App /> }.to_html()
+    });
     let skip_idx = app_html
         .find("href=\"#main-content\"")
         .expect("skip link missing");
@@ -236,11 +245,28 @@ fn shell_markup_preserves_skip_link_order_aria_and_headings() {
         "HomePage must not skip heading levels to h4"
     );
 
-    let work_nav_html = frontier_web::components::nav::render_static_for_path("/work");
-    assert!(work_nav_html.contains("href=\"/work\""));
-    assert!(work_nav_html.contains("aria-current=\"page\""));
+    let work_html = Owner::new().with(|| {
+        provide_context(RequestUrl::new(
+            "https://asish-engineering-world.vercel.app/work",
+        ));
+        view! { <frontier_web::app::App /> }.to_html()
+    });
+    assert!(work_html.contains("href=\"/work\""));
+    assert!(work_html.contains("aria-current=\"page\""));
 
-    let dialog_html = frontier_web::components::cli_modal::render_open_dialog_contract_html();
+    let dialog_html = Owner::new().with(|| {
+        provide_context(RequestUrl::new(
+            "https://asish-engineering-world.vercel.app/",
+        ));
+        let state = frontier_web::state::provide_app_state();
+        state.cli_open.set(true);
+        view! {
+            <Router>
+                <frontier_web::components::cli_modal::GlobalQuakeTerminal />
+            </Router>
+        }
+        .to_html()
+    });
     assert!(dialog_html.contains("role=\"dialog\""));
     assert!(dialog_html.contains("aria-modal=\"true\""));
     assert!(dialog_html.contains("aria-label=\"Engineering shell command input\""));
@@ -248,7 +274,21 @@ fn shell_markup_preserves_skip_link_order_aria_and_headings() {
     assert!(dialog_html.contains("role=\"log\""));
     assert!(dialog_html.contains("aria-live=\"polite\""));
 
-    let lamp_html = leptos::prelude::view! {
+    let modal_html = Owner::new().with(|| {
+        let open = RwSignal::new(true);
+        view! {
+            <frontier_web::components::voxel_ui::VoxelModal is_open=open title="Test Dialog">
+                <button type="button">"Inside action"</button>
+            </frontier_web::components::voxel_ui::VoxelModal>
+        }
+        .to_html()
+    });
+    assert!(modal_html.contains("role=\"dialog\""));
+    assert!(modal_html.contains("aria-modal=\"true\""));
+    assert!(modal_html.contains("data-testid=\"voxel-modal-backdrop\""));
+    assert!(modal_html.contains("aria-label=\"Close dialog\""));
+
+    let lamp_html = view! {
         <frontier_web::components::voxel_ui::VoxelStatusLamp tone=VoxelLampTone::Emerald label="OK" />
     }
     .to_html();
@@ -295,6 +335,18 @@ fn stylesheets_preserve_cursors_print_rules_and_chrome_tokens() {
             "chrome-era.css missing {var}: {val}"
         );
     }
+    assert!(
+        chrome.contains("@media screen"),
+        "chrome-era.css must scope dark body background to @media screen"
+    );
+    let print_idx = chrome
+        .rfind("@media print")
+        .expect("chrome-era.css must declare @media print override");
+    let print_block = &chrome[print_idx..];
+    assert!(
+        print_block.contains("#ffffff !important") && print_block.contains("#111827 !important"),
+        "chrome-era.css @media print must enforce white background and dark text"
+    );
 
     let input = fs::read_to_string(style_dir.join("tailwind-input.css")).unwrap();
     assert!(input.contains("@import \"tailwindcss\" source(none);"));

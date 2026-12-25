@@ -157,6 +157,33 @@ try {
   assert.equal(firstFocusable.href, '#main-content', `Expected skip link href="#main-content", got ${JSON.stringify(firstFocusable)}`);
   console.log('PASS skip-link #main-content is focusable index 0');
 
+  // Verify live WASM DOM ordering places skip link strictly before ambient FX, cursor FX, CLI pill, nav, and main
+  const domOrderOk = await page.evaluate(() => {
+    const skip = document.querySelector('a[href="#main-content"]');
+    const markers = [
+      document.querySelector('[data-ambient="minecraft-atmosphere"]'),
+      document.querySelector('[data-ambient="cursor-telemetry-fx"]'),
+      document.getElementById('cli-trigger-btn'),
+      document.querySelector('nav[aria-label="Primary navigation"]'),
+      document.getElementById('main-content'),
+    ];
+    if (!skip || markers.some((el) => !el)) return false;
+    return markers.every((el) => Boolean(skip.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  assert.equal(domOrderOk, true, 'Skip link must precede ambient FX, cursor FX, CLI pill, nav, and main in live DOM');
+  console.log('PASS skip-link precedes ambient FX, cursor FX, CLI pill, nav, and main in live WASM DOM');
+
+  // Verify @media print renders white background and dark ink (chrome-era.css must not override print)
+  await page.emulateMediaType('print');
+  const printStyle = await page.evaluate(() => {
+    const cs = getComputedStyle(document.body);
+    return { bg: cs.backgroundColor, color: cs.color };
+  });
+  await page.emulateMediaType('screen');
+  assert.equal(printStyle.bg, 'rgb(255, 255, 255)', `Expected white print body background, got ${JSON.stringify(printStyle)}`);
+  assert.equal(printStyle.color, 'rgb(17, 24, 39)', `Expected dark print body color, got ${JSON.stringify(printStyle)}`);
+  console.log('PASS @media print body renders white background and dark text');
+
   // Verify no heading-level jump to h4 on Home
   const hasH4 = await page.evaluate(() => Boolean(document.querySelector('h4')));
   assert.equal(hasH4, false, 'Home page must not contain skipped <h4>');
@@ -169,6 +196,21 @@ try {
   const focusedAfterMoreEsc = await page.evaluate(() => document.activeElement?.getAttribute('aria-haspopup'));
   assert.equal(focusedAfterMoreEsc, 'true', 'Escape on MORE dropdown must restore focus to MORE button');
   console.log('PASS MORE dropdown closes on Escape and restores focus');
+
+  // Verify Escape inside CLI (even outside <input>, e.g. on CLEAR button) does NOT leak to close open MORE dropdown
+  await page.click('button[aria-haspopup="true"]');
+  await page.waitForSelector('[data-testid="nav-more-menu"]', { timeout: 5_000 });
+  await page.keyboard.press('`');
+  await page.waitForSelector('[role="dialog"][aria-modal="true"]', { timeout: 5_000 });
+  await page.click('button[aria-label="Clear Terminal Output"]');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), { timeout: 5_000 });
+  await page.waitForFunction(() => document.activeElement?.id === 'cli-trigger-btn', { timeout: 5_000 });
+  const moreStillOpen = await page.evaluate(() => Boolean(document.querySelector('[data-testid="nav-more-menu"]')));
+  assert.equal(moreStillOpen, true, 'Escape inside open CLI dialog must NOT close MORE dropdown behind it');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('[data-testid="nav-more-menu"]'), { timeout: 5_000 });
+  console.log('PASS CLI Escape (outside input) isolates modal and leaves MORE dropdown open');
 
   if (process.env.QA_SHOTS === '1') {
     fs.mkdirSync('.100x/shots', { recursive: true });

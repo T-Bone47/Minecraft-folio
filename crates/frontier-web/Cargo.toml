@@ -46,5 +46,6 @@ web-sys = { workspace = true, features = [
 ] }
 
 [dev-dependencies]
-# Enables `to_html()` on reactive views in native host tests without bloating the CSR WASM binary.
+# Enables `to_html()` on reactive views and `Router` SSR in native host tests without bloating CSR WASM.
 leptos = { workspace = true, features = ["ssr"] }
+leptos_router = { workspace = true, features = ["ssr"] }
