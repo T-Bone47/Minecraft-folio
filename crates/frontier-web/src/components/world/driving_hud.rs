@@ -1,6 +1,6 @@
 use crate::components::world::audio_controls::AudioControls;
 use crate::components::world::bridge::{
-    InboundCommand, WorldUiState, dispatch_command, focus_world_canvas,
+    CockpitCameraConfig, InboundCommand, WorldUiState, dispatch_command, focus_world_canvas,
 };
 use frontier_core::ghost_lap::compute_ghost_lap_delta;
 use leptos::prelude::*;
@@ -113,7 +113,14 @@ pub fn F1DrivingHUD(ui: WorldUiState) -> impl IntoView {
                                     prop:value=move || format!("{:.0}", ui.cockpit_fov.get())
                                     on:input=move |ev| {
                                         if let Ok(v) = event_target_value(&ev).parse::<f32>() {
-                                            ui.cockpit_fov.set(v);
+                                            let clamped = v.clamp(55.0, 85.0);
+                                            ui.cockpit_fov.set(clamped);
+                                            dispatch_command(InboundCommand::SetCockpitCamera(
+                                                CockpitCameraConfig {
+                                                    fov: clamped,
+                                                    seat_height: ui.cockpit_seat.get_untracked(),
+                                                },
+                                            ));
                                         }
                                     }
                                 />
@@ -129,7 +136,14 @@ pub fn F1DrivingHUD(ui: WorldUiState) -> impl IntoView {
                                     prop:value=move || format!("{:.2}", ui.cockpit_seat.get())
                                     on:input=move |ev| {
                                         if let Ok(v) = event_target_value(&ev).parse::<f32>() {
-                                            ui.cockpit_seat.set(v);
+                                            let clamped = v.clamp(-0.08, 0.12);
+                                            ui.cockpit_seat.set(clamped);
+                                            dispatch_command(InboundCommand::SetCockpitCamera(
+                                                CockpitCameraConfig {
+                                                    fov: ui.cockpit_fov.get_untracked(),
+                                                    seat_height: clamped,
+                                                },
+                                            ));
                                         }
                                     }
                                 />

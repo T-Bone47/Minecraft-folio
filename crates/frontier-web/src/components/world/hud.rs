@@ -10,6 +10,7 @@ use crate::components::world::experience_modal::{
 };
 use crate::components::world::f3_diagnostics::F3Diagnostics;
 use crate::components::world::hotbar::WorldHotbar;
+use crate::components::world::modal_frame::WorldModalFrame;
 use crate::components::world::proof_inspector::EngineeringProofInspector;
 use crate::components::world::station_modal::{StationModal, VisitorHud};
 use crate::components::world::touch_controls::TouchControls;
@@ -267,7 +268,7 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
 
                 {move || {
                     let t = ui.telemetry.get();
-                    if ui.is_gameplay_blocked(app_state.cli_open.get()) {
+                    if ui.is_gameplay_blocked_tracked(&app_state) {
                         return ().into_any();
                     }
                     let d_garage = (t.x - (-12.0)).hypot(t.z - (-8.0));
@@ -343,8 +344,11 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
             <EngineeringProofInspector ui=ui />
 
             <Show when=move || app_state.directory_open.get()>
-                <div role="dialog" aria-modal="true" aria-label="Project directory" class="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4 font-mono text-xs">
-                    <div class="w-full max-w-4xl max-h-[85vh] overflow-y-auto mc-panel-dark border-2 border-[#7E8790] p-5 space-y-4">
+                <WorldModalFrame
+                    aria_label="Project directory"
+                    overlay_class="fixed inset-0 z-[95] flex items-center justify-center bg-black/85 p-4 font-mono text-xs"
+                    panel_class="w-full max-w-4xl max-h-[85vh] overflow-y-auto mc-panel-dark border-2 border-[#7E8790] p-5 space-y-4"
+                >
                         <div class="flex items-center justify-between border-b border-zinc-700 pb-2">
                             <h2 class="font-pixel text-sm text-white">{format!("CANONICAL PROJECTS ({})", PROJECTS.len())}</h2>
                             <button type="button" on:click=move |_| app_state.directory_open.set(false) class="mc-btn px-2 py-1">"X"</button>
@@ -363,13 +367,15 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                                 })
                                 .collect_view()}
                         </div>
-                    </div>
-                </div>
+                </WorldModalFrame>
             </Show>
 
             <Show when=move || ui.profile_modal_open.get()>
-                <div role="dialog" aria-modal="true" aria-label="Engineer profile" class="fixed inset-0 z-[96] flex items-center justify-center bg-black/85 p-4 font-mono text-xs">
-                    <div class="w-full max-w-xl mc-panel-dark border-2 border-[#7E8790] p-5 space-y-3">
+                <WorldModalFrame
+                    aria_label="Engineer profile"
+                    overlay_class="fixed inset-0 z-[96] flex items-center justify-center bg-black/85 p-4 font-mono text-xs"
+                    panel_class="w-full max-w-xl mc-panel-dark border-2 border-[#7E8790] p-5 space-y-3"
+                >
                         <div class="flex items-center justify-between border-b border-zinc-700 pb-2">
                             <h2 class="font-pixel text-sm text-amber-300">{PROFILE_DATA.name.clone()}</h2>
                             <button type="button" on:click=move |_| ui.profile_modal_open.set(false) class="mc-btn px-2 py-1">"X"</button>
@@ -380,60 +386,67 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                             <a href="/recruiter" class="mc-btn px-3 py-1.5 text-cyan-300">"Recruiter Brief"</a>
                             <a href={SITE_ASSETS.resume_pdf} download="Asish_Oliver_M_Resume.pdf" class="mc-btn-gold px-3 py-1.5 text-white">"Resume PDF"</a>
                         </div>
-                    </div>
-                </div>
+                </WorldModalFrame>
             </Show>
 
             <Show when=move || ui.roleforge_modal_open.get()>
-                <div role="dialog" aria-modal="true" aria-label="RoleForge Proof Compiler" class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs">
-                    <div class="w-full max-w-2xl mc-panel-dark border-2 border-amber-400 p-5 space-y-3">
+                <WorldModalFrame
+                    aria_label="RoleForge Proof Compiler"
+                    overlay_class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs"
+                    panel_class="w-full max-w-2xl mc-panel-dark border-2 border-amber-400 p-5 space-y-3"
+                >
                         <div class="flex items-center justify-between border-b border-zinc-700 pb-2">
                             <h2 class="font-pixel text-sm text-amber-300">"ROLEFORGE // LIVING PROOF COMPILER"</h2>
                             <button type="button" on:click=move |_| ui.roleforge_modal_open.set(false) class="mc-btn px-2 py-1">"X"</button>
                         </div>
                         <p class="text-zinc-200">{format!("Maps role requirements across {} canonical systems and {} campus facilities.", PROJECTS.len(), FACILITIES.len())}</p>
                         <a href="/roleforge" class="inline-block mc-btn-gold px-4 py-2 text-white font-bold">"OPEN FULL ROLEFORGE WORKBENCH ->"</a>
-                    </div>
-                </div>
+                </WorldModalFrame>
             </Show>
 
             <Show when=move || ui.defense_modal_open.get()>
-                <div role="dialog" aria-modal="true" aria-label="Defense Arena" class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs">
-                    <div class="w-full max-w-2xl mc-panel-dark border-2 border-rose-500 p-5 space-y-3">
+                <WorldModalFrame
+                    aria_label="Defense Arena"
+                    overlay_class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs"
+                    panel_class="w-full max-w-2xl mc-panel-dark border-2 border-rose-500 p-5 space-y-3"
+                >
                         <div class="flex items-center justify-between border-b border-zinc-700 pb-2">
                             <h2 class="font-pixel text-sm text-rose-300">"DEFENSE ARENA"</h2>
                             <button type="button" on:click=move |_| ui.defense_modal_open.set(false) class="mc-btn px-2 py-1">"X"</button>
                         </div>
                         <p class="text-zinc-200">"Stress-test architectural invariants, failure modes, and counterfactual trade-offs."</p>
                         <a href="/roleforge/defense" class="inline-block mc-btn-gold px-4 py-2 text-white font-bold">"OPEN FULL DEFENSE ARENA ->"</a>
-                    </div>
-                </div>
+                </WorldModalFrame>
             </Show>
 
             <Show when=move || ui.xray_modal_open.get()>
-                <div role="dialog" aria-modal="true" aria-label="XRay Reality Engine" class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs">
-                    <div class="w-full max-w-2xl mc-panel-dark border-2 border-cyan-400 p-5 space-y-3">
+                <WorldModalFrame
+                    aria_label="XRay Reality Engine"
+                    overlay_class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs"
+                    panel_class="w-full max-w-2xl mc-panel-dark border-2 border-cyan-400 p-5 space-y-3"
+                >
                         <div class="flex items-center justify-between border-b border-zinc-700 pb-2">
                             <h2 class="font-pixel text-sm text-cyan-300">"X-RAY REALITY ENGINE"</h2>
                             <button type="button" on:click=move |_| ui.xray_modal_open.set(false) class="mc-btn px-2 py-1">"X"</button>
                         </div>
                         <p class="text-zinc-200">"Inspect live execution traces, hot-path latency budgets, and simulation invariants."</p>
                         <a href="/engineering/xray" class="inline-block mc-btn-gold px-4 py-2 text-white font-bold">"OPEN FULL X-RAY LAB ->"</a>
-                    </div>
-                </div>
+                </WorldModalFrame>
             </Show>
 
             <Show when=move || ui.multiverse_modal_open.get()>
-                <div role="dialog" aria-modal="true" aria-label="Engineering Multiverse" class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs">
-                    <div class="w-full max-w-2xl mc-panel-dark border-2 border-emerald-400 p-5 space-y-3">
+                <WorldModalFrame
+                    aria_label="Engineering Multiverse"
+                    overlay_class="fixed inset-0 z-[97] flex items-center justify-center bg-black/85 p-4 font-mono text-xs"
+                    panel_class="w-full max-w-2xl mc-panel-dark border-2 border-emerald-400 p-5 space-y-3"
+                >
                         <div class="flex items-center justify-between border-b border-zinc-700 pb-2">
                             <h2 class="font-pixel text-sm text-emerald-300">"ENGINEERING MULTIVERSE"</h2>
                             <button type="button" on:click=move |_| ui.multiverse_modal_open.set(false) class="mc-btn px-2 py-1">"X"</button>
                         </div>
                         <p class="text-zinc-200">"Compare parallel architecture variants under changing latency, compute, and data constraints."</p>
                         <a href="/multiverse" class="inline-block mc-btn-gold px-4 py-2 text-white font-bold">"OPEN FULL MULTIVERSE ->"</a>
-                    </div>
-                </div>
+                </WorldModalFrame>
             </Show>
         </>
     }

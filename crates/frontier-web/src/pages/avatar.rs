@@ -121,80 +121,80 @@ pub fn AvatarPage() -> impl IntoView {
                     </p>
                 </header>
 
-                <Show
-                    when=move || !context_lost.get()
-                    fallback=|| view! { <AvatarFallback /> }
+                <section
+                    aria-label="Interactive race engineer model"
+                    class="border border-zinc-600 bg-zinc-950 p-3 sm:p-4 space-y-3"
+                    class:hidden=move || context_lost.get()
                 >
-                    <section
-                        aria-label="Interactive race engineer model"
-                        class="border border-zinc-600 bg-zinc-950 p-3 sm:p-4 space-y-3"
-                    >
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400">
-                            <span
-                                data-testid="world-mount-status"
-                                data-world-ready="false"
-                            >
-                                {move || status_text.get()}
-                            </span>
-                            <span class="text-emerald-400">"WEBGL2 STUDIO"</span>
-                        </div>
-
-                        <div
-                            data-testid="avatar-preview"
-                            data-angle=move || {
-                                let a = angle.get();
-                                if a == 0.0 {
-                                    String::from("0")
-                                } else {
-                                    a.to_string()
-                                }
-                            }
-                            style="height:480px;max-height:65vh;touch-action:none;"
-                            class="w-full bg-[#171A20] border border-zinc-800 overflow-hidden"
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400">
+                        <span
+                            data-testid="world-mount-status"
+                            data-world-ready="false"
                         >
-                            <canvas
-                                id="frontier-avatar-canvas"
-                                width="768"
-                                height="480"
-                                class="w-full h-full block"
-                            ></canvas>
-                        </div>
+                            {move || status_text.get()}
+                        </span>
+                        <span class="text-emerald-400">"WEBGL2 STUDIO"</span>
+                    </div>
 
-                        <div class="flex flex-wrap gap-3 pt-1">
-                            {views
-                                .iter()
-                                .map(|(label, a)| {
-                                    let val = *a;
-                                    view! {
-                                        <button
-                                            type="button"
-                                            aria-pressed=move || {
-                                                if (angle.get() - val).abs() < 1e-6 {
-                                                    "true"
-                                                } else {
-                                                    "false"
-                                                }
-                                            }
-                                            on:click=move |_| set_view_angle(val)
-                                            class=move || {
-                                                if (angle.get() - val).abs() < 1e-6 {
-                                                    "border border-amber-300 bg-[#D71D35] text-white px-4 py-2 text-xs font-bold"
-                                                } else {
-                                                    "border border-zinc-500 bg-zinc-900 text-zinc-200 hover:text-white px-4 py-2 text-xs"
-                                                }
-                                            }
-                                        >
-                                            {*label}
-                                        </button>
-                                    }
-                                })
-                                .collect_view()}
-                        </div>
+                    <div
+                        data-testid="avatar-preview"
+                        data-angle=move || {
+                            let a = angle.get();
+                            if a == 0.0 {
+                                String::from("0")
+                            } else {
+                                a.to_string()
+                            }
+                        }
+                        style="height:480px;max-height:65vh;touch-action:none;"
+                        class="w-full bg-[#171A20] border border-zinc-800 overflow-hidden"
+                    >
+                        <canvas
+                            id="frontier-avatar-canvas"
+                            width="768"
+                            height="480"
+                            class="w-full h-full block"
+                        ></canvas>
+                    </div>
 
-                        <p class="text-xs text-zinc-300">
-                            "Drag to orbit; scroll to zoom. Front, side and back controls also work with the keyboard."
-                        </p>
-                    </section>
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        {views
+                            .iter()
+                            .map(|(label, a)| {
+                                let val = *a;
+                                view! {
+                                    <button
+                                        type="button"
+                                        aria-pressed=move || {
+                                            if (angle.get() - val).abs() < 1e-6 {
+                                                "true"
+                                            } else {
+                                                "false"
+                                            }
+                                        }
+                                        on:click=move |_| set_view_angle(val)
+                                        class=move || {
+                                            if (angle.get() - val).abs() < 1e-6 {
+                                                "border border-amber-300 bg-[#D71D35] text-white px-4 py-2 text-xs font-bold"
+                                            } else {
+                                                "border border-zinc-500 bg-zinc-900 text-zinc-200 hover:text-white px-4 py-2 text-xs"
+                                            }
+                                        }
+                                    >
+                                        {*label}
+                                    </button>
+                                }
+                            })
+                            .collect_view()}
+                    </div>
+
+                    <p class="text-xs text-zinc-300">
+                        "Drag to orbit; scroll to zoom. Front, side and back controls also work with the keyboard."
+                    </p>
+                </section>
+
+                <Show when=move || context_lost.get()>
+                    <AvatarFallback />
                 </Show>
             </main>
             <PortfolioFooter />

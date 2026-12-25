@@ -1,12 +1,17 @@
 use crate::components::world::bridge::{
     InboundCommand, VisitorTourStatus, WorldUiState, dispatch_command, focus_world_canvas,
 };
+use crate::components::world::modal_frame::WorldModalFrame;
 use frontier_core::digital_twin::{
     LapRecord, PRESET_SCENARIOS, perform_complete_lap_analysis, simulate_what_if_scenario,
 };
 use frontier_core::drive::generate_reference;
+use frontier_core::garage::{
+    DEFAULT_SETUP_PARAMETERS, GARAGE_CIRCUITS, SETUP_PRESETS, simulate_vehicle_setup,
+};
 use frontier_core::ml::{DatasetId, ModelId, run_experiment};
 use frontier_core::pipeline::{FaultId, PIPELINE_STAGES, RepairId, run_pipeline};
+use frontier_core::strategy::TireCompound;
 use frontier_core::visitor::{JourneyId, TourLength, guide_text, journeys, tour_route};
 use frontier_data::{FACILITIES, PROFILE_DATA, PROJECT_EXHIBITS, SITE_ASSETS};
 use leptos::prelude::*;
@@ -728,12 +733,43 @@ pub fn StationModal(ui: WorldUiState) -> impl IntoView {
                                     .collect_view()}
                             </div>
                             {move || {
-                                let mut t = 79.5_f64;
-                                if aero.get() == "high" { t -= 0.65; } else if aero.get() == "low" { t += 0.45; }
-                                if tyre.get() == "soft" { t -= 1.15; } else if tyre.get() == "hard" { t += 1.35; }
+                                let mut params = match aero.get().as_str() {
+                                    "low" => SETUP_PRESETS
+                                        .iter()
+                                        .find(|p| p.id == "monza_skinny_wing")
+                                        .map(|p| p.setup.clone())
+                                        .unwrap_or_else(|| DEFAULT_SETUP_PARAMETERS.clone()),
+                                    "high" => SETUP_PRESETS
+                                        .iter()
+                                        .find(|p| p.id == "monaco_max_df")
+                                        .map(|p| p.setup.clone())
+                                        .unwrap_or_else(|| {
+                                            let mut s = DEFAULT_SETUP_PARAMETERS.clone();
+                                            s.front_wing_angle_deg = 42.0;
+                                            s.rear_wing_angle_deg = 48.0;
+                                            s
+                                        }),
+                                    _ => DEFAULT_SETUP_PARAMETERS.clone(),
+                                };
+                                let compound = match tyre.get().as_str() {
+                                    "soft" => TireCompound::Soft,
+                                    "hard" => TireCompound::Hard,
+                                    _ => TireCompound::Medium,
+                                };
+                                if compound == TireCompound::Soft {
+                                    params.gurney_flap_enabled = true;
+                                }
+                                let circuit = &GARAGE_CIRCUITS[0];
+                                let sim = simulate_vehicle_setup(&params, circuit);
+                                let est_lap = sim.simulated_lap_time_sec + compound.physics().pace_offset_sec;
                                 view! {
                                     <div class="bg-zinc-950 border border-zinc-700 p-3 space-y-1">
-                                        <div class="text-lg font-bold text-amber-300">{format!("EST. LAP: {t:.3}s")}</div>
+                                        <div class="text-lg font-bold text-amber-300">
+                                            {format!("EST. LAP ({}): {est_lap:.3}s", circuit.name)}
+                                        </div>
+                                        <div class="text-[10px] text-zinc-300">
+                                            {format!("Vmax: {} km/h | L/D: {:.2} | Pace offset: {:+.2}s", sim.top_speed_kmh, sim.aero_efficiency_ld, compound.physics().pace_offset_sec)}
+                                        </div>
                                         <a href="/garage" class="text-cyan-300 underline">"Open full F1 Garage setup bench ->"</a>
                                     </div>
                                 }
@@ -771,13 +807,11 @@ pub fn StationModal(ui: WorldUiState) -> impl IntoView {
                 };
 
                 view! {
-                    <div class="frontier-backdrop fixed inset-0 z-[105] flex items-center justify-center bg-black/80 p-3">
-                        <div
-                            role="dialog"
-                            aria-modal="true"
-                            aria-label={title}
-                            class="frontier-station w-full max-w-4xl max-h-[90vh] overflow-y-auto border-2 border-[#7E8790] shadow-2xl"
-                        >
+                    <WorldModalFrame
+                        aria_label={title}
+                        overlay_class="frontier-backdrop fixed inset-0 z-[105] flex items-center justify-center bg-black/80 p-3"
+                        panel_class="frontier-station w-full max-w-4xl max-h-[90vh] overflow-y-auto border-2 border-[#7E8790] shadow-2xl"
+                    >
                             <header class="flex items-center justify-between px-4 py-3 border-b border-[#7E8790]">
                                 <div>
                                     <small class="text-[10px] font-mono text-zinc-400">"ASISH / ENGINEERING FIELD STATION"</small>
@@ -793,8 +827,7 @@ pub fn StationModal(ui: WorldUiState) -> impl IntoView {
                                 </button>
                             </header>
                             {body}
-                        </div>
-                    </div>
+                    </WorldModalFrame>
                 }
             }}
         </Show>

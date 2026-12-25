@@ -164,6 +164,11 @@ try {
   });
   await wait(800);
   await page.screenshot({ path: path.join(shotsDir, 'task-9-boot.png') });
+  await page.keyboard.press('b');
+  await page.waitForFunction(() => Boolean(document.querySelector('.mc-dirt-bg')), { timeout: 5_000 });
+  await page.keyboard.press('b');
+  await page.waitForFunction(() => !document.querySelector('.mc-dirt-bg'), { timeout: 5_000 });
+  pass('Boot [B] toggles MC Dirt and 3D World theme');
   await clickButton(page, 'ENTER');
   await page.waitForFunction(() => document.body.innerText.includes('XYZ:'), { timeout: 30_000 });
   await wait(1200);
@@ -263,15 +268,48 @@ try {
     () => Number(document.querySelector('[data-testid="drive-state"]')?.dataset.speed) < 0.1,
     { timeout: 10_000 }
   );
-  await clickButton(page, 'EXIT CAR');
-  await page.waitForFunction(() => !document.querySelector('[data-testid="drive-state"]'), {
-    timeout: 10_000,
-  });
 
-  // Review last lap -> bundled telemetry debrief -> 4-row sector table -> Play/Pause replay + Replay time slider
-  await clickButton(page, 'Review last lap');
-  await clickButton(page, 'LOAD BUNDLED BENCHMARK TELEMETRY');
-  await page.waitForFunction(() => document.body.innerText.includes('TIMED LAP VALIDATED'));
+  // ArrowRight steering parity check (matches qa-cockpit.mjs)
+  await page.keyboard.down('w');
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector('[data-testid="drive-state"]');
+      return el && Number(el.dataset.yaw) < 0 && Number(el.dataset.x) < -45.1;
+    },
+    { timeout: 15_000 }
+  );
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.up('w');
+  await page.keyboard.press('r');
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector('[data-testid="drive-state"]');
+      return el && Math.abs(Number(el.dataset.x) - -45) < 0.05 && Math.abs(Number(el.dataset.speed)) < 0.1;
+    },
+    { timeout: 15_000 }
+  );
+  pass('ArrowRight steers toward screen right (-x, negative yaw) and R resets vehicle');
+
+  // Autonomous lap driver completion check (matches qa-cockpit.mjs)
+  await page.setViewport({ width: 640, height: 480 });
+  await page.evaluate(() => {
+    window.__frontierLapDriver = (sim, keyboard) => {
+      const phase = Math.atan2(sim.z, -sim.x) + 0.18;
+      const tx = -45 * Math.cos(phase);
+      const tz = 45 * Math.sin(phase);
+      const desired = Math.atan2(tx - sim.x, tz - sim.z);
+      const error = Math.atan2(Math.sin(desired - sim.yaw), Math.cos(desired - sim.yaw));
+      const targetSteer = Math.max(-1, Math.min(1, error * 2.5));
+      const throttle = sim.speed < 12.8 ? 1 : 0;
+      return { throttle, brake: 0, steering: targetSteer };
+    };
+  });
+  await page.waitForFunction(() => document.body.innerText.includes('TIMED LAP VALIDATED'), {
+    timeout: 240_000,
+  });
+  await page.evaluate(() => { window.__frontierLapDriver = null; });
+  await page.setViewport({ width: 1280, height: 800 });
   const sectorRows = await page.$$eval('tbody tr', (els) => els.length);
   assert.equal(sectorRows, 4, `Expected 4 sector rows, got ${sectorRows}`);
   await clickButton(page, 'Review comparison');
@@ -282,7 +320,21 @@ try {
   assert.ok(await page.$('input[aria-label="Replay time"]'));
   await page.keyboard.press('Escape');
   await wait(250);
-  pass('Drive debrief displays 4 sectors, mission completion, and replay controls');
+  pass('Autonomous lap completion transitions into TIMED LAP VALIDATED debrief with 4 sectors and replay controls');
+
+  // Verify 5-persona Campus field guide tours reach completion
+  for (const audience of ['Recruiter', 'Developer', 'AI/ML engineer', 'Motorsport engineer', 'Explorer']) {
+    await clickButton(page, 'Campus field guide', true);
+    await clickButton(page, audience, true);
+    await clickButton(page, 'Start short tour', true);
+    for (let i = 0; i < 3; i++) {
+      await clickButton(page, 'Quick travel', true);
+      await wait(350);
+      await clickButton(page, 'Confirm visit', true);
+    }
+    await page.waitForFunction(() => document.body.innerText.includes('Tour complete'), { timeout: 10_000 });
+  }
+  pass('All 5 visitor personas complete guided campus tours via Quick travel and Confirm visit');
 
   // Quality switches
   await clickButton(page, 'HIGH', true);
@@ -322,8 +374,65 @@ try {
   assert.equal(mobileLayout.overflow, false, `Mobile overflow detected: ${JSON.stringify(mobileLayout)}`);
   assert.equal(mobileLayout.count, 8, `Expected 8 hotbar buttons, got ${mobileLayout.count}`);
   assert.equal(mobileLayout.allInBounds, true, 'Hotbar button exceeds mobile viewport');
+
+  // Mobile touch-hold forward moves player + Drag to look does NOT replay stale delta
+  const beforeTouch = await coordsOf(page);
+  const fwdBtn = await page.$('[aria-label="forward"]');
+  const fwdBox = await fwdBtn.boundingBox();
+  await page.touchscreen.touchStart(fwdBox.x + fwdBox.width / 2, fwdBox.y + fwdBox.height / 2);
+  await wait(700);
+  await page.touchscreen.touchEnd();
+  await wait(300);
+  const afterTouch = await coordsOf(page);
+  assert.notDeepEqual(afterTouch, beforeTouch, 'Touch hold forward did not move player');
+
+  const lookBtn = await page.$('[aria-label="Drag to look"]');
+  const lookBox = await lookBtn.boundingBox();
+  await page.mouse.move(lookBox.x + lookBox.width * 0.3, lookBox.y + lookBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(lookBox.x + lookBox.width * 0.7, lookBox.y + lookBox.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await wait(300);
+
+  const p0 = await coordsOf(page);
+  await page.touchscreen.touchStart(fwdBox.x + fwdBox.width / 2, fwdBox.y + fwdBox.height / 2);
+  await wait(600);
+  await page.touchscreen.touchEnd();
+  await wait(300);
+  const p1 = await coordsOf(page);
+  await page.touchscreen.touchStart(fwdBox.x + fwdBox.width / 2, fwdBox.y + fwdBox.height / 2);
+  await wait(600);
+  await page.touchscreen.touchEnd();
+  await wait(300);
+  const p2 = await coordsOf(page);
+  const v1 = [p1[0] - p0[0], p1[2] - p0[2]];
+  const v2 = [p2[0] - p1[0], p2[2] - p1[2]];
+  const m1 = Math.hypot(v1[0], v1[1]);
+  const m2 = Math.hypot(v2[0], v2[1]);
+  if (m1 > 0.05 && m2 > 0.05) {
+    const cos = (v1[0] * v2[0] + v1[1] * v2[1]) / (m1 * m2);
+    assert.ok(cos > 0.75, `Touch look delta replayed after drag! v1=${v1} v2=${v2} cos=${cos}`);
+  }
+
+  // Mobile driving touch throttle accelerates car > 2 m/s
+  await page.evaluate(() => {
+    document.activeElement?.blur();
+    document.querySelectorAll('.frontier-hotbar button')[2]?.click();
+  });
+  await clickButton(page, 'Open The Drive');
+  await clickButton(page, 'START THE DRIVE');
+  await page.waitForSelector('[data-testid="drive-state"]', { timeout: 15_000 });
+  const gasBtn = await page.$('[aria-label="forward"]');
+  const gasBox = await gasBtn.boundingBox();
+  await page.touchscreen.touchStart(gasBox.x + gasBox.width / 2, gasBox.y + gasBox.height / 2);
+  await page.waitForFunction(
+    () => Number(document.querySelector('[data-testid="drive-state"]')?.dataset.speed) > 2,
+    { timeout: 15_000 }
+  );
+  await page.touchscreen.touchEnd();
+  await clickButton(page, 'EXIT CAR');
   await page.screenshot({ path: path.join(shotsDir, 'task-9-mobile.png') });
-  pass('Mobile 390x844 has zero horizontal overflow, 8 hotbar buttons, and touch controls');
+  pass('Mobile 390x844 touch move, drag-to-look non-replay, driving throttle, and 8 hotbar buttons');
 
   // Runtime WebGL context loss -> 2D fallback (explicitly trigger loseContext on a live desktop canvas)
   await page.setViewport({ width: 1280, height: 800 });
@@ -353,9 +462,14 @@ try {
     () => document.body.innerText.includes('2D ENGINEERING WORLD MAP ACTIVE'),
     { timeout: 15_000 }
   );
+  const canvasHidden = await page.evaluate(() => {
+    const wrap = document.getElementById('frontier-world-canvas')?.parentElement;
+    return wrap ? getComputedStyle(wrap).display === 'none' : true;
+  });
+  assert.equal(canvasHidden, true, 'Expected WebGL2 canvas wrapper to be hidden during fallback');
   await wait(400);
   await page.screenshot({ path: path.join(shotsDir, 'task-9-fallback-2d.png') });
-  pass('Runtime WebGL2 context loss switches immediately to 2D Engineering World Map');
+  pass('Runtime WebGL2 context loss hides persistent canvas and shows 2D Engineering World Map');
   await page.close();
 
   // 3. Frontier Director ?experience=motorsport&mode=showcase + 6-layer Inspector
@@ -393,8 +507,9 @@ try {
     await ap.setViewport({ width: 1280, height: 800 });
     ap.on('pageerror', (e) => report.errors.push(`avatar: ${e.message}`));
     await ap.goto(`${baseUrl}/avatar`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await ap.waitForSelector('[data-testid="world-mount-status"][data-world-ready="true"]', { timeout: 60_000 });
     await ap.waitForSelector('[data-testid="avatar-preview"] canvas', { timeout: 30_000 });
-    await wait(1400);
+    await wait(2000);
     for (const [label, expected] of [
       ['Front', 0],
       ['Side', Math.PI / 2],
@@ -407,9 +522,19 @@ try {
       assert.ok(Math.abs(actual - expected) < 1e-6, `${label} angle mismatch: ${actual} != ${expected}`);
     }
     await clickButton(ap, 'Front', true);
+    const avCanvas = await ap.$('[data-testid="avatar-preview"] canvas');
+    const avBox = await avCanvas.boundingBox();
+    await ap.mouse.move(avBox.x + avBox.width * 0.5, avBox.y + avBox.height * 0.5);
+    await ap.mouse.down();
+    await ap.mouse.move(avBox.x + avBox.width * 0.65, avBox.y + avBox.height * 0.55, { steps: 10 });
+    await ap.mouse.up();
     await wait(400);
     await ap.screenshot({ path: path.join(shotsDir, 'task-9-avatar.png') });
-    pass('/avatar supports Front/Side/Back exact data-angle controls');
+    await ap.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    await wait(400);
+    const avOverflow = await ap.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(avOverflow, false, 'Mobile /avatar horizontal overflow detected');
+    pass('/avatar supports Front/Side/Back exact data-angle, drag orbit, and mobile 390x844');
     await ap.close();
 
     const fb = await browser.newPage();

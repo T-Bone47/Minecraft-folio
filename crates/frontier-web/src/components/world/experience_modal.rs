@@ -1,4 +1,5 @@
 use crate::components::world::bridge::{InboundCommand, WorldUiState, dispatch_command};
+use crate::components::world::modal_frame::WorldModalFrame;
 use frontier_core::frontier_director::{get_all_experiences, get_experience_by_id};
 use leptos::prelude::*;
 use serde_json::Value;
@@ -7,22 +8,87 @@ fn str_val(v: &Value, key: &str) -> String {
     v.get(key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
+#[cfg(target_arch = "wasm32")]
+fn schedule_showcase_tick(ui: WorldUiState) {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::closure::Closure;
+    let cb = Closure::once_into_js(move || {
+        let active = ui.showcase_active.try_get_untracked().unwrap_or(false);
+        let playing = ui.showcase_playing.try_get_untracked().unwrap_or(false);
+        let inspector = ui.inspector_open.try_get_untracked().unwrap_or(false);
+        if !active || !playing || inspector {
+            return;
+        }
+        let exp_id = ui.active_experience_id.get_untracked();
+        let Some(exp) =
+            get_experience_by_id(&exp_id).or_else(|| get_experience_by_id("motorsport"))
+        else {
+            return;
+        };
+        let steps = exp
+            .get("presentationSteps")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        if steps.is_empty() {
+            return;
+        }
+        let idx = ui.showcase_step.get_untracked().min(steps.len() - 1);
+        let step = &steps[idx];
+        let base_dur = step
+            .get("durationSec")
+            .and_then(Value::as_f64)
+            .unwrap_or(15.0) as f32;
+        let cadence = if ui.showcase_recruiter_fast.get_untracked() {
+            0.65_f32
+        } else {
+            1.0_f32
+        };
+        let effective_dur = (base_dur * cadence).max(2.0);
+        let next_elapsed =
+            ui.showcase_elapsed_s.get_untracked() + 0.1 * ui.showcase_speed.get_untracked();
+        if next_elapsed >= effective_dur {
+            ui.showcase_elapsed_s.set(0.0);
+            if idx + 1 >= steps.len() {
+                let layer = str_val(step, "associatedEvidenceLayer");
+                let target = if layer.is_empty() {
+                    String::from("problem")
+                } else {
+                    layer
+                };
+                ui.showcase_active.set(false);
+                ui.showcase_playing.set(false);
+                ui.active_evidence_layer.set(target);
+                ui.inspector_open.set(true);
+                return;
+            }
+            ui.showcase_step.set(idx + 1);
+        } else {
+            ui.showcase_elapsed_s.set(next_elapsed);
+        }
+        schedule_showcase_tick(ui);
+    });
+    if let Some(win) = web_sys::window() {
+        let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
+            cb.as_ref().unchecked_ref(),
+            100,
+        );
+    }
+}
+
 #[component]
 pub fn ExperienceSelectionModal(ui: WorldUiState) -> impl IntoView {
     let filter = RwSignal::new(String::from("ALL"));
-    let recruiter_fast = RwSignal::new(true);
 
     let experiences = get_all_experiences();
 
     view! {
         <Show when=move || ui.experience_modal_open.get()>
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="director-modal-title"
-                class="fixed inset-0 z-[110] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 overflow-hidden font-sans"
+            <WorldModalFrame
+                aria_label="Select Engineering Demonstration"
+                overlay_class="fixed inset-0 z-[110] flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 overflow-hidden font-sans"
+                panel_class="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#171A20] text-[#C8CDD2] border border-[#C8CDD2]/30 shadow-2xl overflow-hidden"
             >
-                <div class="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#171A20] text-[#C8CDD2] border border-[#C8CDD2]/30 shadow-2xl overflow-hidden">
                     <header class="px-5 sm:px-7 py-4 bg-[#121418] border-b border-[#C8CDD2]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-1">
                             <div class="font-mono text-[10px] text-[#D71D35] font-bold uppercase tracking-wider">
@@ -36,8 +102,8 @@ pub fn ExperienceSelectionModal(ui: WorldUiState) -> impl IntoView {
                             <label class="flex items-center gap-2 cursor-pointer bg-[#1c2027] border border-[#C8CDD2]/20 px-3 py-1.5 text-xs font-mono">
                                 <input
                                     type="checkbox"
-                                    prop:checked=move || recruiter_fast.get()
-                                    on:change=move |ev| recruiter_fast.set(event_target_checked(&ev))
+                                    prop:checked=move || ui.showcase_recruiter_fast.get()
+                                    on:change=move |ev| ui.showcase_recruiter_fast.set(event_target_checked(&ev))
                                 />
                                 <span class="text-white">"60s Recruiter Path"</span>
                             </label>
@@ -173,6 +239,7 @@ pub fn ExperienceSelectionModal(ui: WorldUiState) -> impl IntoView {
                                                             ui.experience_modal_open.set(false);
                                                             ui.active_experience_id.set(exp_id_show.clone());
                                                             ui.showcase_step.set(0);
+                                                            ui.showcase_elapsed_s.set(0.0);
                                                             ui.showcase_playing.set(true);
                                                             ui.showcase_active.set(true);
                                                         }
@@ -188,14 +255,42 @@ pub fn ExperienceSelectionModal(ui: WorldUiState) -> impl IntoView {
                                 .collect_view()
                         }}
                     </div>
-                </div>
-            </div>
+            </WorldModalFrame>
         </Show>
     }
 }
 
 #[component]
 pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
+    #[cfg(target_arch = "wasm32")]
+    {
+        Effect::new(move |_| {
+            let active = ui.showcase_active.get();
+            let step_idx = ui.showcase_step.get();
+            let exp_id = ui.active_experience_id.get();
+            let inspector = ui.inspector_open.get();
+            if active
+                && !inspector
+                && let Some(exp) =
+                    get_experience_by_id(&exp_id).or_else(|| get_experience_by_id("motorsport"))
+                && let Some(steps) = exp.get("presentationSteps").and_then(Value::as_array)
+                && let Some(step) = steps.get(step_idx)
+            {
+                let fac = str_val(step, "highlightedFacilityId");
+                if !fac.is_empty() {
+                    ui.active_facility_id.set(Some(fac.clone()));
+                    dispatch_command(InboundCommand::FlyToFacility(fac));
+                }
+            }
+        });
+
+        Effect::new(move |_| {
+            if ui.showcase_active.get() && ui.showcase_playing.get() && !ui.inspector_open.get() {
+                schedule_showcase_tick(ui);
+            }
+        });
+    }
+
     view! {
         <Show when=move || ui.showcase_active.get() && !ui.inspector_open.get()>
             {move || {
@@ -232,7 +327,18 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                             .collect::<Vec<_>>()
                     })
                     .unwrap_or_default();
-                let pct = ((step_idx + 1) as f64 / total as f64) * 100.0;
+                let base_dur = step
+                    .get("durationSec")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(15.0) as f32;
+                let cadence = if ui.showcase_recruiter_fast.get() {
+                    0.65_f32
+                } else {
+                    1.0_f32
+                };
+                let effective_dur = (base_dur * cadence).max(2.0);
+                let pct = ((ui.showcase_elapsed_s.get() / effective_dur) * 100.0).clamp(0.0, 100.0);
+                let remaining = (effective_dur - ui.showcase_elapsed_s.get()).max(0.0).ceil() as u32;
 
                 Some(view! {
                     <div
@@ -289,11 +395,16 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                         </header>
 
                         <div class="pointer-events-auto max-w-4xl mx-auto w-full bg-[#171A20]/95 backdrop-blur-md border border-[#C8CDD2]/35 p-4 sm:p-6 shadow-2xl space-y-3 text-[#C8CDD2]">
-                            <div class="flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-2">
-                                <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-[#D71D35] text-white">
-                                    {phase}
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-[#D71D35] text-white">
+                                        {phase}
+                                    </span>
+                                    <h2 class="text-base sm:text-lg font-bold text-white">{title}</h2>
+                                </div>
+                                <span class="text-[11px] font-mono text-zinc-400">
+                                    {format!("{remaining}s remaining")}
                                 </span>
-                                <h2 class="text-base sm:text-lg font-bold text-white">{title}</h2>
                             </div>
                             <div class="text-sm font-semibold text-cyan-300">{hook}</div>
                             <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">{narrative}</p>
@@ -317,7 +428,10 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                                     <button
                                         type="button"
                                         disabled={step_idx == 0}
-                                        on:click=move |_| ui.showcase_step.set(step_idx.saturating_sub(1))
+                                        on:click=move |_| {
+                                            ui.showcase_elapsed_s.set(0.0);
+                                            ui.showcase_step.set(step_idx.saturating_sub(1));
+                                        }
                                         class="px-2.5 py-1 bg-[#121418] border border-zinc-700 text-white disabled:opacity-40"
                                     >
                                         "PREV"
@@ -332,7 +446,10 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                                     <button
                                         type="button"
                                         disabled={step_idx + 1 >= total}
-                                        on:click=move |_| ui.showcase_step.set((step_idx + 1).min(total - 1))
+                                        on:click=move |_| {
+                                            ui.showcase_elapsed_s.set(0.0);
+                                            ui.showcase_step.set((step_idx + 1).min(total - 1));
+                                        }
                                         class="px-2.5 py-1 bg-[#121418] border border-zinc-700 text-white disabled:opacity-40"
                                     >
                                         "NEXT"

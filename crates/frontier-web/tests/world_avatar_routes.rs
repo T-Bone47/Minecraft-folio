@@ -1,7 +1,7 @@
 use frontier_web::components::world::avatar_fallback::AvatarFallback;
 use frontier_web::components::world::bridge::{
-    InboundCommand, PerspectiveMode, QualityTier, TimeOfDay, TouchInputState, WorldBridgeTelemetry,
-    WorldQueryParams, WorldUiState,
+    CockpitCameraConfig, InboundCommand, PerspectiveMode, QualityTier, TimeOfDay, TouchInputState,
+    WorldBridgeTelemetry, WorldQueryParams, WorldUiState,
 };
 use frontier_web::components::world::fallback_2d::WorldFallback;
 use frontier_web::components::world::hotbar::HOTBAR_ITEMS;
@@ -178,6 +178,14 @@ fn inbound_command_json_matches_frontier_world_bridge_contract() {
     assert_eq!(touch["payload"]["forward"], true);
     assert_eq!(touch["payload"]["backward"], false);
 
+    let cockpit = serde_json::to_value(InboundCommand::SetCockpitCamera(CockpitCameraConfig {
+        fov: 72.0,
+        seat_height: 0.04,
+    }))
+    .unwrap();
+    assert_eq!(cockpit["type"], "setCockpitCamera");
+    assert_eq!(cockpit["payload"]["fov"], 72.0);
+
     let snap_json = serde_json::json!({
         "mode": "explore",
         "x": -12.0,
@@ -235,22 +243,31 @@ fn gameplay_blocked_and_escape_priority_work_deterministically() {
         let ui = WorldUiState::new(WorldQueryParams::parse("?quality=low"));
 
         // Boot screen blocks gameplay initially.
-        assert!(ui.is_gameplay_blocked(app_state.cli_open.get_untracked()));
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
         ui.show_boot.set(false);
-        assert!(!ui.is_gameplay_blocked(app_state.cli_open.get_untracked()));
+        assert!(!ui.is_gameplay_blocked_untracked(&app_state));
 
-        // Opening CLI blocks gameplay.
+        // Opening CLI, Map, or Directory each blocks gameplay consistently.
         app_state.cli_open.set(true);
-        assert!(ui.is_gameplay_blocked(app_state.cli_open.get_untracked()));
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
         app_state.cli_open.set(false);
-        assert!(!ui.is_gameplay_blocked(app_state.cli_open.get_untracked()));
+        assert!(!ui.is_gameplay_blocked_untracked(&app_state));
+
+        app_state.minimap_open.set(true);
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
+        app_state.minimap_open.set(false);
+
+        app_state.directory_open.set(true);
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
+        app_state.directory_open.set(false);
+        assert!(!ui.is_gameplay_blocked_untracked(&app_state));
 
         // Layered overlays close strictly one at a time via Escape.
         app_state.minimap_open.set(true);
         ui.active_station_modal.set(Some("f1_car_inspect".into()));
         ui.experience_modal_open.set(true);
         ui.inspector_open.set(true);
-        assert!(ui.is_gameplay_blocked(false));
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
 
         assert!(ui.close_top_overlay(&app_state));
         assert!(!ui.inspector_open.get_untracked());
@@ -266,9 +283,35 @@ fn gameplay_blocked_and_escape_priority_work_deterministically() {
 
         assert!(ui.close_top_overlay(&app_state));
         assert!(!app_state.minimap_open.get_untracked());
-        assert!(!ui.is_gameplay_blocked(false));
+        assert!(!ui.is_gameplay_blocked_untracked(&app_state));
         assert!(!ui.close_top_overlay(&app_state));
     });
+}
+
+#[test]
+fn director_evidence_lookup_and_lap_simulator_use_canonical_core() {
+    assert!(
+        frontier_core::frontier_director::get_evidence_record("ev-motorsport").is_some(),
+        "default evidence record key ev-motorsport must exist"
+    );
+    let circuit = &frontier_core::garage::GARAGE_CIRCUITS[0];
+    let res = frontier_core::garage::simulate_vehicle_setup(
+        &frontier_core::garage::DEFAULT_SETUP_PARAMETERS,
+        circuit,
+    );
+    assert!(res.simulated_lap_time_sec > 60.0 && res.simulated_lap_time_sec < 120.0);
+    assert!(
+        frontier_core::strategy::TireCompound::Soft
+            .physics()
+            .pace_offset_sec
+            < 0.0
+    );
+    assert!(
+        frontier_core::strategy::TireCompound::Hard
+            .physics()
+            .pace_offset_sec
+            > 0.0
+    );
 }
 
 #[test]

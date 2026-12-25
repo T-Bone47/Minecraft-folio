@@ -9,6 +9,7 @@ pub mod f3_diagnostics;
 pub mod fallback_2d;
 pub mod hotbar;
 pub mod hud;
+pub mod modal_frame;
 pub mod proof_inspector;
 pub mod station_modal;
 pub mod touch_controls;

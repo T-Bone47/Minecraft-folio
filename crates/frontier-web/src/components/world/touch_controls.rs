@@ -5,6 +5,8 @@ use leptos::prelude::*;
 
 fn set_touch_flag(ui: WorldUiState, key: &'static str, pressed: bool) {
     let mut next = ui.touch_state.get_untracked();
+    next.look_x = 0.0;
+    next.look_y = 0.0;
     match key {
         "left" => next.left = pressed,
         "forward" => next.forward = pressed,
@@ -16,6 +18,19 @@ fn set_touch_flag(ui: WorldUiState, key: &'static str, pressed: bool) {
     }
     ui.touch_state.set(next);
     dispatch_command(InboundCommand::SetTouchInput(next));
+}
+
+fn dispatch_touch_look_delta(ui: WorldUiState, dx: f32, dy: f32) {
+    let mut base = ui.touch_state.get_untracked();
+    base.look_x = 0.0;
+    base.look_y = 0.0;
+    ui.touch_state.set(base);
+    let one_shot = TouchInputState {
+        look_x: dx,
+        look_y: dy,
+        ..base
+    };
+    dispatch_command(InboundCommand::SetTouchInput(one_shot));
 }
 
 #[component]
@@ -109,6 +124,16 @@ pub fn TouchControls(ui: WorldUiState) -> impl IntoView {
                     aria-label="Drag to look"
                     style="touch-action:none;"
                     on:pointerdown=move |e: web_sys::PointerEvent| {
+                        #[cfg(target_arch = "wasm32")]
+                        {
+                            use wasm_bindgen::JsCast;
+                            if let Some(el) = e
+                                .current_target()
+                                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                            {
+                                let _ = el.set_pointer_capture(e.pointer_id());
+                            }
+                        }
                         drag_active.set(true);
                         last_x.set(f64::from(e.client_x()));
                         last_y.set(f64::from(e.client_y()));
@@ -123,14 +148,12 @@ pub fn TouchControls(ui: WorldUiState) -> impl IntoView {
                         let dy = (ny - last_y.get_untracked()) * 0.004;
                         last_x.set(nx);
                         last_y.set(ny);
-                        let mut next: TouchInputState = ui.touch_state.get_untracked();
-                        next.look_x += dx as f32;
-                        next.look_y += dy as f32;
-                        ui.touch_state.set(next);
-                        dispatch_command(InboundCommand::SetTouchInput(next));
+                        dispatch_touch_look_delta(ui, dx as f32, dy as f32);
                     }
                     on:pointerup=move |_| drag_active.set(false)
                     on:pointercancel=move |_| drag_active.set(false)
+                    on:pointerleave=move |_| drag_active.set(false)
+                    on:lostpointercapture=move |_| drag_active.set(false)
                 >
                     "Drag to look"
                 </button>

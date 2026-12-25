@@ -22,7 +22,7 @@ struct WorldBridgeCallbacks {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn build_bridge_callbacks(ui: WorldUiState) -> WorldBridgeCallbacks {
+fn build_bridge_callbacks(ui: WorldUiState, app_state: AppState) -> WorldBridgeCallbacks {
     use wasm_bindgen::JsCast;
     use wasm_bindgen::JsValue;
     use wasm_bindgen::closure::Closure;
@@ -40,11 +40,22 @@ fn build_bridge_callbacks(ui: WorldUiState) -> WorldBridgeCallbacks {
 
     let on_context_lost = Closure::<dyn FnMut()>::new(move || {
         dispatch_command(InboundCommand::SetGameplayBlocked(true));
+        let _ = ui
+            .mount_status
+            .try_set(String::from("2D FALLBACK ACTIVE (WEBGL CONTEXT LOST)"));
         let _ = ui.context_lost.try_set(true);
     });
 
     let on_context_restored = Closure::<dyn FnMut()>::new(move || {
         let _ = ui.context_lost.try_set(false);
+        let _ = ui
+            .mount_status
+            .try_set(String::from("3D WORLD ACTIVE (WEBGL2 + RAPIER3D)"));
+        let blocked = ui.is_gameplay_blocked_untracked(&app_state);
+        dispatch_command(InboundCommand::SetGameplayBlocked(blocked));
+        if !blocked {
+            crate::components::world::bridge::focus_world_canvas();
+        }
     });
 
     let on_interact = Closure::<dyn FnMut(JsValue)>::new(move |val: JsValue| {
@@ -155,7 +166,7 @@ pub fn WorldPage() -> impl IntoView {
                 return;
             }
 
-            let cb = build_bridge_callbacks(ui);
+            let cb = build_bridge_callbacks(ui, app_state);
             let handle_clone = cb.handle.clone();
             callbacks.set_value(Some(cb));
             let quality_str = initial_quality.as_str().to_string();
@@ -183,6 +194,7 @@ pub fn WorldPage() -> impl IntoView {
                         let _ = ui
                             .mount_status
                             .try_set(format!("WORLD MOUNT ERROR: {err:?}"));
+                        let _ = ui.context_lost.try_set(true);
                     }
                 }
             });
@@ -219,6 +231,10 @@ pub fn WorldPage() -> impl IntoView {
                         e.prevent_default();
                         ui.profile_modal_open.set(true);
                     }
+                    "b" | "B" => {
+                        e.prevent_default();
+                        ui.boot_dirt_mode.update(|v| *v = !*v);
+                    }
                     _ => {}
                 }
                 return;
@@ -235,39 +251,69 @@ pub fn WorldPage() -> impl IntoView {
             if ui.telemetry.get_untracked().drive.active {
                 return;
             }
+            let blocked_now = ui.is_gameplay_blocked_untracked(&app_state);
             match key.as_str() {
-                "m" | "M" => app_state.minimap_open.update(|v| *v = !*v),
-                "i" | "I" => app_state.directory_open.update(|v| *v = !*v),
-                "p" | "P" => {
-                    if !ui.experience_modal_open.get_untracked() {
-                        e.prevent_default();
-                        ui.experience_modal_open.set(true);
+                "m" | "M" => {
+                    if app_state.minimap_open.get_untracked() {
+                        app_state.minimap_open.set(false);
+                        dispatch_command(InboundCommand::SetGameplayBlocked(
+                            ui.is_gameplay_blocked_untracked(&app_state),
+                        ));
+                    } else if !blocked_now {
+                        app_state.minimap_open.set(true);
+                        dispatch_command(InboundCommand::SetGameplayBlocked(true));
                     }
                 }
-                "t" | "T" => dispatch_command(InboundCommand::StartDroneTour),
+                "i" | "I" => {
+                    if app_state.directory_open.get_untracked() {
+                        app_state.directory_open.set(false);
+                        dispatch_command(InboundCommand::SetGameplayBlocked(
+                            ui.is_gameplay_blocked_untracked(&app_state),
+                        ));
+                    } else if !blocked_now {
+                        app_state.directory_open.set(true);
+                        dispatch_command(InboundCommand::SetGameplayBlocked(true));
+                    }
+                }
+                "p" | "P" => {
+                    if !blocked_now {
+                        e.prevent_default();
+                        ui.experience_modal_open.set(true);
+                        dispatch_command(InboundCommand::SetGameplayBlocked(true));
+                    }
+                }
+                "t" | "T" => {
+                    if !blocked_now {
+                        dispatch_command(InboundCommand::StartDroneTour);
+                    }
+                }
                 "n" | "N" => {
-                    let next = match ui.telemetry.get_untracked().time_of_day {
-                        crate::components::world::bridge::TimeOfDay::Day => {
-                            crate::components::world::bridge::TimeOfDay::Sunset
-                        }
-                        crate::components::world::bridge::TimeOfDay::Sunset => {
-                            crate::components::world::bridge::TimeOfDay::Night
-                        }
-                        crate::components::world::bridge::TimeOfDay::Night => {
-                            crate::components::world::bridge::TimeOfDay::Day
-                        }
-                    };
-                    app_state.set_time_of_day(next.into());
-                    dispatch_command(InboundCommand::SetTimeOfDay(next));
+                    if !blocked_now {
+                        let next = match ui.telemetry.get_untracked().time_of_day {
+                            crate::components::world::bridge::TimeOfDay::Day => {
+                                crate::components::world::bridge::TimeOfDay::Sunset
+                            }
+                            crate::components::world::bridge::TimeOfDay::Sunset => {
+                                crate::components::world::bridge::TimeOfDay::Night
+                            }
+                            crate::components::world::bridge::TimeOfDay::Night => {
+                                crate::components::world::bridge::TimeOfDay::Day
+                            }
+                        };
+                        app_state.set_time_of_day(next.into());
+                        dispatch_command(InboundCommand::SetTimeOfDay(next));
+                    }
                 }
                 "F3" => {
-                    e.prevent_default();
-                    app_state.show_performance_hud.update(|v| *v = !*v);
+                    if !blocked_now {
+                        e.prevent_default();
+                        app_state.show_performance_hud.update(|v| *v = !*v);
+                    }
                 }
                 k if k.len() == 1 => {
-                    if let Ok(slot_num) = k.parse::<usize>()
+                    if !blocked_now
+                        && let Ok(slot_num) = k.parse::<usize>()
                         && (1..=8).contains(&slot_num)
-                        && !ui.is_gameplay_blocked(false)
                     {
                         activate_hotbar_slot(slot_num - 1, ui, &app_state);
                     }
@@ -292,7 +338,7 @@ pub fn WorldPage() -> impl IntoView {
             class="relative min-h-screen w-full overflow-x-hidden bg-[#0a0b0e] text-[#f4f4f5]"
             data-testid="frontier-world-shell"
         >
-            <div class="fixed top-1 left-1 z-[70] pointer-events-auto flex items-center gap-2 opacity-90">
+            <div class="fixed top-1 left-1 z-[88] pointer-events-auto flex items-center gap-2 opacity-90">
                 <a
                     href="/"
                     class="px-2 py-0.5 text-[9px] font-mono bg-[#171A20]/90 border border-[#525964] text-zinc-200 hover:text-white"
@@ -308,21 +354,28 @@ pub fn WorldPage() -> impl IntoView {
                 </span>
             </div>
 
-            <Show
-                when=move || !ui.context_lost.get()
-                fallback=|| view! { <WorldFallback /> }
+            <div
+                class="fixed inset-0 z-0 w-screen h-screen bg-[#0a0b0e]"
+                class:hidden=move || ui.context_lost.get()
             >
-                <div class="fixed inset-0 z-0 w-screen h-screen bg-[#0a0b0e]">
-                    <canvas
-                        id="frontier-world-canvas"
-                        width="960"
-                        height="540"
-                        tabindex="0"
-                        class="world-canvas w-full h-full block outline-none"
-                    ></canvas>
-                </div>
+                <canvas
+                    id="frontier-world-canvas"
+                    width="960"
+                    height="540"
+                    tabindex="0"
+                    class="world-canvas w-full h-full block outline-none"
+                ></canvas>
+            </div>
+
+            <Show when=move || !ui.context_lost.get()>
                 <WorldHUD ui=ui />
                 <WorldBootOverlay ui=ui />
+            </Show>
+
+            <Show when=move || ui.context_lost.get()>
+                <div class="relative z-[85] pt-10">
+                    <WorldFallback />
+                </div>
             </Show>
         </main>
     }

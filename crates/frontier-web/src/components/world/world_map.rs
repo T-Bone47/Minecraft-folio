@@ -1,4 +1,5 @@
 use crate::components::world::bridge::{InboundCommand, WorldUiState, dispatch_command};
+use crate::components::world::modal_frame::WorldModalFrame;
 use crate::state::AppState;
 use frontier_data::{CIRCUIT_WAYPOINTS, FACILITIES};
 use leptos::prelude::*;
@@ -14,7 +15,7 @@ pub fn WorldMap(ui: WorldUiState) -> impl IntoView {
     let app_state = expect_context::<AppState>();
     let selected_id = RwSignal::new(String::from("garage"));
 
-    let circuit_path = {
+    let circuit_path = StoredValue::new({
         let mut s = String::new();
         for (idx, wp) in CIRCUIT_WAYPOINTS.iter().enumerate() {
             let (x, y) = map_coord(wp[0], wp[2]);
@@ -26,7 +27,7 @@ pub fn WorldMap(ui: WorldUiState) -> impl IntoView {
         }
         s.push_str(" Z");
         s
-    };
+    });
 
     let (sf_x, sf_y) = map_coord(-24.0, -2.0);
     let active_fac = Signal::derive(move || {
@@ -52,13 +53,11 @@ pub fn WorldMap(ui: WorldUiState) -> impl IntoView {
 
     view! {
         <Show when=move || app_state.minimap_open.get()>
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Cartographer campus map"
-                class="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 font-silkscreen select-none"
+            <WorldModalFrame
+                aria_label="Cartographer campus map"
+                overlay_class="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 font-silkscreen select-none"
+                panel_class="w-full max-w-4xl max-h-[92vh] overflow-y-auto mc-panel-dark border-4 border-[#52525b] shadow-2xl p-5 md:p-7 relative"
             >
-                <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto mc-panel-dark border-4 border-[#52525b] shadow-2xl p-5 md:p-7 relative">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-zinc-700 pb-3 mb-4">
                         <div class="flex items-center gap-3">
                             <button
@@ -88,9 +87,9 @@ pub fn WorldMap(ui: WorldUiState) -> impl IntoView {
                                 <circle cx="200" cy="200" r="185" fill="#2d4a1d" stroke="#4d7c0f" stroke-width="4" />
                                 <circle cx="200" cy="200" r="180" fill="#365e23" />
                                 <circle cx="230" cy="190" r="25" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
-                                <path d={circuit_path.clone()} fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-                                <path d={circuit_path.clone()} fill="none" stroke="#18181b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-                                <path d={circuit_path.clone()} fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 4" />
+                                <path d={circuit_path.get_value()} fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d={circuit_path.get_value()} fill="none" stroke="#18181b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d={circuit_path.get_value()} fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4 4" />
                                 <rect x={sf_x - 4.0} y={sf_y - 2.0} width="8" height="4" fill="#fbbf24" />
                                 {FACILITIES
                                     .iter()
@@ -207,8 +206,7 @@ pub fn WorldMap(ui: WorldUiState) -> impl IntoView {
                             })
                             .collect_view()}
                     </div>
-                </div>
-            </div>
+            </WorldModalFrame>
         </Show>
     }
 }

@@ -120,6 +120,13 @@ pub struct TouchInputState {
     pub look_y: f32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CockpitCameraConfig {
+    pub fov: f32,
+    pub seat_height: f32,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "payload", rename_all = "camelCase")]
 pub enum InboundCommand {
@@ -132,6 +139,7 @@ pub enum InboundCommand {
     ResetDrive,
     ExitDrive,
     ToggleCockpit,
+    SetCockpitCamera(CockpitCameraConfig),
     StartDroneTour,
     StopDroneTour,
     FlyToFacility(String),
@@ -499,6 +507,10 @@ pub mod wasm_bridge {
         call_handle_method("onContextLost", &JsValue::NULL);
     }
 
+    pub fn emit_context_restored() {
+        call_handle_method("onContextRestored", &JsValue::NULL);
+    }
+
     pub fn attach_webgl_context_listeners(canvas_selector: &str) {
         let Some(window) = web_sys::window() else {
             return;
@@ -531,6 +543,7 @@ pub mod wasm_bridge {
             if let Ok(mut queue) = global_command_queue().lock() {
                 queue.context_lost = false;
             }
+            emit_context_restored();
         });
         let click_el = el.clone();
         let on_click =

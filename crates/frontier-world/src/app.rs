@@ -513,6 +513,14 @@ fn drain_commands_system(
             InboundCommand::ToggleCockpit => {
                 drive.cockpit_mode = !drive.cockpit_mode;
             }
+            InboundCommand::SetCockpitCamera(cfg) => {
+                if cfg.fov.is_finite() {
+                    drive.fov_deg = cfg.fov.clamp(55.0, 85.0);
+                }
+                if cfg.seat_height.is_finite() {
+                    drive.seat_offset = cfg.seat_height.clamp(-0.08, 0.12);
+                }
+            }
             InboundCommand::StartDroneTour => {
                 drive.stop();
                 audio.stop_driving();

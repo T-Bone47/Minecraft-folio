@@ -4,7 +4,6 @@ use leptos::prelude::*;
 
 #[component]
 pub fn WorldBootOverlay(ui: WorldUiState) -> impl IntoView {
-    let dirt_mode = RwSignal::new(false);
     let profile = &*PROFILE_DATA;
     let facilities_word = count_word(SITE_COUNTS.facilities, false).to_uppercase();
     let resume_href = SITE_ASSETS.resume_pdf;
@@ -21,7 +20,7 @@ pub fn WorldBootOverlay(ui: WorldUiState) -> impl IntoView {
         <Show when=move || ui.show_boot.get()>
             <div
                 class=move || {
-                    if dirt_mode.get() {
+                    if ui.boot_dirt_mode.get() {
                         "fixed inset-0 z-50 flex flex-col justify-between px-3 pb-3 pt-9 sm:px-5 sm:pb-5 sm:pt-9 select-none overflow-y-auto overflow-x-hidden font-sans mc-dirt-bg text-[#f4f4f5]"
                     } else {
                         "fixed inset-0 z-50 flex flex-col justify-between px-3 pb-3 pt-9 sm:px-5 sm:pb-5 sm:pt-9 select-none overflow-y-auto overflow-x-hidden font-sans bg-black/55 backdrop-blur-[1.5px] text-[#f4f4f5]"
@@ -47,10 +46,10 @@ pub fn WorldBootOverlay(ui: WorldUiState) -> impl IntoView {
                         <div class="flex items-center gap-2">
                             <button
                                 type="button"
-                                on:click=move |_| dirt_mode.update(|v| *v = !*v)
+                                on:click=move |_| ui.boot_dirt_mode.update(|v| *v = !*v)
                                 class="mc-btn px-2 py-1 text-[9px] font-pixel text-amber-300 hover:text-white"
                             >
-                                {move || if dirt_mode.get() { "THEME: MC DIRT" } else { "THEME: 3D WORLD" }}
+                                {move || if ui.boot_dirt_mode.get() { "THEME: MC DIRT" } else { "THEME: 3D WORLD" }}
                             </button>
                             <button
                                 type="button"

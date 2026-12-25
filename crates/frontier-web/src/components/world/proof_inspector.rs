@@ -1,4 +1,5 @@
 use crate::components::world::bridge::WorldUiState;
+use crate::components::world::modal_frame::WorldModalFrame;
 use frontier_core::frontier_director::{
     get_all_experiences, get_evidence_record, get_experience_by_id,
 };
@@ -39,11 +40,10 @@ pub fn EngineeringProofInspector(ui: WorldUiState) -> impl IntoView {
 
     view! {
         <Show when=move || ui.inspector_open.get()>
-            <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="inspector-title"
-                class="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-5 overflow-hidden font-sans"
+            <WorldModalFrame
+                aria_label="Engineering Proof Inspector"
+                overlay_class="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-5 overflow-hidden font-sans"
+                panel_class="relative w-full max-w-6xl h-[92vh] max-h-[900px] flex flex-col bg-[#171A20] text-[#C8CDD2] border border-[#C8CDD2]/30 shadow-2xl overflow-hidden"
             >
                 {move || {
                     let exp_id = ui.active_experience_id.get();
@@ -53,8 +53,9 @@ pub fn EngineeringProofInspector(ui: WorldUiState) -> impl IntoView {
                     let ev_id = exp
                         .and_then(|e| e.get("evidenceRecordId"))
                         .and_then(Value::as_str)
-                        .unwrap_or("motorsport");
-                    let record = get_evidence_record(ev_id);
+                        .unwrap_or("ev-motorsport");
+                    let record = get_evidence_record(ev_id)
+                        .or_else(|| get_evidence_record("ev-motorsport"));
                     let title = s(record, "title");
                     let layers = record.and_then(|r| r.get("layers"));
                     let current = layers.and_then(|l| l.get(&layer_id));
@@ -280,7 +281,7 @@ pub fn EngineeringProofInspector(ui: WorldUiState) -> impl IntoView {
                     };
 
                     view! {
-                        <div class="relative w-full max-w-6xl h-[92vh] max-h-[900px] flex flex-col bg-[#171A20] text-[#C8CDD2] border border-[#C8CDD2]/30 shadow-2xl overflow-hidden">
+                        <>
                             <header class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-[#121418] border-b border-[#C8CDD2]/20">
                                 <div>
                                     <div class="font-mono text-[10px] text-cyan-300 uppercase">
@@ -367,10 +368,10 @@ pub fn EngineeringProofInspector(ui: WorldUiState) -> impl IntoView {
                                     "OPEN FULL EVIDENCE PAGE ->"
                                 </a>
                             </footer>
-                        </div>
+                        </>
                     }
                 }}
-            </div>
+            </WorldModalFrame>
         </Show>
     }
 }

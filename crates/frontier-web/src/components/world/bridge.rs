@@ -111,6 +111,13 @@ pub struct TouchInputState {
     pub look_y: f32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CockpitCameraConfig {
+    pub fov: f32,
+    pub seat_height: f32,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", content = "payload", rename_all = "camelCase")]
 pub enum InboundCommand {
@@ -123,6 +130,7 @@ pub enum InboundCommand {
     ResetDrive,
     ExitDrive,
     ToggleCockpit,
+    SetCockpitCamera(CockpitCameraConfig),
     StartDroneTour,
     StopDroneTour,
     FlyToFacility(String),
@@ -268,6 +276,7 @@ pub enum VisitorTourStatus {
 #[derive(Clone, Copy)]
 pub struct WorldUiState {
     pub show_boot: RwSignal<bool>,
+    pub boot_dirt_mode: RwSignal<bool>,
     pub context_lost: RwSignal<bool>,
     pub mount_status: RwSignal<String>,
     pub telemetry: RwSignal<WorldBridgeTelemetry>,
@@ -288,6 +297,8 @@ pub struct WorldUiState {
     pub showcase_step: RwSignal<usize>,
     pub showcase_playing: RwSignal<bool>,
     pub showcase_speed: RwSignal<f32>,
+    pub showcase_recruiter_fast: RwSignal<bool>,
+    pub showcase_elapsed_s: RwSignal<f32>,
     pub active_experience_id: RwSignal<String>,
     pub active_evidence_layer: RwSignal<String>,
     pub preset_name: RwSignal<Option<String>>,
@@ -348,6 +359,7 @@ impl WorldUiState {
 
         Self {
             show_boot: RwSignal::new(initial_boot),
+            boot_dirt_mode: RwSignal::new(false),
             context_lost: RwSignal::new(false),
             mount_status: RwSignal::new(String::from("INITIALIZING BEVY WEBGL2 WORLD...")),
             telemetry: RwSignal::new(initial_telemetry),
@@ -366,6 +378,8 @@ impl WorldUiState {
             showcase_step: RwSignal::new(0),
             showcase_playing: RwSignal::new(showcase_active),
             showcase_speed: RwSignal::new(1.0),
+            showcase_recruiter_fast: RwSignal::new(true),
+            showcase_elapsed_s: RwSignal::new(0.0),
             active_experience_id: RwSignal::new(exp_id),
             active_evidence_layer: RwSignal::new(layer_id),
             preset_name: RwSignal::new(params.preset),
@@ -412,9 +426,11 @@ impl WorldUiState {
             || self.multiverse_modal_open.get()
     }
 
-    pub fn is_gameplay_blocked(&self, cli_open: bool) -> bool {
+    pub fn is_gameplay_blocked_untracked(&self, app_state: &AppState) -> bool {
         self.show_boot.get_untracked()
-            || cli_open
+            || app_state.cli_open.get_untracked()
+            || app_state.minimap_open.get_untracked()
+            || app_state.directory_open.get_untracked()
             || self.active_station_modal.get_untracked().is_some()
             || self.experience_modal_open.get_untracked()
             || self.inspector_open.get_untracked()
