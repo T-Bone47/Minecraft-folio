@@ -1,5 +1,7 @@
 use wasm_bindgen::prelude::*;
 
+pub mod part1_exports;
+
 #[wasm_bindgen]
 pub fn frontier_bridge_version() -> String {
     env!("CARGO_PKG_VERSION").to_string()

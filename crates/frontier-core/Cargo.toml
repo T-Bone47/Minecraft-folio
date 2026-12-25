@@ -8,3 +8,4 @@ license.workspace = true
 frontier-data = { path = "../frontier-data" }
 glam.workspace = true
 serde.workspace = true
+serde_json = "1.0.157"

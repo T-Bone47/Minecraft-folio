@@ -2880,6 +2880,7 @@ dependencies = [
  "frontier-data",
  "glam 0.33.12",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -2906,6 +2907,8 @@ name = "frontier-wasm-bridge"
 version = "0.1.0"
 dependencies = [
  "frontier-core",
+ "serde",
+ "serde_json",
  "wasm-bindgen",
 ]
 

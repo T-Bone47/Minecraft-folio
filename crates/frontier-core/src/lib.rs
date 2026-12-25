@@ -2,6 +2,18 @@ use frontier_data::SITE_IDENTITY;
 use glam::Vec3;
 use serde::{Deserialize, Serialize};
 
+pub mod audio_targets;
+pub mod digital_twin;
+pub mod drive;
+pub mod fast_f1;
+pub mod garage;
+pub mod ghost_lap;
+mod js_math;
+pub mod silicon;
+pub mod strategy;
+pub mod terrain;
+pub mod world_bridge;
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct WorldAnchor {
     pub x: f32,
