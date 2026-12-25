@@ -38,20 +38,92 @@ enum FormStatus {
     Unsent,
 }
 
-#[cfg(target_arch = "wasm32")]
-fn safe_mailto(candidate: Option<&str>, fallback: String) -> String {
-    match candidate {
-        Some(raw) if raw.starts_with("mailto:") => raw.to_string(),
-        _ => fallback,
-    }
+fn has_control_char(value: &str) -> bool {
+    value
+        .chars()
+        .any(|c| c.is_control() || (c as u32) < 0x20 || (c as u32) == 0x7F)
 }
 
-#[cfg(target_arch = "wasm32")]
-fn safe_https(candidate: Option<&str>, fallback: &str) -> String {
-    match candidate {
-        Some(raw) if raw.starts_with("https://") => raw.to_string(),
-        _ => fallback.to_string(),
+/// Validates a fallback contact email address returned by `/api/contact`.
+pub fn safe_fallback_email(raw: &str) -> Option<String> {
+    if has_control_char(raw) {
+        return None;
     }
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed.chars().count() > CONTACT_LIMITS.email_max
+        || trimmed.chars().any(char::is_whitespace)
+    {
+        return None;
+    }
+    let (local, domain) = trimmed.split_once('@')?;
+    if local.is_empty() || domain.contains('@') || domain.starts_with('.') || domain.ends_with('.')
+    {
+        return None;
+    }
+    if domain.contains("..") {
+        return None;
+    }
+    let (host, tld) = domain.rsplit_once('.')?;
+    if host.is_empty() || tld.len() < 2 || !tld.chars().all(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+/// Validates a `mailto:` fallback URI against control-char/header injection and malformed recipients.
+pub fn safe_mailto(raw: &str) -> Option<String> {
+    if has_control_char(raw) {
+        return None;
+    }
+    let rest = raw.strip_prefix("mailto:")?;
+    let (recipient, query_opt) = match rest.split_once('?') {
+        Some((r, q)) => (r, Some(q)),
+        None => (rest, None),
+    };
+    if recipient.chars().any(char::is_whitespace) || safe_fallback_email(recipient).is_none() {
+        return None;
+    }
+    if let Some(query) = query_opt
+        && query.chars().any(char::is_whitespace)
+    {
+        return None;
+    }
+    Some(raw.to_string())
+}
+
+/// Validates an `https://` LinkedIn profile fallback URL (strict host allowlist, no userinfo/whitespace/control chars).
+pub fn safe_https_linkedin(raw: &str) -> Option<String> {
+    if has_control_char(raw) || raw.chars().any(char::is_whitespace) {
+        return None;
+    }
+    let rest = raw.strip_prefix("https://")?;
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    if authority.is_empty() || authority.contains('@') {
+        return None;
+    }
+    let host = match authority.split_once(':') {
+        Some((h, port)) => {
+            if port.is_empty() || !port.chars().all(|c| c.is_ascii_digit()) {
+                return None;
+            }
+            h
+        }
+        None => authority,
+    };
+    let host_lower = host.to_ascii_lowercase();
+    let is_linkedin_host = host_lower == "linkedin.com" || host_lower.ends_with(".linkedin.com");
+    if !is_linkedin_host
+        || host_lower.starts_with('.')
+        || host_lower.contains("..")
+        || !host_lower
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+    {
+        return None;
+    }
+    Some(raw.to_string())
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -128,10 +200,24 @@ pub fn ContactPage() -> impl IntoView {
     let fallback_email = RwSignal::new(default_email.clone());
     let fallback_linkedin = RwSignal::new(default_linkedin.clone());
     let copied_target = RwSignal::new(None::<&'static str>);
+    let copy_generation = RwSignal::new(0_u64);
     let manual_copy_value = RwSignal::new(None::<String>);
+
+    let reset_transient_feedback = move |clear_mailto: bool| {
+        let _ = copied_target.try_set(None);
+        let _ = copy_generation.try_update(|g| *g = g.wrapping_add(1));
+        let _ = manual_copy_value.try_set(None);
+        if clear_mailto {
+            let _ = fallback_mailto.try_set(String::new());
+        }
+    };
 
     let on_submit = move |ev: web_sys::SubmitEvent| {
         ev.prevent_default();
+        if status.get_untracked() == FormStatus::Sending {
+            return;
+        }
+
         let n = name.get_untracked();
         let em = email.get_untracked();
         let org = organisation.get_untracked();
@@ -139,7 +225,7 @@ pub fn ContactPage() -> impl IntoView {
         let hp = website.get_untracked();
 
         notice.set(None);
-        manual_copy_value.set(None);
+        reset_transient_feedback(true);
 
         if let Err(validation_errors) = validate_contact_fields(&n, &em, &org, &msg, &hp) {
             errors.set(validation_errors);
@@ -193,20 +279,21 @@ pub fn ContactPage() -> impl IntoView {
                             .and_then(|v| v.as_str())
                             .unwrap_or("Web-form delivery is unavailable right now.")
                             .to_string();
-                        let fb_href = safe_mailto(
-                            body.get("fallback").and_then(|v| v.as_str()),
-                            local_mailto,
-                        );
+                        let fb_href = body
+                            .get("fallback")
+                            .and_then(|v| v.as_str())
+                            .and_then(safe_mailto)
+                            .unwrap_or(local_mailto);
                         let fb_email = body
                             .get("email")
                             .and_then(|v| v.as_str())
-                            .filter(|s| s.contains('@'))
-                            .unwrap_or(&def_email)
-                            .to_string();
-                        let fb_linkedin = safe_https(
-                            body.get("linkedin").and_then(|v| v.as_str()),
-                            &def_linkedin,
-                        );
+                            .and_then(safe_fallback_email)
+                            .unwrap_or(def_email);
+                        let fb_linkedin = body
+                            .get("linkedin")
+                            .and_then(|v| v.as_str())
+                            .and_then(safe_https_linkedin)
+                            .unwrap_or(def_linkedin);
                         let _ = notice.try_set(Some(msg_txt));
                         let _ = fallback_mailto.try_set(fb_href);
                         let _ = fallback_email.try_set(fb_email);
@@ -232,10 +319,29 @@ pub fn ContactPage() -> impl IntoView {
     let copy_value = move |target: &'static str, text: String| {
         #[cfg(target_arch = "wasm32")]
         {
+            use wasm_bindgen::JsCast;
+            use wasm_bindgen::closure::Closure;
+
             wasm_bindgen_futures::spawn_local(async move {
                 if crate::pages::copy_text_to_clipboard(&text).await {
+                    let next_gen = copy_generation
+                        .try_get_untracked()
+                        .unwrap_or(0)
+                        .wrapping_add(1);
+                    let _ = copy_generation.try_set(next_gen);
                     let _ = manual_copy_value.try_set(None);
                     let _ = copied_target.try_set(Some(target));
+                    if let Some(win) = web_sys::window() {
+                        let cb = Closure::once_into_js(move || {
+                            if copy_generation.try_get_untracked() == Some(next_gen) {
+                                let _ = copied_target.try_set(None);
+                            }
+                        });
+                        let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
+                            cb.as_ref().unchecked_ref(),
+                            2200,
+                        );
+                    }
                 } else {
                     let _ = copied_target.try_set(None);
                     let _ = manual_copy_value.try_set(Some(text));
@@ -380,13 +486,17 @@ pub fn ContactPage() -> impl IntoView {
                                         autocomplete="name"
                                         maxlength=CONTACT_LIMITS.name_max.to_string()
                                         prop:value=move || name.get()
-                                        on:input=move |ev| name.set(event_target_value(&ev))
+                                        on:input=move |ev| {
+                                            name.set(event_target_value(&ev));
+                                            reset_transient_feedback(true);
+                                        }
                                         aria-invalid=move || if errors.get().contains_key("name") { "true" } else { "false" }
+                                        aria-describedby=move || errors.get().contains_key("name").then_some("contact-error-name")
                                         class=field_class
                                         placeholder="Who is writing"
                                     />
                                     {move || errors.get().get("name").cloned().map(|msg| {
-                                        view! { <span id="contact-error-name" class="text-[10px] text-red-400 block">{msg}</span> }
+                                        view! { <span id="contact-error-name" role="alert" class="text-[10px] text-red-400 block">{msg}</span> }
                                     })}
                                 </label>
 
@@ -398,13 +508,17 @@ pub fn ContactPage() -> impl IntoView {
                                         autocomplete="email"
                                         maxlength=CONTACT_LIMITS.email_max.to_string()
                                         prop:value=move || email.get()
-                                        on:input=move |ev| email.set(event_target_value(&ev))
+                                        on:input=move |ev| {
+                                            email.set(event_target_value(&ev));
+                                            reset_transient_feedback(false);
+                                        }
                                         aria-invalid=move || if errors.get().contains_key("email") { "true" } else { "false" }
+                                        aria-describedby=move || errors.get().contains_key("email").then_some("contact-error-email")
                                         class=field_class
                                         placeholder="you@company.com"
                                     />
                                     {move || errors.get().get("email").cloned().map(|msg| {
-                                        view! { <span id="contact-error-email" class="text-[10px] text-red-400 block">{msg}</span> }
+                                        view! { <span id="contact-error-email" role="alert" class="text-[10px] text-red-400 block">{msg}</span> }
                                     })}
                                 </label>
                             </div>
@@ -417,12 +531,17 @@ pub fn ContactPage() -> impl IntoView {
                                     autocomplete="organization"
                                     maxlength=CONTACT_LIMITS.organisation_max.to_string()
                                     prop:value=move || organisation.get()
-                                    on:input=move |ev| organisation.set(event_target_value(&ev))
+                                    on:input=move |ev| {
+                                        organisation.set(event_target_value(&ev));
+                                        reset_transient_feedback(true);
+                                    }
+                                    aria-invalid=move || if errors.get().contains_key("organisation") { "true" } else { "false" }
+                                    aria-describedby=move || errors.get().contains_key("organisation").then_some("contact-error-organisation")
                                     class=field_class
                                     placeholder="Team, school or organisation"
                                 />
                                 {move || errors.get().get("organisation").cloned().map(|msg| {
-                                    view! { <span class="text-[10px] text-red-400 block">{msg}</span> }
+                                    view! { <span id="contact-error-organisation" role="alert" class="text-[10px] text-red-400 block">{msg}</span> }
                                 })}
                             </label>
 
@@ -433,15 +552,19 @@ pub fn ContactPage() -> impl IntoView {
                                     rows="5"
                                     maxlength=CONTACT_LIMITS.message_max.to_string()
                                     prop:value=move || message.get()
-                                    on:input=move |ev| message.set(event_target_value(&ev))
+                                    on:input=move |ev| {
+                                        message.set(event_target_value(&ev));
+                                        reset_transient_feedback(true);
+                                    }
                                     aria-invalid=move || if errors.get().contains_key("message") { "true" } else { "false" }
+                                    aria-describedby=move || errors.get().contains_key("message").then_some("contact-error-message")
                                     class=format!("{field_class} resize-y")
                                     placeholder="The role, project or question you have in mind"
                                 ></textarea>
                                 <span class="flex items-center justify-between text-[10px] text-zinc-500">
                                     <span>
                                         {move || match errors.get().get("message").cloned() {
-                                            Some(err) => view! { <span id="contact-error-message" class="text-red-400">{err}</span> }.into_any(),
+                                            Some(err) => view! { <span id="contact-error-message" role="alert" class="text-red-400">{err}</span> }.into_any(),
                                             None => view! { <span>"Minimum 20 characters."</span> }.into_any(),
                                         }}
                                     </span>
@@ -475,11 +598,8 @@ pub fn ContactPage() -> impl IntoView {
                                 let draft = build_contact_draft(Some(&n), Some(&org), Some(&msg));
                                 let fb_mailto = {
                                     let saved = fallback_mailto.get();
-                                    if saved.starts_with("mailto:") {
-                                        saved
-                                    } else {
-                                        build_mailto_href(Some(&n), Some(&org), Some(&msg))
-                                    }
+                                    safe_mailto(&saved)
+                                        .unwrap_or_else(|| build_mailto_href(Some(&n), Some(&org), Some(&msg)))
                                 };
                                 let fb_email = fallback_email.get();
                                 let fb_email_copy = fb_email.clone();

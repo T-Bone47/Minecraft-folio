@@ -1,7 +1,9 @@
 use frontier_data::{FACILITIES, PROJECTS, SITE_COUNTS};
 use frontier_web::app::App;
 use frontier_web::components::voxel_ui::VoxelModal;
-use frontier_web::pages::contact::validate_contact_fields;
+use frontier_web::pages::contact::{
+    safe_fallback_email, safe_https_linkedin, safe_mailto, validate_contact_fields,
+};
 use leptos::prelude::{ElementChild, Owner, RenderHtml, RwSignal, provide_context, view};
 use leptos_router::location::RequestUrl;
 
@@ -327,4 +329,94 @@ fn contact_validation_delegates_to_canonical_rules() {
         "",
     );
     assert!(ok.is_ok());
+
+    let contact_html = render_route("/contact");
+    assert!(contact_html.contains("name=\"organisation\""));
+    assert_eq!(
+        contact_html.matches("aria-invalid=\"false\"").count(),
+        4,
+        "name, email, organisation, and message inputs must all wire aria-invalid"
+    );
+}
+
+#[test]
+fn contact_fallback_url_and_email_guards_reject_malicious_inputs() {
+    assert_eq!(
+        safe_fallback_email("dreamteamoliver@gmail.com").as_deref(),
+        Some("dreamteamoliver@gmail.com")
+    );
+    assert_eq!(
+        safe_fallback_email("  team@example.org ").as_deref(),
+        Some("team@example.org")
+    );
+    for bad_email in [
+        "",
+        "@",
+        "a@",
+        "@example.com",
+        "a b@c.com",
+        "evil@example..com",
+        "evil@localhost",
+        "evil\r\n@example.com",
+        "evil@example.com\nBcc:x@y.com",
+        "two@@example.com",
+    ] {
+        assert_eq!(
+            safe_fallback_email(bad_email),
+            None,
+            "expected safe_fallback_email to reject {bad_email:?}"
+        );
+    }
+
+    assert_eq!(
+        safe_mailto("mailto:dreamteamoliver@gmail.com?subject=Portfolio%20enquiry").as_deref(),
+        Some("mailto:dreamteamoliver@gmail.com?subject=Portfolio%20enquiry")
+    );
+    assert_eq!(
+        safe_mailto("mailto:team@example.org").as_deref(),
+        Some("mailto:team@example.org")
+    );
+    for bad_mailto in [
+        "javascript:alert(1)",
+        "https://evil.example",
+        "mailto:",
+        "mailto:evil\r\nBcc:victim@example.com",
+        "mailto:evil@example.com?subject=hi\r\nBcc:x@y.com",
+        "mailto:bad addr@example.com",
+        "mailto:a@b",
+        "mailto:evil@example.com?subject=raw space",
+        "mailto:evil@example.com\0",
+    ] {
+        assert_eq!(
+            safe_mailto(bad_mailto),
+            None,
+            "expected safe_mailto to reject {bad_mailto:?}"
+        );
+    }
+
+    assert_eq!(
+        safe_https_linkedin("https://www.linkedin.com/in/asish-oliver-56b454324").as_deref(),
+        Some("https://www.linkedin.com/in/asish-oliver-56b454324")
+    );
+    assert_eq!(
+        safe_https_linkedin("https://linkedin.com/in/example").as_deref(),
+        Some("https://linkedin.com/in/example")
+    );
+    for bad_url in [
+        "http://www.linkedin.com/in/x",
+        "https://",
+        "https://evil.example/phish",
+        "https://linkedin.com@evil.example/in/x",
+        "https://notlinkedin.com/in/x",
+        "https://www.linkedin.com/in/x y",
+        "https://www.linkedin.com/in/x\r\n",
+        "https://www.linkedin.com:abc/in/x",
+        "https://.linkedin.com/in/x",
+    ] {
+        assert_eq!(
+            safe_https_linkedin(bad_url),
+            None,
+            "expected safe_https_linkedin to reject {bad_url:?}"
+        );
+    }
 }

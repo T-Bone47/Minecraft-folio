@@ -26,22 +26,28 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+let contactPostCount = 0;
+
 function startStaticServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const urlPath = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
       if (urlPath === '/api/contact' && req.method === 'POST') {
-        // Real contact fallback behavior is verified via interception below.
-        res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(
-          JSON.stringify({
-            ok: false,
-            message: 'Mail relay is not configured on this preview.',
-            fallback: 'mailto:dreamteamoliver@gmail.com?subject=Portfolio%20enquiry',
-            email: 'dreamteamoliver@gmail.com',
-            linkedin: 'https://www.linkedin.com/in/asish-oliver-56b454324',
-          })
-        );
+        // Static QA server simulates an unconfigured mail relay (503) with a short delay
+        // so the test can verify the double-submit Enter guard and fallback panel.
+        contactPostCount += 1;
+        setTimeout(() => {
+          res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(
+            JSON.stringify({
+              ok: false,
+              message: 'Mail relay is not configured on this preview.',
+              fallback: 'mailto:dreamteamoliver@gmail.com?subject=Portfolio%20enquiry',
+              email: 'dreamteamoliver@gmail.com',
+              linkedin: 'https://www.linkedin.com/in/asish-oliver-56b454324',
+            })
+          );
+        }, 180);
         return;
       }
 
@@ -245,33 +251,82 @@ try {
     }
   }
 
-  // Contact form: validation + intercepted 503 fallback
+  // Contact form: a11y error wiring + double-submit guard + dynamic 503 fallback
   await desktop.goto(`${baseUrl}/contact`, { waitUntil: 'networkidle0', timeout: 60_000 });
   await desktop.waitForSelector('form', { timeout: 15_000 });
+  await desktop.$eval('input[name="organisation"]', (el) => {
+    el.value = 'X'.repeat(121);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await desktop.click('button[type="submit"]');
   await desktop.waitForSelector('#contact-error-name', { timeout: 5_000 });
   await desktop.waitForSelector('#contact-error-email', { timeout: 5_000 });
+  await desktop.waitForSelector('#contact-error-organisation', { timeout: 5_000 });
   await desktop.waitForSelector('#contact-error-message', { timeout: 5_000 });
-  console.log('PASS /contact client validation shows per-field errors');
+  const a11yErrors = await desktop.evaluate(() => {
+    const checks = [
+      ['input[name="name"]', 'contact-error-name'],
+      ['input[name="email"]', 'contact-error-email'],
+      ['input[name="organisation"]', 'contact-error-organisation'],
+      ['textarea[name="message"]', 'contact-error-message'],
+    ];
+    return checks.map(([sel, errId]) => {
+      const field = document.querySelector(sel);
+      const err = document.getElementById(errId);
+      return {
+        sel,
+        invalid: field?.getAttribute('aria-invalid'),
+        describedBy: field?.getAttribute('aria-describedby'),
+        role: err?.getAttribute('role'),
+      };
+    });
+  });
+  for (const row of a11yErrors) {
+    assert.equal(row.invalid, 'true', `${row.sel}: expected aria-invalid="true"`);
+    assert.ok(row.describedBy, `${row.sel}: expected aria-describedby wired`);
+    assert.equal(row.role, 'alert', `${row.sel}: expected role="alert" on error element`);
+  }
+  console.log('PASS /contact client validation wires aria-invalid, aria-describedby, and role="alert" for all 4 fields');
 
   allowContact503 = true;
+  contactPostCount = 0;
+  await desktop.$eval('input[name="organisation"]', (el) => {
+    el.value = 'Apex Telemetry';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await desktop.type('input[name="name"]', 'Priya Raman');
   await desktop.type('input[name="email"]', 'priya@example.com');
-  await desktop.type('input[name="organisation"]', 'Apex Telemetry');
   await desktop.type(
     'textarea[name="message"]',
     'Would love to discuss AI/ML and telemetry systems engineering roles.'
   );
-  await desktop.click('button[type="submit"]');
+  // Rapid Enter-key double-submit inside text input must dispatch strictly 1 POST request
+  await desktop.focus('input[name="name"]');
+  await desktop.keyboard.press('Enter');
+  await desktop.keyboard.press('Enter');
   await desktop.waitForSelector('[data-testid="contact-fallback"]', { timeout: 10_000 });
+  assert.equal(contactPostCount, 1, `Expected 1 POST /api/contact during rapid Enter presses, got ${contactPostCount}`);
   const fallbackMailto = await desktop.$eval(
     '[data-testid="contact-fallback"] a[href^="mailto:"]',
     (el) => el.getAttribute('href')
   );
   assert.ok(fallbackMailto && fallbackMailto.startsWith('mailto:'), 'Expected mailto: link in fallback');
+  // Editing message while Unsent must recompute mailto: dynamically so it stays in sync with COPY DRAFT
+  await desktop.$eval('textarea[name="message"]', (el) => {
+    el.value = 'UPDATED_DRAFT_TOKEN discussing telemetry systems architecture.';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await desktop.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-testid="contact-fallback"] a[href^="mailto:"]')
+        ?.getAttribute('href')
+        ?.includes('UPDATED_DRAFT_TOKEN'),
+    { timeout: 5_000 }
+  );
   await desktop.screenshot({ path: '.100x/shots/task-6-contact.png', fullPage: false });
   allowContact503 = false;
-  console.log('PASS /contact 503 fallback renders mailto draft + copy controls');
+  console.log('PASS /contact double-submit guard + 503 fallback + live mailto draft sync');
 
   // Profile modal: open -> click non-focusable text -> Escape -> focus restore
   await desktop.goto(`${baseUrl}/profile`, { waitUntil: 'networkidle0', timeout: 60_000 });
