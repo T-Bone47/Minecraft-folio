@@ -351,6 +351,51 @@ fn director_evidence_lookup_and_lap_simulator_use_canonical_core() {
 }
 
 #[test]
+fn ambient_fx_omits_canvas_on_3d_routes_and_preserves_markers_on_home() {
+    let home_html = Owner::new().with(|| {
+        provide_context(RequestUrl::new(
+            "https://asish-engineering-world.vercel.app/",
+        ));
+        view! { <frontier_web::app::App /> }.to_html()
+    });
+    assert!(home_html.contains("data-ambient=\"minecraft-atmosphere\""));
+    assert!(home_html.contains("data-ambient=\"cursor-telemetry-fx\""));
+    assert_eq!(
+        home_html.matches("<canvas").count(),
+        2,
+        "home route should mount both ambient <canvas> layers"
+    );
+
+    for route in ["/world", "/avatar"] {
+        let html = Owner::new().with(|| {
+            provide_context(RequestUrl::new(&format!(
+                "https://asish-engineering-world.vercel.app{route}"
+            )));
+            view! { <frontier_web::app::App /> }.to_html()
+        });
+        assert!(
+            html.contains("data-ambient=\"minecraft-atmosphere\"")
+                && html.contains("data-ambient=\"cursor-telemetry-fx\""),
+            "{route} must keep ambient wrapper markers"
+        );
+        let canvas_count = html.matches("<canvas").count();
+        let expected_id = if route == "/world" {
+            "id=\"frontier-world-canvas\""
+        } else {
+            "id=\"frontier-avatar-canvas\""
+        };
+        assert_eq!(
+            canvas_count, 1,
+            "{route} must render only its 3D <canvas>, found {canvas_count}"
+        );
+        assert!(
+            html.contains(expected_id),
+            "{route} missing expected {expected_id}"
+        );
+    }
+}
+
+#[test]
 fn hygiene_zero_unsafe_inner_html_or_unwrap_in_frontier_web_src() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let src_dir = manifest_dir.join("src");

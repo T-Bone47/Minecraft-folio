@@ -364,15 +364,19 @@ mod fx_runtime {
     }
 }
 
+fn is_3d_pathname(path: &str) -> bool {
+    matches!(path, "/world" | "/avatar")
+}
+
 #[component]
 pub fn MinecraftAtmosphere() -> impl IntoView {
     let location = use_location();
     let canvas_ref = NodeRef::<html::Canvas>::new();
-    let is_world = Memo::new(move |_| location.pathname.get() == "/world");
+    let is_3d_route = Memo::new(move |_| is_3d_pathname(location.pathname.get().as_str()));
 
     #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
-        if !is_world.get() {
+        if !is_3d_route.get() && canvas_ref.get().is_some() {
             fx_runtime::start_atmosphere_loop(canvas_ref);
         }
     });
@@ -382,7 +386,7 @@ pub fn MinecraftAtmosphere() -> impl IntoView {
             data-ambient="minecraft-atmosphere"
             aria-hidden="true"
             class=move || {
-                if is_world.get() {
+                if is_3d_route.get() {
                     "hidden"
                 } else {
                     "fixed inset-0 pointer-events-none z-0 overflow-hidden select-none print:hidden"
@@ -401,7 +405,9 @@ pub fn MinecraftAtmosphere() -> impl IntoView {
                 class="absolute inset-0 opacity-25"
                 style="background-size: 16px 16px; background-image: linear-gradient(to right, rgba(255, 128, 0, 0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 210, 190, 0.025) 1px, transparent 1px);"
             ></div>
-            <canvas node_ref=canvas_ref class="absolute inset-0 w-full h-full block"></canvas>
+            <Show when=move || !is_3d_route.get()>
+                <canvas node_ref=canvas_ref class="absolute inset-0 w-full h-full block"></canvas>
+            </Show>
             <div
                 class="absolute inset-0 pointer-events-none"
                 style="background: radial-gradient(circle at center, transparent 40%, rgba(5, 5, 8, 0.6) 80%, rgba(5, 5, 8, 0.95) 100%);"
@@ -412,19 +418,32 @@ pub fn MinecraftAtmosphere() -> impl IntoView {
 
 #[component]
 pub fn CursorTelemetryFX() -> impl IntoView {
+    let location = use_location();
     let canvas_ref = NodeRef::<html::Canvas>::new();
+    let is_3d_route = Memo::new(move |_| is_3d_pathname(location.pathname.get().as_str()));
 
     #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
-        fx_runtime::attach_cursor_fx(canvas_ref);
+        if !is_3d_route.get() && canvas_ref.get().is_some() {
+            fx_runtime::attach_cursor_fx(canvas_ref);
+        }
     });
 
     view! {
-        <canvas
-            node_ref=canvas_ref
+        <div
             data-ambient="cursor-telemetry-fx"
             aria-hidden="true"
-            class="fixed inset-0 w-full h-full pointer-events-none z-[200] select-none print:hidden"
-        ></canvas>
+            class=move || {
+                if is_3d_route.get() {
+                    "hidden"
+                } else {
+                    "fixed inset-0 pointer-events-none z-[200] select-none print:hidden"
+                }
+            }
+        >
+            <Show when=move || !is_3d_route.get()>
+                <canvas node_ref=canvas_ref class="w-full h-full block"></canvas>
+            </Show>
+        </div>
     }
 }

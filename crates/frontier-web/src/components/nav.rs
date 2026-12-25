@@ -471,7 +471,7 @@ fn PortfolioNavView(current_path: Memo<String>) -> impl IntoView {
                         aria-label="Toggle navigation menu"
                         aria-expanded=move || if mobile_open.get() { "true" } else { "false" }
                         aria-controls="mobile-nav-drawer"
-                        class="xl:hidden mc-btn-stone h-11 w-11 sm:h-9 sm:w-9 flex items-center justify-center p-0 shrink-0"
+                        class="xl:hidden mc-btn-stone h-11 w-11 flex items-center justify-center p-0 shrink-0"
                     >
                         {move || {
                             if mobile_open.get() {

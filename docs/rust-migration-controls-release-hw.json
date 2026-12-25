@@ -9,7 +9,13 @@
     "High, medium and low quality switches remain usable",
     "Reload resumes an explorable world",
     "Mobile world fits screen and touch hold moves player",
-    "Mobile touch accelerates and switches cockpit camera"
+    "Mobile touch accelerates and switches cockpit camera",
+    "Runtime WebGL context loss exposes fallback"
   ],
-  "errors": []
+  "errors": [],
+  "passed": true,
+  "date": "2026-12-25T18:02:34.550Z",
+  "durationMs": 86209,
+  "softwareGL": false,
+  "exitCode": 0
 }
