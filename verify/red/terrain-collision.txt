@@ -1,43 +1,44 @@
 # made by 100x verify mutate
 # command: cargo test -p frontier-core
-# defect: crates/frontier-core/src/terrain.rs:376 edit: Skipping movement subdivision must allow large steps to tunnel through facility walls and fail resolve_movement tests
+# defect: crates/frontier-core/src/terrain.rs:397 edit: Skipping movement subdivision must allow large steps to tunnel through facility walls and fail resolve_movement tests
 # exit: 101
-# digest: 8bc05cbd336f5015
-FAIL  terrain-collision. a planted defect made the check fail at crates/frontier-core/src/terrain.rs:376: edit: Skipping movement subdivision must allow large steps to tunnel through facility walls and fail resolve_movement tests (exit 101)
+# digest: 0954d2318d83fd52
+FAIL  terrain-collision. a planted defect made the check fail at crates/frontier-core/src/terrain.rs:397: edit: Skipping movement subdivision must allow large steps to tunnel through facility walls and fail resolve_movement tests (exit 101)
 Compiling frontier-core v0.1.0 (<project>\crates\frontier-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.76s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.05s
      Running unittests src\lib.rs (target\debug\build\frontier-core/930b5657f537d8ed\out\frontier_core-930b5657f537d8ed.exe)
 
 running 2 tests
-test tests::spawn_anchor_converts_to_glam_vec3 ... ok
 test tests::summary_banner_reflects_canonical_counts ... ok
+test tests::spawn_anchor_converts_to_glam_vec3 ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests\part1_physics_telemetry.rs (target\debug\build\frontier-core/7e573cd893e1b735\out\part1_physics_telemetry-7e573cd893e1b735.exe)
 
-running 9 tests
+running 10 tests
 test audio_targets_bounded_for_extreme_and_invalid_inputs ... ok
 test drive_review_focus_edge_cases ... ok
 test garage_vehicle_setup_and_aerodynamics ... ok
 test world_bridge_dto_contracts_roundtrip ... ok
-test drive_cockpit_and_frontier_invariants ... ok
 test terrain_model_heights_facilities_doorways_and_depenetration ... FAILED
 test strategy_tire_degradation_and_monte_carlo ... ok
-test digital_twin_fast_f1_ghost_lap_and_silicon ... ok
+test drive_cockpit_and_frontier_invariants ... ok
 test replay_ts_recorded_part1_cases_jsonl ... FAILED
+test core_safety_guards_reject_unbounded_or_empty_inputs ... ok
+test digital_twin_fast_f1_ghost_lap_and_silicon ... ok
 
 failures:
 
 ---- terrain_model_heights_facilities_doorways_and_depenetration stdout ----
 
-thread 'terrain_model_heights_facilities_doorways_and_depenetration' (23792) panicked at crates\frontier-core\tests\part1_physics_telemetry.rs:484:5:
+thread 'terrain_model_heights_facilities_doorways_and_depenetration' (23620) panicked at crates\frontier-core\tests\part1_physics_telemetry.rs:492:5:
 assertion failed: long_step.z > -14.0
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 ---- replay_ts_recorded_part1_cases_jsonl stdout ----
 
-thread 'replay_ts_recorded_part1_cases_jsonl' (8464) panicked at crates\frontier-core\tests\part1_physics_telemetry.rs:95:9:
+thread 'replay_ts_recorded_part1_cases_jsonl' (6812) panicked at crates\frontier-core\tests\part1_physics_telemetry.rs:96:9:
 line 208 [terrain.resolveMovement::garage_long_step].z: actual -20 vs expected -13.571428571428577 (diff 6.4285714285714235 > tol 0.000000001)
 
 
@@ -45,6 +46,6 @@ failures:
     replay_ts_recorded_part1_cases_jsonl
     terrain_model_heights_facilities_doorways_and_depenetration
 
-test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
 error: test failed, to rerun pass `-p frontier-core --test part1_physics_telemetry`

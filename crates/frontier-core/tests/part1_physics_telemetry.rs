@@ -22,8 +22,9 @@ use frontier_core::ghost_lap::{
 };
 use frontier_core::silicon::{canonical_circuits, evaluate_circuit};
 use frontier_core::strategy::{
-    CANONICAL_STRATEGY_PLANS, MONZA_DEFAULT_ENVIRONMENT, TireCompound,
-    run_monte_carlo_race_simulation, simulate_strategy_laps,
+    CANONICAL_STRATEGY_PLANS, MONZA_DEFAULT_ENVIRONMENT, RaceStrategyPlan, TireCompound,
+    run_monte_carlo_race_simulation, simulate_strategy_laps, try_run_monte_carlo_race_simulation,
+    try_simulate_strategy_laps,
 };
 use frontier_core::terrain::{
     CAMPUS_HALF_EXTENT, CAMPUS_ISLAND_RADIUS, PLAYER_CLAMP_RADIUS, POND, TREE_POSITIONS,
@@ -375,9 +376,15 @@ fn drive_review_focus_edge_cases() {
         None,
     );
     assert!(!s1.state.wall_contact);
+    assert!(s1.state.progress > pre_wrap.progress);
     assert!(s2.state.wall_contact);
+    assert!(s2.state.progress > s1.state.progress);
     assert_eq!(s2.state.collisions, 1);
-    assert!(s2.state.speed < 10.0);
+    let drag_before_contact =
+        0.015 * s1.state.speed * s1.state.speed.abs() + 0.35 * s1.state.speed.signum();
+    let expected_pre_contact =
+        (s1.state.speed + (8.0 - drag_before_contact) * (1.0 / 60.0)).clamp(-5.0, 22.0);
+    assert!((s2.state.speed - expected_pre_contact * WALL_CONTACT_SPEED).abs() < 1e-12);
     // Third step while still scraping barrier does NOT re-apply WALL_CONTACT_SPEED
     let s3 = step_drive(
         &s2.state,
@@ -389,6 +396,7 @@ fn drive_review_focus_edge_cases() {
         None,
     );
     assert!(s3.state.wall_contact);
+    assert!(s3.state.progress > s2.state.progress);
     assert_eq!(s3.state.collisions, 1);
     assert!(s3.state.speed > s2.state.speed);
     let _ = (
@@ -1061,4 +1069,41 @@ fn replay_ts_recorded_part1_cases_jsonl() {
         assert_json_approx(&actual, expected, 1e-9, &ctx);
     }
     assert_eq!(count, 297, "expected all 297 TS-recorded cases to replay");
+}
+
+#[test]
+fn core_safety_guards_reject_unbounded_or_empty_inputs() {
+    assert!(try_simulate_strategy_laps(&[], &MONZA_DEFAULT_ENVIRONMENT).is_err());
+    assert!(simulate_strategy_laps(&[], &MONZA_DEFAULT_ENVIRONMENT).is_empty());
+
+    let empty_plan = RaceStrategyPlan {
+        id: "empty".to_string(),
+        name: "Empty".to_string(),
+        tagline: "".to_string(),
+        description: "".to_string(),
+        stints: Vec::new(),
+    };
+    assert!(
+        try_run_monte_carlo_race_simulation(&empty_plan, &MONZA_DEFAULT_ENVIRONMENT, 10).is_err()
+    );
+    let fallback_mc = run_monte_carlo_race_simulation(&empty_plan, &MONZA_DEFAULT_ENVIRONMENT, 0);
+    assert!(fallback_mc.laps_data.is_empty());
+
+    let inf_move = resolve_movement(0.0, 0.0, f64::INFINITY, 0.0, 0.38);
+    assert!((inf_move.x - 0.0).abs() < 1e-12 && (inf_move.z - 0.0).abs() < 1e-12);
+    let huge_move = resolve_movement(0.0, 0.0, 1e9, 0.0, 0.38);
+    assert!(huge_move.x.is_finite() && huge_move.z.is_finite());
+
+    assert!(is_block_exposed(i32::MIN, 0, i32::MAX));
+    assert!(is_block_exposed(i32::MAX, -1, i32::MIN));
+    assert!(!can_plant_tree_at(i32::MIN, i32::MAX));
+
+    let ref_lap = generate_reference();
+    let zero_steps = solve_distance_aligned_deltas(&ref_lap.samples, &ref_lap.samples, 0);
+    assert_eq!(zero_steps.len(), 2);
+    assert!((zero_steps[0].progress - 0.0).abs() < 1e-12);
+    assert!((zero_steps[1].progress - 1.0).abs() < 1e-12);
+    let clamped_steps =
+        solve_distance_aligned_deltas(&ref_lap.samples, &ref_lap.samples, usize::MAX);
+    assert_eq!(clamped_steps.len(), 10_001);
 }

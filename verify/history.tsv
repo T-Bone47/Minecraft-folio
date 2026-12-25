@@ -12,3 +12,7 @@ ts	id	event	commit	hash	note	result
 2026-12-25T02:13:15Z	drive-kinematics	mutate	df0b9e0	5b1019cdddc4c748	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/drive-kinematics.txt	killed 2 of 2
 2026-12-25T02:15:21Z	terrain-collision	mutate	df0b9e0	b1ac47c0cb874588	killed 1, survived 1, invalid 0. 2 planted. Report in verify/mutation/terrain-collision.txt	killed 1 of 2
 2026-12-25T02:17:40Z	terrain-collision	mutate	df0b9e0	b1ac47c0cb874588	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/terrain-collision.txt	killed 2 of 2
+2026-12-25T02:27:33Z	drive-kinematics	mutate	a7b4c42	5b1019cdddc4c748	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/drive-kinematics.txt	killed 3 of 3
+2026-12-25T02:28:34Z	terrain-collision	mutate	a7b4c42	8e6509c2e2953335	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/terrain-collision.txt	killed 2 of 2
+2026-12-25T02:28:41Z	terrain-collision	run	a7b4c42	8e6509c2e2953335	exit 0, 9.4 s	holds
+2026-12-25T02:29:02Z	terrain-collision	sync	a7b4c42	8e6509c2e2953335	Guarded resolve_movement against non-finite/huge deltas and prevented i32 overflow in is_block_exposed/can_plant_tree_at using saturating neighbor arithmetic; campus terrain heights, doorway cutouts, depenetration, and wall-slide invariants still hold and 10/10 part1_physics_telemetry tests pass.	holds

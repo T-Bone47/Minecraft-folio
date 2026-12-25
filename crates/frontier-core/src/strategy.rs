@@ -184,10 +184,27 @@ pub static CANONICAL_STRATEGY_PLANS: LazyLock<Vec<RaceStrategyPlan>> = LazyLock:
     ]
 });
 
-pub fn simulate_strategy_laps(
+pub const MAX_STRATEGY_LAPS: u32 = 1_000;
+pub const MAX_MONTE_CARLO_ITERATIONS: usize = 100_000;
+
+pub fn try_simulate_strategy_laps(
     stints: &[StintPlan],
     env: &StrategyEnvironment,
-) -> Vec<LapPaceDataPoint> {
+) -> Result<Vec<LapPaceDataPoint>, String> {
+    if stints.is_empty() {
+        return Err("stints must be non-empty".to_string());
+    }
+    if env.total_laps == 0 || env.total_laps > MAX_STRATEGY_LAPS {
+        return Err(format!(
+            "total_laps must be in 1..={MAX_STRATEGY_LAPS}, got {}",
+            env.total_laps
+        ));
+    }
+
+    let Some(last_stint) = stints.last() else {
+        return Err("stints must be non-empty".to_string());
+    };
+
     let mut result = Vec::with_capacity(env.total_laps as usize);
     let mut cumulative_time = 0.0;
     let initial_fuel_kg = 105.0;
@@ -198,9 +215,7 @@ pub fn simulate_strategy_laps(
     let mut tire_age = 0u32;
 
     for lap in 1..=env.total_laps {
-        let current_stint = stints
-            .get(current_stint_index)
-            .unwrap_or_else(|| stints.last().expect("stints must be non-empty"));
+        let current_stint = stints.get(current_stint_index).unwrap_or(last_stint);
         tire_age += 1;
 
         let compound_coeff = current_stint.compound.physics();
@@ -256,15 +271,27 @@ pub fn simulate_strategy_laps(
         }
     }
 
-    result
+    Ok(result)
 }
 
-pub fn run_monte_carlo_race_simulation(
+pub fn simulate_strategy_laps(
+    stints: &[StintPlan],
+    env: &StrategyEnvironment,
+) -> Vec<LapPaceDataPoint> {
+    try_simulate_strategy_laps(stints, env).unwrap_or_default()
+}
+
+pub fn try_run_monte_carlo_race_simulation(
     strategy: &RaceStrategyPlan,
     env: &StrategyEnvironment,
     iterations: usize,
-) -> MonteCarloSimulationSummary {
-    let laps_data = simulate_strategy_laps(&strategy.stints, env);
+) -> Result<MonteCarloSimulationSummary, String> {
+    if iterations == 0 || iterations > MAX_MONTE_CARLO_ITERATIONS {
+        return Err(format!(
+            "iterations must be in 1..={MAX_MONTE_CARLO_ITERATIONS}, got {iterations}"
+        ));
+    }
+    let laps_data = try_simulate_strategy_laps(&strategy.stints, env)?;
     let deterministic_total_time_sec = laps_data
         .last()
         .map(|l| l.cumulative_time_sec)
@@ -287,7 +314,9 @@ pub fn run_monte_carlo_race_simulation(
         let mut safety_car_laps_remaining: i32 = 0;
 
         for lap in 1..=env.total_laps {
-            let base_lap = &laps_data[(lap - 1) as usize];
+            let Some(base_lap) = laps_data.get((lap - 1) as usize) else {
+                continue;
+            };
             let mut lap_time = base_lap.net_lap_time_sec;
 
             if !safety_car_active && pseudo_random() < env.safety_car_probability_per_lap {
@@ -334,7 +363,7 @@ pub fn run_monte_carlo_race_simulation(
     let time_delta = benchmark_time - stochastic_mean_time_sec;
     let win_probability_pct = (js_math_round(50.0 + time_delta * 1.8) as i64).clamp(5, 95);
 
-    MonteCarloSimulationSummary {
+    Ok(MonteCarloSimulationSummary {
         strategy_id: strategy.id.clone(),
         strategy_name: strategy.name.clone(),
         deterministic_total_time_sec,
@@ -346,5 +375,28 @@ pub fn run_monte_carlo_race_simulation(
         win_probability_pct,
         pit_stops_count: strategy.stints.len().saturating_sub(1),
         laps_data,
-    }
+    })
+}
+
+pub fn run_monte_carlo_race_simulation(
+    strategy: &RaceStrategyPlan,
+    env: &StrategyEnvironment,
+    iterations: usize,
+) -> MonteCarloSimulationSummary {
+    let safe_iterations = iterations.clamp(1, MAX_MONTE_CARLO_ITERATIONS);
+    try_run_monte_carlo_race_simulation(strategy, env, safe_iterations).unwrap_or_else(|_| {
+        MonteCarloSimulationSummary {
+            strategy_id: strategy.id.clone(),
+            strategy_name: strategy.name.clone(),
+            deterministic_total_time_sec: 0.0,
+            deterministic_total_time_formatted: "0m 0.00s".to_string(),
+            stochastic_mean_time_sec: 0.0,
+            stochastic_std_dev_sec: 0.0,
+            stochastic_best_time_sec: 0.0,
+            stochastic_worst_time_sec: 0.0,
+            win_probability_pct: 5,
+            pit_stops_count: strategy.stints.len().saturating_sub(1),
+            laps_data: Vec::new(),
+        }
+    })
 }

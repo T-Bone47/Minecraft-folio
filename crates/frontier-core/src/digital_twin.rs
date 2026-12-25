@@ -585,14 +585,17 @@ pub fn analyze_corners(
         .collect()
 }
 
+pub const MAX_DISTANCE_ALIGNED_STEPS: usize = 10_000;
+
 pub fn solve_distance_aligned_deltas(
     visitor_samples: &[TelemetrySample],
     ref_samples: &[TelemetrySample],
     steps: usize,
 ) -> Vec<DistanceAlignedPoint> {
-    let mut points = Vec::with_capacity(steps + 1);
-    for i in 0..=steps {
-        let progress = (i as f64) / (steps as f64);
+    let safe_steps = steps.clamp(1, MAX_DISTANCE_ALIGNED_STEPS);
+    let mut points = Vec::with_capacity(safe_steps + 1);
+    for i in 0..=safe_steps {
+        let progress = (i as f64) / (safe_steps as f64);
         let distance_m = js_math_round(progress * TRACK_PERIMETER * 10.0) / 10.0;
         let v = interpolate_sample_at_progress(visitor_samples, progress);
         let r = interpolate_sample_at_progress(ref_samples, progress);

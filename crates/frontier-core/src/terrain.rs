@@ -283,19 +283,27 @@ pub fn get_terrain_surface_y(x: f64, z: f64) -> f64 {
     sample_column(rx, rz).surface_y
 }
 
+pub const MAX_MOVEMENT_DELTA: f64 = 1_000.0;
+pub const MAX_MOVEMENT_STEPS: usize = 10_000;
+
 pub fn is_block_exposed(x: i32, y: i32, z: i32) -> bool {
     let here = sample_column(x, z);
     if y > here.height {
         return true;
     }
 
-    for (nx, nz) in [(x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)] {
+    for (nx, nz) in [
+        (x.saturating_add(1), z),
+        (x.saturating_sub(1), z),
+        (x, z.saturating_add(1)),
+        (x, z.saturating_sub(1)),
+    ] {
         if sample_column(nx, nz).height <= y {
             return true;
         }
     }
 
-    y <= -1 && !is_inside_island(f64::from(x), f64::from(z + 1))
+    y <= -1 && !is_inside_island(f64::from(x), f64::from(z.saturating_add(1)))
 }
 
 pub fn can_plant_tree_at(x: i32, z: i32) -> bool {
@@ -304,10 +312,12 @@ pub fn can_plant_tree_at(x: i32, z: i32) -> bool {
         return false;
     }
     for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-        if sample_column(x + dx, z + dz).kind != ColumnKind::Grass {
+        let nx = x.saturating_add(dx);
+        let nz = z.saturating_add(dz);
+        if sample_column(nx, nz).kind != ColumnKind::Grass {
             return false;
         }
-        if is_flattened_area(f64::from(x + dx), f64::from(z + dz)) {
+        if is_flattened_area(f64::from(nx), f64::from(nz)) {
             return false;
         }
     }
@@ -373,7 +383,23 @@ pub fn resolve_movement(
     let mut x = freed.x;
     let mut z = freed.z;
 
-    let steps = (delta_x.hypot(delta_z) / 0.18).ceil().max(1.0) as usize;
+    let distance = delta_x.hypot(delta_z);
+    if !from_x.is_finite()
+        || !from_z.is_finite()
+        || !delta_x.is_finite()
+        || !delta_z.is_finite()
+        || !radius.is_finite()
+        || !distance.is_finite()
+    {
+        return Point2D { x, z };
+    }
+
+    let steps_f = (distance / 0.18).ceil().max(1.0);
+    let steps = if steps_f >= MAX_MOVEMENT_STEPS as f64 {
+        MAX_MOVEMENT_STEPS
+    } else {
+        steps_f as usize
+    };
     let step_x = delta_x / (steps as f64);
     let step_z = delta_z / (steps as f64);
     for _ in 0..steps {
