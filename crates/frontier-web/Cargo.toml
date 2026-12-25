@@ -4,6 +4,14 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[lib]
+name = "frontier_web"
+path = "src/lib.rs"
+
+[[bin]]
+name = "frontier-web"
+path = "src/main.rs"
+
 [dependencies]
 frontier-data = { path = "../frontier-data" }
 frontier-core = { path = "../frontier-core" }
@@ -11,4 +19,32 @@ leptos.workspace = true
 leptos_router.workspace = true
 wasm-bindgen.workspace = true
 wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+serde.workspace = true
+serde_json = "1.0.157"
 console_error_panic_hook.workspace = true
+web-sys = { workspace = true, features = [
+    "CanvasRenderingContext2d",
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "HtmlCanvasElement",
+    "HtmlElement",
+    "HtmlInputElement",
+    "KeyboardEvent",
+    "MediaQueryList",
+    "Node",
+    "NodeList",
+    "Performance",
+    "PointerEvent",
+    "ScrollBehavior",
+    "ScrollIntoViewOptions",
+    "Storage",
+    "Window",
+    "DomRect",
+] }
+
+[dev-dependencies]
+# Enables `to_html()` on reactive views in native host tests without bloating the CSR WASM binary.
+leptos = { workspace = true, features = ["ssr"] }

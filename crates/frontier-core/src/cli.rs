@@ -190,6 +190,44 @@ const CLEAR_CMD: CmdMeta = CmdMeta {
     category: "general",
 };
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CliCommandSummary {
+    pub name: &'static str,
+    pub aliases: &'static [&'static str],
+    pub description: &'static str,
+    pub usage: &'static str,
+    pub category: &'static str,
+}
+
+/// Returns summaries of all canonical engineering commands, including `clear`.
+pub fn cli_commands() -> Vec<CliCommandSummary> {
+    COMMANDS
+        .iter()
+        .chain(std::iter::once(&CLEAR_CMD))
+        .map(|c| CliCommandSummary {
+            name: c.name,
+            aliases: c.aliases,
+            description: c.description,
+            usage: c.usage,
+            category: c.category,
+        })
+        .collect()
+}
+
+/// Returns canonical command names matching the trimmed, lowercased prefix.
+pub fn autocomplete_cli(prefix: &str) -> Vec<&'static str> {
+    let trimmed = prefix.trim().to_lowercase();
+    if trimmed.is_empty() {
+        return Vec::new();
+    }
+    COMMANDS
+        .iter()
+        .chain(std::iter::once(&CLEAR_CMD))
+        .map(|c| c.name)
+        .filter(|name| name.starts_with(&trimmed))
+        .collect()
+}
+
 fn find_command(name: &str) -> Option<&'static CmdMeta> {
     if name == CLEAR_CMD.name || CLEAR_CMD.aliases.contains(&name) {
         return Some(&CLEAR_CMD);

@@ -1,0 +1,430 @@
+use leptos::html;
+use leptos::prelude::*;
+use leptos_router::hooks::use_location;
+
+#[cfg(target_arch = "wasm32")]
+mod fx_runtime {
+    use leptos::html;
+    use leptos::prelude::*;
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::closure::Closure;
+
+    struct Particle {
+        x: f64,
+        y: f64,
+        size: f64,
+        color: &'static str,
+        glow: &'static str,
+        vx: f64,
+        vy: f64,
+        base_alpha: f64,
+        phase: f64,
+    }
+
+    struct Spark {
+        x: f64,
+        y: f64,
+        vx: f64,
+        vy: f64,
+        size: f64,
+        color: &'static str,
+        age: f64,
+        life: f64,
+    }
+
+    pub fn prefers_reduced_motion() -> bool {
+        web_sys::window()
+            .and_then(|w| {
+                w.match_media("(prefers-reduced-motion: reduce)")
+                    .ok()
+                    .flatten()
+            })
+            .is_some_and(|m| m.matches())
+    }
+
+    pub fn fine_pointer() -> bool {
+        web_sys::window()
+            .and_then(|w| w.match_media("(pointer: fine)").ok().flatten())
+            .is_some_and(|m| m.matches())
+    }
+
+    pub fn start_atmosphere_loop(canvas_ref: NodeRef<html::Canvas>) {
+        let Some(canvas) = canvas_ref.get_untracked() else {
+            return;
+        };
+        if prefers_reduced_motion() {
+            return;
+        }
+        let Some(window) = web_sys::window() else {
+            return;
+        };
+        let Some(ctx) = canvas
+            .get_context("2d")
+            .ok()
+            .flatten()
+            .and_then(|c| c.dyn_into::<web_sys::CanvasRenderingContext2d>().ok())
+        else {
+            return;
+        };
+
+        let width = window
+            .inner_width()
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(1280.0);
+        let height = window
+            .inner_height()
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(720.0);
+        canvas.set_width(width as u32);
+        canvas.set_height(height as u32);
+
+        let palette: [(&'static str, &'static str); 6] = [
+            ("#ff8000", "rgba(255,128,0,0.8)"),
+            ("#ff4400", "rgba(255,68,0,0.8)"),
+            ("#ffaa33", "rgba(255,170,51,0.7)"),
+            ("#80ff00", "rgba(128,255,0,0.8)"),
+            ("#00d2be", "rgba(0,210,190,0.8)"),
+            ("#a855f7", "rgba(168,85,247,0.7)"),
+        ];
+
+        let particles = StoredValue::new_local(
+            (0..48)
+                .map(|i| {
+                    let (color, glow) = palette[i % palette.len()];
+                    Particle {
+                        x: js_sys::Math::random() * width,
+                        y: js_sys::Math::random() * height,
+                        size: if js_sys::Math::random() < 0.5 {
+                            3.0
+                        } else {
+                            2.0
+                        },
+                        color,
+                        glow,
+                        vx: (js_sys::Math::random() - 0.5) * 0.35,
+                        vy: -0.25 - js_sys::Math::random() * 0.65,
+                        base_alpha: 0.25 + js_sys::Math::random() * 0.55,
+                        phase: js_sys::Math::random() * std::f64::consts::TAU,
+                    }
+                })
+                .collect::<Vec<_>>(),
+        );
+        let anim_id = StoredValue::new_local(None::<i32>);
+        let stopped = StoredValue::new_local(false);
+        let time = StoredValue::new_local(0.0_f64);
+        let raf_cb = StoredValue::new_local(None::<Closure<dyn FnMut()>>);
+        let canvas_store = StoredValue::new_local(canvas);
+        let ctx_store = StoredValue::new_local(ctx);
+
+        raf_cb.set_value(Some(Closure::new(move || {
+            if stopped.try_get_value().unwrap_or(true) {
+                return;
+            }
+            let Some(win) = web_sys::window() else {
+                return;
+            };
+            let w = win
+                .inner_width()
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(1280.0);
+            let h = win
+                .inner_height()
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(720.0);
+            let t = time.try_get_value().unwrap_or(0.0) + 0.02;
+            let _ = time.try_set_value(t);
+
+            canvas_store.try_with_value(|canvas_el| {
+                if canvas_el.width() != w as u32 || canvas_el.height() != h as u32 {
+                    canvas_el.set_width(w as u32);
+                    canvas_el.set_height(h as u32);
+                }
+            });
+
+            ctx_store.try_with_value(|c| {
+                c.clear_rect(0.0, 0.0, w, h);
+                c.set_image_smoothing_enabled(false);
+                particles.try_update_value(|list| {
+                    for p in list.iter_mut() {
+                        p.y += p.vy;
+                        p.x += p.vx + (t + p.phase).sin() * 0.4;
+                        if p.y < -10.0 {
+                            p.y = h + 10.0;
+                            p.x = js_sys::Math::random() * w;
+                        }
+                        if p.x < -10.0 {
+                            p.x = w + 10.0;
+                        }
+                        if p.x > w + 10.0 {
+                            p.x = -10.0;
+                        }
+                        let alpha =
+                            (p.base_alpha + (t * 2.0 + p.phase).sin() * 0.25).clamp(0.1, 0.95);
+                        c.save();
+                        c.set_global_alpha(alpha);
+                        c.set_shadow_color(p.glow);
+                        c.set_shadow_blur(if p.size >= 3.0 { 6.0 } else { 3.0 });
+                        c.set_fill_style_str(p.color);
+                        c.fill_rect(p.x.round(), p.y.round(), p.size, p.size);
+                        c.restore();
+                    }
+                });
+            });
+
+            raf_cb.try_with_value(|slot| {
+                if let Some(cb) = slot.as_ref()
+                    && let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
+                {
+                    let _ = anim_id.try_set_value(Some(id));
+                }
+            });
+        })));
+
+        raf_cb.with_value(|slot| {
+            if let Some(cb) = slot.as_ref()
+                && let Ok(id) = window.request_animation_frame(cb.as_ref().unchecked_ref())
+            {
+                anim_id.set_value(Some(id));
+            }
+        });
+
+        on_cleanup(move || {
+            let _ = stopped.try_set_value(true);
+            if let Some(Some(id)) = anim_id.try_update_value(|v| v.take())
+                && let Some(win) = web_sys::window()
+            {
+                let _ = win.cancel_animation_frame(id);
+            }
+            let _ = raf_cb.try_update_value(|v| v.take());
+        });
+    }
+
+    pub fn attach_cursor_fx(canvas_ref: NodeRef<html::Canvas>) {
+        let Some(canvas) = canvas_ref.get_untracked() else {
+            return;
+        };
+        if !fine_pointer() || prefers_reduced_motion() {
+            return;
+        }
+        let Some(ctx) = canvas
+            .get_context("2d")
+            .ok()
+            .flatten()
+            .and_then(|c| c.dyn_into::<web_sys::CanvasRenderingContext2d>().ok())
+        else {
+            return;
+        };
+
+        if let Some(win) = web_sys::window() {
+            let w = win
+                .inner_width()
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(1280.0);
+            let h = win
+                .inner_height()
+                .ok()
+                .and_then(|v| v.as_f64())
+                .unwrap_or(720.0);
+            canvas.set_width(w as u32);
+            canvas.set_height(h as u32);
+            ctx.set_image_smoothing_enabled(false);
+        }
+
+        let sparks = StoredValue::new_local(Vec::<Spark>::new());
+        let raf_id = StoredValue::new_local(None::<i32>);
+        let raf_cb = StoredValue::new_local(None::<Closure<dyn FnMut()>>);
+        let last_pos = StoredValue::new_local((-1000.0_f64, -1000.0_f64));
+        let canvas_store = StoredValue::new_local(canvas);
+        let ctx_store = StoredValue::new_local(ctx);
+
+        raf_cb.set_value(Some(Closure::new(move || {
+            let _ = raf_id.try_set_value(None);
+            let Some(win) = web_sys::window() else {
+                return;
+            };
+            let (w, h) = canvas_store
+                .try_with_value(|c| (c.width() as f64, c.height() as f64))
+                .unwrap_or((0.0, 0.0));
+            let mut has_remaining = false;
+            ctx_store.try_with_value(|c| {
+                c.clear_rect(0.0, 0.0, w, h);
+                sparks.try_update_value(|list| {
+                    list.retain_mut(|s| {
+                        s.age += 16.667;
+                        if s.age >= s.life {
+                            return false;
+                        }
+                        s.x += s.vx;
+                        s.y += s.vy;
+                        s.vy += 0.04;
+                        let alpha = (1.0 - s.age / s.life).max(0.0);
+                        c.save();
+                        c.set_global_alpha(alpha);
+                        c.set_fill_style_str(s.color);
+                        c.fill_rect(s.x.round(), s.y.round(), s.size, s.size);
+                        c.restore();
+                        true
+                    });
+                    has_remaining = !list.is_empty();
+                });
+            });
+            if has_remaining {
+                raf_cb.try_with_value(|slot| {
+                    if let Some(cb) = slot.as_ref()
+                        && let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
+                    {
+                        let _ = raf_id.try_set_value(Some(id));
+                    }
+                });
+            }
+        })));
+
+        let _move_handle = window_event_listener(leptos::ev::pointermove, move |e| {
+            if e.pointer_type() != "mouse" || prefers_reduced_motion() {
+                return;
+            }
+            if web_sys::window()
+                .and_then(|w| w.document())
+                .and_then(|d| d.pointer_lock_element())
+                .is_some()
+            {
+                return;
+            }
+            let (lx, ly) = last_pos.try_get_value().unwrap_or((-1000.0, -1000.0));
+            let (cx, cy) = (e.client_x() as f64, e.client_y() as f64);
+            let dist = ((cx - lx).powi(2) + (cy - ly).powi(2)).sqrt();
+            if dist < 14.0 {
+                return;
+            }
+            let _ = last_pos.try_set_value((cx, cy));
+            sparks.try_update_value(|list| {
+                if list.len() >= 48 {
+                    list.remove(0);
+                }
+                list.push(Spark {
+                    x: cx + 4.0,
+                    y: cy + 6.0,
+                    vx: (js_sys::Math::random() - 0.5) * 0.9,
+                    vy: -0.25 + (js_sys::Math::random() - 0.5) * 0.5,
+                    size: 2.0,
+                    color: if js_sys::Math::random() < 0.5 {
+                        "#22d3ee"
+                    } else {
+                        "#e8ebed"
+                    },
+                    age: 0.0,
+                    life: 240.0,
+                });
+            });
+            if matches!(raf_id.try_get_value(), Some(None))
+                && let Some(win) = web_sys::window()
+            {
+                raf_cb.try_with_value(|slot| {
+                    if let Some(cb) = slot.as_ref()
+                        && let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
+                    {
+                        let _ = raf_id.try_set_value(Some(id));
+                    }
+                });
+            }
+        });
+
+        let _resize_handle = window_event_listener(leptos::ev::resize, move |_| {
+            if let Some(win) = web_sys::window() {
+                let w = win
+                    .inner_width()
+                    .ok()
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(1280.0);
+                let h = win
+                    .inner_height()
+                    .ok()
+                    .and_then(|v| v.as_f64())
+                    .unwrap_or(720.0);
+                canvas_store.try_with_value(|c| {
+                    c.set_width(w as u32);
+                    c.set_height(h as u32);
+                });
+            }
+        });
+
+        on_cleanup(move || {
+            if let Some(Some(id)) = raf_id.try_update_value(|v| v.take())
+                && let Some(win) = web_sys::window()
+            {
+                let _ = win.cancel_animation_frame(id);
+            }
+            let _ = raf_cb.try_update_value(|v| v.take());
+        });
+    }
+}
+
+#[component]
+pub fn MinecraftAtmosphere() -> impl IntoView {
+    let location = use_location();
+    let canvas_ref = NodeRef::<html::Canvas>::new();
+    let is_world = Memo::new(move |_| location.pathname.get() == "/world");
+
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        if !is_world.get() {
+            fx_runtime::start_atmosphere_loop(canvas_ref);
+        }
+    });
+
+    view! {
+        <div
+            data-ambient="minecraft-atmosphere"
+            aria-hidden="true"
+            class=move || {
+                if is_world.get() {
+                    "hidden"
+                } else {
+                    "fixed inset-0 pointer-events-none z-0 overflow-hidden select-none print:hidden"
+                }
+            }
+        >
+            <div
+                class="absolute inset-0 opacity-70"
+                style="background-image: radial-gradient(ellipse 70% 45% at 50% 12%, rgba(255, 128, 0, 0.16) 0%, transparent 70%), radial-gradient(ellipse 55% 40% at 85% 28%, rgba(0, 210, 190, 0.12) 0%, transparent 65%), radial-gradient(ellipse 50% 35% at 15% 55%, rgba(16, 185, 129, 0.09) 0%, transparent 60%), radial-gradient(circle 600px at 50% 90%, rgba(234, 111, 0, 0.10) 0%, transparent 70%);"
+            ></div>
+            <div
+                class="absolute inset-0 opacity-40"
+                style="background-size: 64px 64px; background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);"
+            ></div>
+            <div
+                class="absolute inset-0 opacity-25"
+                style="background-size: 16px 16px; background-image: linear-gradient(to right, rgba(255, 128, 0, 0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 210, 190, 0.025) 1px, transparent 1px);"
+            ></div>
+            <canvas node_ref=canvas_ref class="absolute inset-0 w-full h-full block"></canvas>
+            <div
+                class="absolute inset-0 pointer-events-none"
+                style="background: radial-gradient(circle at center, transparent 40%, rgba(5, 5, 8, 0.6) 80%, rgba(5, 5, 8, 0.95) 100%);"
+            ></div>
+        </div>
+    }
+}
+
+#[component]
+pub fn CursorTelemetryFX() -> impl IntoView {
+    let canvas_ref = NodeRef::<html::Canvas>::new();
+
+    #[cfg(target_arch = "wasm32")]
+    Effect::new(move |_| {
+        fx_runtime::attach_cursor_fx(canvas_ref);
+    });
+
+    view! {
+        <canvas
+            node_ref=canvas_ref
+            data-ambient="cursor-telemetry-fx"
+            aria-hidden="true"
+            class="fixed inset-0 w-full h-full pointer-events-none z-[200] select-none print:hidden"
+        ></canvas>
+    }
+}

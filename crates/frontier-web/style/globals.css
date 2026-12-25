@@ -1,0 +1,577 @@
+:root {
+  --bg-space: #09090b;
+  --bg-surface: #121215;
+  --bg-card: #18181b;
+  --border-subtle: #27272a;
+  --border-accent: #3b82f6;
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-faint: #71717a;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-red: #ef4444;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-purple: #8b5cf6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-space);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * Chrome Era x Minecraft pixel-art cursors. 32x32 PNG (16x16 multi-tone art at 2x)
+ * keeps every hotspot exact and stays well below browser size caps. Each custom
+ * property ends with its semantic keyword fallback, and the whole block applies
+ * only to fine pointers so touch screens keep native behaviour.
+ */
+:root {
+  --cursor-arrow: url("/cursors/minecraft-arrow.png") 2 2, default;
+  --cursor-hand: url("/cursors/minecraft-hand.png") 4 2, pointer;
+  --cursor-text: url("/cursors/minecraft-text.png") 15 16, text;
+  --cursor-grab: url("/cursors/minecraft-grab.png") 16 16, grab;
+  --cursor-denied: url("/cursors/minecraft-denied.png") 16 16, not-allowed;
+}
+
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: var(--cursor-arrow);
+  }
+
+  /* !important overrides Tailwind utilities and imported voxel component styles
+     that set standard cursor: pointer on interactive elements. */
+  a,
+  button,
+  summary,
+  label,
+  select,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  input[type="checkbox"],
+  input[type="radio"],
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"],
+  .mc-btn,
+  .mc-btn-stone,
+  .mc-btn-gold,
+  .mc-btn-emerald,
+  .mc-btn-cyan,
+  .mc-slot,
+  .voxel-btn,
+  .voxel-slot,
+  .cursor-pointer {
+    cursor: var(--cursor-hand) !important;
+  }
+
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: var(--cursor-text) !important;
+  }
+
+  input[type="range"],
+  [draggable="true"],
+  .cursor-grab,
+  .cursor-grabbing {
+    cursor: var(--cursor-grab) !important;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: var(--cursor-denied) !important;
+  }
+}
+
+/* Pixel Typography Utilities */
+.font-pixel {
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: -0.05em;
+}
+
+.font-silkscreen {
+  font-family: "Silkscreen", monospace;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0e0e11;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
+/* Authentic Minecraft Deepslate & Bedrock Atmosphere */
+.technical-grid-bg {
+  background-color: #0e0e13;
+  background-image:
+    /* Layer 1: Ambient Redstone / McLaren Papaya Core Aura */
+    radial-gradient(ellipse 70% 45% at 50% 12%, rgba(255, 128, 0, 0.18) 0%, transparent 70%),
+    /* Layer 2: Cyan DRS Atmospheric Glow */
+    radial-gradient(ellipse 55% 40% at 88% 28%, rgba(0, 210, 190, 0.14) 0%, transparent 65%),
+    /* Layer 3: Emerald XP Glow */
+    radial-gradient(ellipse 45% 35% at 12% 65%, rgba(16, 185, 129, 0.10) 0%, transparent 60%),
+    /* Layer 4: Warm Bottom Uplink Glow */
+    radial-gradient(circle 700px at 50% 92%, rgba(234, 111, 0, 0.11) 0%, transparent 70%),
+    /* Layer 5: Authentic Minecraft Deepslate Block Pixel Pattern Tile */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111116'/%3E%3Crect x='0' y='0' width='16' height='16' fill='%2315151c'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%2314141b'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23191924'/%3E%3Crect x='10' y='6' width='4' height='4' fill='%231c1c28'/%3E%3Crect x='18' y='2' width='6' height='4' fill='%231b1b26'/%3E%3Crect x='26' y='8' width='4' height='4' fill='%230d0d12'/%3E%3Crect x='4' y='18' width='6' height='4' fill='%231a1a26'/%3E%3Crect x='12' y='24' width='4' height='4' fill='%230c0c11'/%3E%3Crect x='20' y='20' width='4' height='4' fill='%231b1b28'/%3E%3Crect x='26' y='26' width='4' height='4' fill='%23181824'/%3E%3Cline x1='0' y1='16' x2='32' y2='16' stroke='%230a0a0f' stroke-width='1'/%3E%3Cline x1='16' y1='0' x2='16' y2='16' stroke='%230a0a0f' stroke-width='1'/%3E%3Cline x1='0' y1='32' x2='32' y2='32' stroke='%230a0a0f' stroke-width='1'/%3E%3Cline x1='32' y1='16' x2='32' y2='32' stroke='%230a0a0f' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: auto, auto, auto, auto, 32px 32px;
+  background-attachment: scroll, scroll, scroll, scroll, fixed;
+}
+
+/* Authentic Minecraft Dirt Texture Pattern (Classic Title / Pause Menu Wallpaper) */
+.mc-dirt-bg {
+  background-color: #3e281c;
+  background-image:
+    /* Dark vignette for depth */
+    radial-gradient(circle at 50% 50%, rgba(20, 12, 6, 0.45) 0%, rgba(10, 6, 3, 0.88) 100%),
+    /* Authentic 16x16 pixel Minecraft dirt tile pattern */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23614126'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%2348301c'/%3E%3Crect x='4' y='0' width='1' height='2' fill='%23543821'/%3E%3Crect x='6' y='2' width='2' height='1' fill='%233a2716'/%3E%3Crect x='10' y='1' width='2' height='2' fill='%2348301c'/%3E%3Crect x='14' y='0' width='2' height='2' fill='%23543821'/%3E%3Crect x='0' y='5' width='2' height='2' fill='%233a2716'/%3E%3Crect x='3' y='4' width='2' height='2' fill='%2348301c'/%3E%3Crect x='8' y='5' width='3' height='2' fill='%23302012'/%3E%3Crect x='13' y='4' width='2' height='2' fill='%2348301c'/%3E%3Crect x='2' y='8' width='3' height='2' fill='%23543821'/%3E%3Crect x='7' y='9' width='2' height='2' fill='%233a2716'/%3E%3Crect x='11' y='8' width='2' height='2' fill='%2348301c'/%3E%3Crect x='0' y='12' width='2' height='2' fill='%2348301c'/%3E%3Crect x='5' y='13' width='2' height='2' fill='%23302012'/%3E%3Crect x='9' y='12' width='3' height='2' fill='%23543821'/%3E%3Crect x='14' y='11' width='2' height='2' fill='%233a2716'/%3E%3Crect x='3' y='15' width='2' height='1' fill='%2348301c'/%3E%3Crect x='12' y='14' width='2' height='2' fill='%23302012'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23734e2e'/%3E%3Crect x='12' y='2' width='1' height='1' fill='%23734e2e'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23734e2e'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23734e2e'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%23734e2e'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%23734e2e'/%3E%3Crect x='10' y='15' width='1' height='1' fill='%23734e2e'/%3E%3C/svg%3E");
+  background-size: auto, 32px 32px;
+  image-rendering: pixelated;
+}
+
+/* Authentic Minecraft Stone Brick Texture Pattern */
+.mc-stonebrick-bg {
+  background-color: #4a4a4d;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(30, 30, 32, 0.4) 0%, rgba(15, 15, 18, 0.85) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%235a5a5e'/%3E%3Crect x='0' y='0' width='8' height='8' fill='%23636367'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23636367'/%3E%3Cline x1='0' y1='8' x2='16' y2='8' stroke='%23333336' stroke-width='1'/%3E%3Cline x1='8' y1='0' x2='8' y2='8' stroke='%23333336' stroke-width='1'/%3E%3Cline x1='0' y1='16' x2='16' y2='16' stroke='%23333336' stroke-width='1'/%3E%3Cline x1='0' y1='8' x2='0' y2='16' stroke='%23333336' stroke-width='1'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%2375757a'/%3E%3Crect x='10' y='10' width='1' height='1' fill='%2375757a'/%3E%3C/svg%3E");
+  background-size: auto, 32px 32px;
+  image-rendering: pixelated;
+}
+
+/* Minecraft Pulsing Yellow Splash Text */
+@keyframes mcSplashPulse {
+  0%, 100% {
+    transform: scale(1) rotate(-18deg);
+  }
+  50% {
+    transform: scale(1.1) rotate(-18deg);
+  }
+}
+
+.mc-splash-text {
+  font-family: "Press Start 2P", monospace;
+  color: #ffff00;
+  text-shadow: 2px 2px 0px #3f3f00;
+  animation: mcSplashPulse 1.2s ease-in-out infinite;
+  display: inline-block;
+  transform-origin: center center;
+}
+
+/* Authentic Minecraft Crosshair */
+.mc-crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.mc-crosshair::before,
+.mc-crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 1px #000;
+}
+
+.mc-crosshair::before {
+  top: 6px;
+  left: 0;
+  width: 16px;
+  height: 4px;
+}
+
+.mc-crosshair::after {
+  top: 0;
+  left: 6px;
+  width: 4px;
+  height: 16px;
+}
+
+/* Minecraft Hotbar Slot */
+.mc-slot {
+  width: 48px;
+  height: 48px;
+  background: #8f8f8f;
+  border: 3px solid #373737;
+  border-top-color: #373737;
+  border-left-color: #373737;
+  border-bottom-color: #ffffff;
+  border-right-color: #ffffff;
+  box-shadow: inset 3px 3px 0px #373737, inset -3px -3px 0px #ffffff;
+  image-rendering: pixelated;
+  transition: transform 0.08s ease;
+}
+
+.mc-slot:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.mc-slot-active {
+  transform: scale(1.08) translateY(-3px);
+  border: 4px solid #ffffff !important;
+  box-shadow: 0 0 0 2px #000000, inset 2px 2px 0px #ffffff, inset -2px -2px 0px #373737 !important;
+  z-index: 10;
+}
+
+/* Minecraft Beveled Panel */
+.mc-panel {
+  background: #c6c6c6;
+  border: 4px solid #ffffff;
+  border-bottom-color: #555555;
+  border-right-color: #555555;
+  box-shadow: inset 2px 2px 0px #ffffff, inset -2px -2px 0px #555555, 0 8px 24px rgba(0, 0, 0, 0.6);
+  color: #212121;
+}
+
+.mc-panel-dark {
+  background: rgba(24, 24, 28, 0.94);
+  border: 3px solid #52525b;
+  border-top-color: #71717a;
+  border-left-color: #71717a;
+  border-bottom-color: #27272a;
+  border-right-color: #27272a;
+  box-shadow: inset 2px 2px 0px #71717a, inset -2px -2px 0px #27272a, 0 8px 30px rgba(0, 0, 0, 0.7);
+}
+
+/* Minecraft Button */
+.mc-btn {
+  background: #737373;
+  border: 3px solid #ffffff;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-bottom-color: #262626;
+  border-right-color: #262626;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.4), inset -2px -2px 0px #1a1a1a;
+  color: #ffffff;
+  text-shadow: 2px 2px 0px #1a1a1a;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.mc-btn:hover {
+  background: #8c8c8c;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+}
+
+.mc-btn:active {
+  border-top-color: #262626;
+  border-left-color: #262626;
+  border-bottom-color: #ffffff;
+  border-right-color: #ffffff;
+  box-shadow: inset 2px 2px 0px #1a1a1a, inset -2px -2px 0px rgba(255, 255, 255, 0.4);
+}
+
+/* Minecraft 3D Beveled Buttons */
+.mc-btn-stone {
+  background: #5a5a5e;
+  border: 3px solid #8e8e93;
+  border-top-color: #8e8e93;
+  border-left-color: #8e8e93;
+  border-bottom-color: #1c1c1e;
+  border-right-color: #1c1c1e;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.25), inset -2px -2px 0px #1c1c1e;
+  color: #ffffff;
+  text-shadow: 2px 2px 0px #111111;
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px;
+  letter-spacing: -0.05em;
+  transition: all 0.05s ease;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.mc-btn-stone:hover {
+  background: #6e6e73;
+  filter: brightness(1.1);
+}
+
+.mc-btn-stone:active {
+  border-top-color: #1c1c1e;
+  border-left-color: #1c1c1e;
+  border-bottom-color: #8e8e93;
+  border-right-color: #8e8e93;
+  box-shadow: inset 2px 2px 0px #1c1c1e, inset -2px -2px 0px rgba(255, 255, 255, 0.2);
+  transform: translateY(1px);
+}
+
+.mc-btn-gold {
+  background: #ea6f00;
+  border: 3px solid #ff9d33;
+  border-top-color: #ffb866;
+  border-left-color: #ffb866;
+  border-bottom-color: #663000;
+  border-right-color: #663000;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.4), inset -2px -2px 0px #4d2400;
+  color: #ffffff;
+  text-shadow: 2px 2px 0px #331800;
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px;
+  letter-spacing: -0.05em;
+  transition: all 0.05s ease;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.mc-btn-gold:hover {
+  background: #ff8000;
+  filter: brightness(1.08);
+}
+
+.mc-btn-gold:active {
+  border-top-color: #663000;
+  border-left-color: #663000;
+  border-bottom-color: #ffb866;
+  border-right-color: #ffb866;
+  box-shadow: inset 2px 2px 0px #4d2400, inset -2px -2px 0px rgba(255, 255, 255, 0.3);
+  transform: translateY(1px);
+}
+
+.mc-btn-emerald {
+  background: #15803d;
+  border: 3px solid #4ade80;
+  border-top-color: #86efac;
+  border-left-color: #86efac;
+  border-bottom-color: #052e16;
+  border-right-color: #052e16;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.3), inset -2px -2px 0px #052e16;
+  color: #ffffff;
+  text-shadow: 2px 2px 0px #021a0c;
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px;
+  letter-spacing: -0.05em;
+  transition: all 0.05s ease;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.mc-btn-emerald:hover {
+  background: #16a34a;
+  filter: brightness(1.1);
+}
+
+.mc-btn-emerald:active {
+  border-top-color: #052e16;
+  border-left-color: #052e16;
+  border-bottom-color: #86efac;
+  border-right-color: #86efac;
+  box-shadow: inset 2px 2px 0px #052e16, inset -2px -2px 0px rgba(255, 255, 255, 0.2);
+  transform: translateY(1px);
+}
+
+.mc-btn-cyan {
+  background: #0d9488;
+  border: 3px solid #2dd4bf;
+  border-top-color: #5eead4;
+  border-left-color: #5eead4;
+  border-bottom-color: #042f2e;
+  border-right-color: #042f2e;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.3), inset -2px -2px 0px #042f2e;
+  color: #ffffff;
+  text-shadow: 2px 2px 0px #021a19;
+  font-family: "Press Start 2P", monospace;
+  font-size: 11px;
+  letter-spacing: -0.05em;
+  transition: all 0.05s ease;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.mc-btn-cyan:hover {
+  background: #0f766e;
+  filter: brightness(1.1);
+}
+
+/* Minecraft GUI Beveled Box Container */
+.mc-gui-box {
+  background: #1f1f23;
+  border: 3px solid #3f3f46;
+  border-top-color: #52525b;
+  border-left-color: #52525b;
+  border-bottom-color: #121214;
+  border-right-color: #121214;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.1), inset -2px -2px 0px #121214, 0 4px 16px rgba(0, 0, 0, 0.8);
+}
+
+/* Minecraft Inset Slot Box (Dark Inset like Inventory/Chest slot) */
+.mc-slot-box {
+  background: #121214;
+  border: 2px solid #000000;
+  border-top-color: #09090b;
+  border-left-color: #09090b;
+  border-bottom-color: #3f3f46;
+  border-right-color: #3f3f46;
+  box-shadow: inset 2px 2px 0px #000000, inset -1px -1px 0px rgba(255, 255, 255, 0.08);
+}
+
+/* Minecraft Oak Sign Panel */
+.mc-sign {
+  background: #271a0c;
+  border: 3px solid #4a3219;
+  border-top-color: #6b4925;
+  border-left-color: #6b4925;
+  border-bottom-color: #140d06;
+  border-right-color: #140d06;
+  box-shadow: inset 2px 2px 0px #6b4925, inset -2px -2px 0px #140d06;
+  color: #f5eedc;
+}
+
+/* Minecraft Command Block Container */
+.mc-command-block {
+  background: #231d28;
+  border: 3px solid #6b4c7d;
+  border-top-color: #9d71b8;
+  border-left-color: #9d71b8;
+  border-bottom-color: #140f1a;
+  border-right-color: #140f1a;
+  box-shadow: inset 2px 2px 0px rgba(186, 137, 219, 0.3), inset -2px -2px 0px #140f1a, 0 0 20px rgba(157, 113, 184, 0.2);
+}
+
+/* Minecraft Obsidian / Nether Container */
+.mc-obsidian-box {
+  background: #100d18;
+  border: 3px solid #2d1f42;
+  border-top-color: #4b3270;
+  border-left-color: #4b3270;
+  border-bottom-color: #08060c;
+  border-right-color: #08060c;
+  box-shadow: inset 2px 2px 0px rgba(120, 80, 180, 0.2), inset -2px -2px 0px #08060c;
+}
+
+/* Minecraft Inventory Item Chip */
+.mc-item-chip {
+  background: #18181c;
+  border: 1px solid #3f3f46;
+  border-top-color: #52525b;
+  border-left-color: #52525b;
+  border-bottom-color: #09090b;
+  border-right-color: #09090b;
+  box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.05);
+}
+
+/* Minecraft XP Progress Bar */
+.mc-xp-bar-bg {
+  background: #000000;
+  border: 2px solid #3f3f46;
+  border-top-color: #1c1c1f;
+  border-left-color: #1c1c1f;
+  border-bottom-color: #52525b;
+  border-right-color: #52525b;
+  box-shadow: inset 1px 1px 0px #000000;
+}
+
+.mc-xp-bar-fill {
+  background: linear-gradient(to bottom, #80ff00, #55aa00);
+  box-shadow: inset 0 1px 0px #bfff80, 0 0 6px rgba(128, 255, 0, 0.6);
+}
+
+/* Iconic Minecraft Text Drop-Shadows */
+.mc-text-shadow {
+  text-shadow: 2px 2px 0px #000000;
+}
+
+.mc-text-shadow-sm {
+  text-shadow: 1px 1px 0px #000000;
+}
+
+.mc-text-shadow-gold {
+  text-shadow: 2px 2px 0px #4d2400;
+}
+
+.mc-text-shadow-green {
+  text-shadow: 2px 2px 0px #052e16;
+}
+
+.mc-text-shadow-purple {
+  text-shadow: 2px 2px 0px #1e0933;
+}
+
+@keyframes floatSubtle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-subtle {
+  animation: floatSubtle 3.5s ease-in-out infinite;
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.35in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    min-height: 0 !important;
+  }
+}
+
+
+
+
+
+/* Engineering field stations: physical exhibit companions, not desktop windows. */
+.frontier-backdrop{position:fixed;inset:0;background:#071011db;z-index:80;display:grid;place-items:center;padding:20px}
+.frontier-station{width:min(860px,100%);max-height:92dvh;overflow:auto;background:#152022;color:#e7eee7;border:3px solid #a7b6a3;box-shadow:8px 8px 0 #050a0b;padding:24px;font:15px/1.65 var(--font-geist-mono),monospace}
+.frontier-station header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #52605b;padding-bottom:16px;margin-bottom:20px}.frontier-station small,.frontier-kicker{font-size:11px;letter-spacing:1px;color:#b1c4b9}.frontier-station h2{font-size:28px;color:#f1c36d}.frontier-station h3{font-size:32px}.frontier-flow{display:grid;gap:18px}.frontier-station button,.frontier-station select,.frontier-actions a,.frontier-drive-progress button,.frontier-touch button{background:#263c3c;border:1px solid #8fa394;padding:8px 12px;color:#f4ecd6;cursor:pointer}.frontier-station button:hover,.frontier-actions a:hover{background:#3d5650}.frontier-station select{max-width:100%}.frontier-station table{width:100%;text-align:left;font-size:13px;border-collapse:collapse}.frontier-station th,.frontier-station td{border-bottom:1px solid #3c5149;padding:8px}.frontier-station caption{text-align:left;color:#b8ccbd}.frontier-actions{display:flex;flex-wrap:wrap;gap:10px}.frontier-station label{display:grid;gap:5px}.frontier-station pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091213;padding:16px;font-size:12px}.frontier-station svg{width:100%;background:#0d191b}.frontier-station figcaption{font-size:12px;color:#adc2bd}.frontier-drive-progress{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;background:#102421ed;border:2px solid #9da981;color:#eef4df;padding:8px;width:min(95vw,550px);font:12px/1.5 monospace}.frontier-drive-progress small{width:100%;text-align:center;color:#b4c8bc}.frontier-touch{position:fixed;bottom:125px;left:12px;right:12px;z-index:45;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.frontier-touch button{touch-action:none;pointer-events:auto;min-height:44px}.frontier-touch>div{display:flex;flex-wrap:wrap;max-width:180px;gap:4px}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f4c76c;outline-offset:3px}@media(max-width:600px){.frontier-station{padding:16px;font-size:13px}.frontier-station h2{font-size:22px}.frontier-backdrop{padding:8px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.frontier-pipeline{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}.frontier-pipeline button{font-size:11px}.frontier-pipeline [aria-pressed=true]{border-color:#f6c66c;background:#4f4b2c}.frontier-station button:disabled{opacity:.45;cursor:not-allowed}.frontier-station input{background:#0e1b1b;border:1px solid #8fa394;color:#fff;padding:8px;max-width:150px}
+
+.frontier-nearby{position:fixed;left:18px;bottom:130px;z-index:35;display:grid;gap:7px;max-width:240px;background:#17241deF;border-left:4px solid #eabc5e;padding:14px;color:#dfebdf;font:12px/1.5 monospace}.frontier-nearby strong{font-size:20px;color:#f0c56e}.frontier-nearby button{border:1px solid #9eaf99;background:#304338;padding:8px;cursor:pointer}.frontier-nearby small{font-size:10px;color:#a9c0ad}@media(max-width:700px){.frontier-nearby{left:auto;right:8px;bottom:340px;max-width:175px;padding:8px}.frontier-nearby span{display:none}.frontier-nearby strong{font-size:15px}}
+
+.frontier-touch{display:grid;grid-template-columns:1fr auto;align-items:end;bottom:185px}.frontier-touch>div{grid-row:span 3}.frontier-station table{display:block;overflow-x:auto}.frontier-station header{position:sticky;top:-24px;background:#152022;z-index:2;padding-top:12px}.frontier-station input:disabled{opacity:.5}
+
+@media(max-width:600px){.frontier-hotbar{width:100%;max-width:380px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.frontier-hotbar .mc-slot{width:100%;height:42px;min-width:0}.frontier-hotbar .mc-slot-active{transform:translateY(-2px)}}
+.visitor-center {color:#e8edf0;line-height:1.65}.visitor-center nav,.visitor-content nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.visitor-center button,.visitor-content button,.visitor-hud button{padding:10px 14px;border:1px solid #6b8083;background:#243638;color:#fff;margin:3px;min-height:44px}.visitor-center button[aria-pressed=true],.visitor-content button[aria-pressed=true]{border-color:#f9cf59;background:#514522}.visitor-center button:disabled,.visitor-hud button:disabled{opacity:.4}.visitor-center a,.visitor-content a{color:#a6e8e3;text-decoration:underline}.visitor-content h2{font-size:1.5rem;margin:20px 0 12px}.visitor-content h3{font-size:1.15rem;color:#f9cf59;margin-top:22px}.visitor-content p{margin:12px 0}.visitor-content article{border-top:1px solid #536362;padding:12px 0}.visitor-center select{background:#172528;color:white;max-width:100%;padding:12px}.visitor-note{border-left:3px solid #f9cf59;padding:12px}.visitor-hud{position:absolute;left:16px;top:125px;z-index:25;display:flex;flex-wrap:wrap;align-items:center;max-width:min(520px,calc(100vw - 32px));background:#152122ee;font:12px monospace;padding:6px;color:white}.visitor-hud span{padding:5px}.visitor-center :focus-visible,.visitor-hud :focus-visible{outline:3px solid #f9cf59;outline-offset:3px}@media(max-width:640px){.visitor-hud{top:130px;max-height:130px;overflow:auto;font-size:10px}.visitor-hud button{padding:6px;min-height:40px}}
+.cockpit-hud{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:50;max-width:96vw;width:480px;background:#081316ed;border:2px solid #4f737b;padding:10px;color:#eefafa;font:12px monospace;text-align:center}.cockpit-hud button,.cockpit-hud select{background:#22464b;padding:9px;margin:3px;min-height:40px}.cockpit-hud label{display:inline-flex;align-items:center;margin:5px}.cockpit-hud .frontier-drive-progress{padding:4px}.cockpit-hud summary{cursor:pointer}@media(max-width:640px){.cockpit-hud{font-size:10px;bottom:6px}.cockpit-hud .frontier-drive-progress span:nth-of-type(2){display:none}}
+.cockpit-hud{top:12px;bottom:auto;left:12px;transform:none;width:440px}.cockpit-hud .frontier-drive-progress{width:100%;box-sizing:border-box}.frontier-touch.driving-touch{bottom:25px}@media(max-width:640px){.cockpit-hud{left:8px;width:calc(100vw - 16px);max-width:none}.cockpit-hud details[open]{max-height:120px;overflow:auto}}
+.frontier-audio{position:relative;color:#e7f8f8;background:#173136;font:11px monospace;padding:6px}.frontier-audio summary{cursor:pointer;min-height:28px;display:flex;align-items:center}.frontier-audio[open]{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.frontier-audio button{border:1px solid #799f9d;padding:8px;min-height:40px}.frontier-audio label{display:flex;align-items:center;gap:6px}.frontier-audio input{width:90px;min-height:40px}.cockpit-hud .frontier-audio{display:inline-block;vertical-align:middle}
+.frontier-audio{display:inline-block;flex-shrink:0}.frontier-audio[open]{display:inline-block}.frontier-audio-panel{position:fixed;z-index:150;width:min(300px,calc(100vw - 24px));padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#173136;border:1px solid #799f9d;box-shadow:0 8px 28px #0008}.frontier-world-audio{position:fixed;right:12px;bottom:112px;z-index:55}.frontier-audio-panel input{width:130px}
