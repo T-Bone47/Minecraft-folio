@@ -1,0 +1,401 @@
+use frontier_core::contact_rate_limit::{
+    ContactHttpResponse, ContactPostAction, ContactPostConfig, ContactPostHeaders,
+    ContactRateLimiter, NO_STORE_CACHE_CONTROL, prepare_contact_post, resend_failure_response,
+    resend_success_response,
+};
+use http::{Request as HttpRequest, StatusCode};
+use http_body_util::{BodyExt, Limited};
+use serde_json::{Value, json};
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
+
+const MAX_REQUEST_BODY_BYTES: usize = 64 * 1024;
+const RESEND_TIMEOUT: Duration = Duration::from_secs(10);
+
+static RATE_LIMITER: LazyLock<Mutex<ContactRateLimiter>> =
+    LazyLock::new(|| Mutex::new(ContactRateLimiter::new()));
+
+static HTTP_CLIENT: LazyLock<Result<reqwest::Client, String>> = LazyLock::new(|| {
+    reqwest::Client::builder()
+        .timeout(RESEND_TIMEOUT)
+        .build()
+        .map_err(|err| format!("failed to build HTTP client: {err}"))
+});
+
+#[derive(Debug, Clone)]
+struct RuntimeConfig {
+    resend_api_key: Option<String>,
+    from_email: Option<String>,
+    to_email: Option<String>,
+    resend_endpoint_override: Option<String>,
+    received_at: String,
+    now_ms: i64,
+}
+
+impl RuntimeConfig {
+    fn from_env() -> Self {
+        let (now_ms, received_at) = current_timestamp();
+        Self {
+            resend_api_key: std::env::var("RESEND_API_KEY").ok(),
+            from_email: std::env::var("CONTACT_FROM_EMAIL").ok(),
+            to_email: std::env::var("CONTACT_TO_EMAIL").ok(),
+            resend_endpoint_override: None,
+            received_at,
+            now_ms,
+        }
+    }
+}
+
+fn current_timestamp() -> (i64, String) {
+    let duration = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let now_ms = i64::try_from(duration.as_millis()).unwrap_or(i64::MAX);
+    let secs = i64::try_from(duration.as_secs()).unwrap_or(0);
+    let millis = duration.subsec_millis();
+    (now_ms, format_iso8601_utc(secs, millis))
+}
+
+/// Formats a Unix epoch timestamp as RFC 3339 / ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SS.mmmZ`).
+/// Uses Howard Hinnant's civil-from-days algorithm with no external crate dependencies.
+fn format_iso8601_utc(unix_secs: i64, millis: u32) -> String {
+    let days = unix_secs.div_euclid(86_400);
+    let secs_of_day = unix_secs.rem_euclid(86_400);
+    let hour = secs_of_day / 3_600;
+    let minute = (secs_of_day % 3_600) / 60;
+    let second = secs_of_day % 60;
+
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(month <= 2);
+
+    format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}.{millis:03}Z")
+}
+
+fn header_str<'a, B>(req: &'a HttpRequest<B>, name: &str) -> Option<&'a str> {
+    req.headers().get(name).and_then(|v| v.to_str().ok())
+}
+
+fn build_http_response(resp: &ContactHttpResponse) -> Result<Response<ResponseBody>, Error> {
+    let status = StatusCode::from_u16(resp.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+    let payload = serde_json::to_string(&resp.body)?;
+    let response = Response::builder()
+        .status(status)
+        .header("content-type", "application/json; charset=utf-8")
+        .header("cache-control", resp.cache_control)
+        .body(ResponseBody::from(payload))?;
+    Ok(response)
+}
+
+async fn read_bounded_body<B>(body: B, max_bytes: usize) -> Result<Vec<u8>, ContactHttpResponse>
+where
+    B: http_body_util::BodyExt,
+    B::Error: Into<Error>,
+{
+    match Limited::new(body, max_bytes).collect().await {
+        Ok(collected) => Ok(collected.to_bytes().to_vec()),
+        Err(_) => Err(ContactHttpResponse {
+            status: 413,
+            cache_control: NO_STORE_CACHE_CONTROL,
+            body: json!({
+                "code": "payload_too_large",
+                "message": "Submission body is too large or could not be read.",
+            }),
+        }),
+    }
+}
+
+async fn handle_request<B>(
+    req: HttpRequest<B>,
+    config: &RuntimeConfig,
+    limiter: &Mutex<ContactRateLimiter>,
+) -> Result<Response<ResponseBody>, Error>
+where
+    B: http_body_util::BodyExt,
+    B::Error: Into<Error>,
+{
+    let method = req.method().as_str().to_string();
+    let origin = header_str(&req, "origin").map(str::to_string);
+    let host = header_str(&req, "host").map(str::to_string);
+    let forwarded_host = header_str(&req, "x-forwarded-host").map(str::to_string);
+    let x_forwarded_for = header_str(&req, "x-forwarded-for").map(str::to_string);
+    let x_real_ip = header_str(&req, "x-real-ip").map(str::to_string);
+
+    let raw_body = match read_bounded_body(req.into_body(), MAX_REQUEST_BODY_BYTES).await {
+        Ok(bytes) => bytes,
+        Err(err_resp) => return build_http_response(&err_resp),
+    };
+
+    let headers = ContactPostHeaders {
+        origin: origin.as_deref(),
+        host: host.as_deref(),
+        forwarded_host: forwarded_host.as_deref(),
+        x_forwarded_for: x_forwarded_for.as_deref(),
+        x_real_ip: x_real_ip.as_deref(),
+    };
+    let post_config = ContactPostConfig {
+        resend_api_key: config.resend_api_key.as_deref(),
+        from_email: config.from_email.as_deref(),
+        to_email: config.to_email.as_deref(),
+        received_at: &config.received_at,
+        now_ms: config.now_ms,
+    };
+
+    let action = {
+        let mut guard = limiter
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        prepare_contact_post(&method, &headers, &raw_body, &post_config, &mut guard)
+    };
+
+    let final_resp = match action {
+        ContactPostAction::Respond(resp) => resp,
+        ContactPostAction::SendEmail(dispatch) => {
+            let endpoint = config
+                .resend_endpoint_override
+                .as_deref()
+                .unwrap_or(dispatch.endpoint);
+            let client = match HTTP_CLIENT.as_ref() {
+                Ok(client) => client,
+                Err(_) => {
+                    eprintln!("contact form: failed to initialize mail HTTP client");
+                    return build_http_response(&resend_failure_response(
+                        &dispatch.submission,
+                        "The mail provider could not be reached.",
+                    ));
+                }
+            };
+
+            match client
+                .post(endpoint)
+                .bearer_auth(&dispatch.api_key)
+                .json(&dispatch.payload)
+                .send()
+                .await
+            {
+                Ok(response) if response.status().is_success() => {
+                    let parsed: Value = response.json().await.unwrap_or_else(|_| json!({}));
+                    let id = parsed.get("id").and_then(Value::as_str);
+                    resend_success_response(id)
+                }
+                Ok(response) => {
+                    let status = response.status();
+                    let detail = response.text().await.unwrap_or_default();
+                    let preview: String = detail
+                        .replace(&dispatch.api_key, "<redacted>")
+                        .chars()
+                        .take(300)
+                        .collect();
+                    eprintln!("contact form: provider rejected the message ({status}) {preview}");
+                    resend_failure_response(
+                        &dispatch.submission,
+                        "The mail provider rejected the message.",
+                    )
+                }
+                Err(error) => {
+                    let sanitized = error.to_string().replace(&dispatch.api_key, "<redacted>");
+                    eprintln!("contact form: provider request failed ({sanitized})");
+                    resend_failure_response(
+                        &dispatch.submission,
+                        "The mail provider could not be reached.",
+                    )
+                }
+            }
+        }
+    };
+
+    build_http_response(&final_resp)
+}
+
+async fn handler(req: Request) -> Result<Response<ResponseBody>, Error> {
+    let config = RuntimeConfig::from_env();
+    handle_request(req, &config, &RATE_LIMITER).await
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Error> {
+    run(service_fn(handler)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use frontier_data::SITE_IDENTITY_DATA;
+    use http_body_util::Full;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    fn valid_body() -> String {
+        json!({
+            "name": "Priya Raman",
+            "email": "priya.raman@example.com",
+            "organisation": "Example Motorsport",
+            "message": "We are hiring for a telemetry role and would like to talk about your F1 pipeline.",
+            "website": ""
+        })
+        .to_string()
+    }
+
+    fn build_request(
+        method: &str,
+        body: impl Into<Vec<u8>>,
+        headers: &[(&str, &str)],
+    ) -> HttpRequest<Full<bytes::Bytes>> {
+        let mut builder = HttpRequest::builder()
+            .method(method)
+            .uri("https://asish-engineering-world.vercel.app/api/contact")
+            .header("host", "asish-engineering-world.vercel.app")
+            .header("content-type", "application/json");
+        for (name, value) in headers {
+            builder = builder.header(*name, *value);
+        }
+        builder
+            .body(Full::new(bytes::Bytes::from(body.into())))
+            .unwrap()
+    }
+
+    async fn read_response_json(resp: Response<ResponseBody>) -> (StatusCode, String, Value) {
+        let status = resp.status();
+        let cache = resp
+            .headers()
+            .get("cache-control")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("")
+            .to_string();
+        let collected = resp.into_body().collect().await.unwrap().to_bytes();
+        let body: Value = serde_json::from_slice(&collected).unwrap();
+        (status, cache, body)
+    }
+
+    fn base_config(api_key: Option<&str>, endpoint_override: Option<String>) -> RuntimeConfig {
+        RuntimeConfig {
+            resend_api_key: api_key.map(str::to_string),
+            from_email: None,
+            to_email: None,
+            resend_endpoint_override: endpoint_override,
+            received_at: "2026-12-25T05:00:00.000Z".to_string(),
+            now_ms: 1_000,
+        }
+    }
+
+    #[test]
+    fn formats_iso8601_utc_timestamps_accurately() {
+        assert_eq!(format_iso8601_utc(0, 0), "1970-01-01T00:00:00.000Z");
+        assert_eq!(
+            format_iso8601_utc(1_709_210_096, 789),
+            "2024-02-29T12:34:56.789Z"
+        );
+        assert_eq!(
+            format_iso8601_utc(1_798_174_800, 123),
+            "2026-12-25T05:00:00.123Z"
+        );
+    }
+
+    #[tokio::test]
+    async fn handler_enforces_origin_validation_fallbacks_rate_limit_and_size_cap() {
+        let limiter = Mutex::new(ContactRateLimiter::new());
+        let cfg = base_config(None, None);
+
+        let req_get = build_request("GET", "", &[]);
+        let (status, cache, body) =
+            read_response_json(handle_request(req_get, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "method_not_allowed");
+
+        let req_cross = build_request("POST", valid_body(), &[("origin", "https://evil.example")]);
+        let (status, cache, _) =
+            read_response_json(handle_request(req_cross, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(cache, "no-store");
+
+        let oversized = vec![b'a'; MAX_REQUEST_BODY_BYTES + 1];
+        let req_huge = build_request("POST", oversized, &[]);
+        let (status, cache, body) =
+            read_response_json(handle_request(req_huge, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "payload_too_large");
+
+        for _ in 0..3 {
+            let req = build_request("POST", valid_body(), &[("x-forwarded-for", "9.9.9.9")]);
+            let (status, cache, body) =
+                read_response_json(handle_request(req, &cfg, &limiter).await.unwrap()).await;
+            assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+            assert_eq!(cache, "no-store");
+            assert_eq!(body["code"], "not_configured");
+            assert_eq!(body["email"], SITE_IDENTITY_DATA.social.email);
+        }
+
+        let req_4th = build_request("POST", valid_body(), &[("x-forwarded-for", "9.9.9.9")]);
+        let (status, cache, body) =
+            read_response_json(handle_request(req_4th, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "rate_limited");
+    }
+
+    async fn spawn_mock_resend(
+        response_status: u16,
+        response_body: &'static str,
+    ) -> (String, tokio::task::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let handle = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut buf = vec![0u8; 8192];
+            let n = socket.read(&mut buf).await.unwrap();
+            let raw_req = String::from_utf8_lossy(&buf[..n]).to_string();
+            let reply = format!(
+                "HTTP/1.1 {response_status} OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{response_body}",
+                response_body.len()
+            );
+            socket.write_all(reply.as_bytes()).await.unwrap();
+            raw_req
+        });
+        (format!("http://{addr}/emails"), handle)
+    }
+
+    #[tokio::test]
+    async fn handler_dispatches_to_resend_and_handles_200_and_502_paths() {
+        let (ok_url, ok_server) = spawn_mock_resend(200, r#"{"id":"email_mock_1"}"#).await;
+        let limiter = Mutex::new(ContactRateLimiter::new());
+        let ok_cfg = base_config(Some("re_mock_secret"), Some(ok_url));
+        let req = build_request("POST", valid_body(), &[("x-forwarded-for", "1.1.1.1")]);
+        let (status, cache, body) =
+            read_response_json(handle_request(req, &ok_cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body, json!({ "ok": true, "id": "email_mock_1" }));
+        let captured = ok_server.await.unwrap();
+        assert!(captured.starts_with("POST /emails HTTP/1.1"));
+        assert!(
+            captured
+                .to_ascii_lowercase()
+                .contains("authorization: bearer re_mock_secret")
+        );
+
+        let (err_url, _err_server) = spawn_mock_resend(500, r#"{"message":"boom"}"#).await;
+        let err_cfg = base_config(Some("re_mock_secret"), Some(err_url));
+        let req = build_request("POST", valid_body(), &[("x-forwarded-for", "2.2.2.2")]);
+        let (status, cache, body) =
+            read_response_json(handle_request(req, &err_cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::BAD_GATEWAY);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "send_failed");
+        assert!(
+            body["fallback"]
+                .as_str()
+                .unwrap()
+                .starts_with(&format!("mailto:{}?", SITE_IDENTITY_DATA.social.email))
+        );
+    }
+}

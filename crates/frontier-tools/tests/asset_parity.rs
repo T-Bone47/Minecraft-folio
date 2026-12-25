@@ -6,7 +6,7 @@ use frontier_tools::og_gen::{OG_HEIGHT, OG_WIDTH, encode_og_png, write_og_image}
 use frontier_tools::pdf_gen::{
     render_full_resume_pdf, render_recruiter_summary_pdf, render_role_resume_pdf, write_all_pdfs,
 };
-use frontier_tools::prerender::{prerender_routes, write_prerendered_shells};
+use frontier_tools::prerender::{prerender_routes, resolve_resume_text, write_prerendered_shells};
 use frontier_tools::sitemap_gen::{
     SiteEnvironment, generate_robots_txt, generate_sitemap_xml, resolve_site_config,
 };
@@ -225,7 +225,7 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
     assert_eq!(routes.len(), 15);
     let written =
         write_prerendered_shells(&out_dir).expect("write_prerendered_shells should succeed");
-    assert_eq!(written.len(), 15);
+    assert_eq!(written.len(), 25);
     let index_html = std::fs::read_to_string(out_dir.join("index.html")).unwrap();
     assert!(index_html.contains("ASISH OLIVER M"));
     assert!(index_html.contains("/og-image.png"));
@@ -234,5 +234,68 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
             .join("projects/live-f1-intelligence/index.html")
             .exists()
     );
+
+    let not_found_html = std::fs::read_to_string(out_dir.join("404.html")).unwrap();
+    assert!(not_found_html.contains("404"));
+    assert!(not_found_html.contains("data-frontier-route=\"/404\""));
+
+    let resume_full = resolve_resume_text("/resume.txt").expect("/resume.txt must resolve");
+    let resume_ai =
+        resolve_resume_text("/resume/ai-ml.txt").expect("/resume/ai-ml.txt must resolve");
+    let resume_swe = resolve_resume_text("/resume/software-engineering.txt")
+        .expect("/resume/software-engineering.txt must resolve");
+    assert!(resolve_resume_text("/resume/unknown.txt").is_none());
+    assert!(resolve_resume_text("/resume/ai-ml").is_none());
+    assert!(resolve_resume_text("/resume/../secret.txt").is_none());
+
+    assert_eq!(
+        std::fs::read_to_string(out_dir.join("resume.txt")).unwrap(),
+        resume_full
+    );
+    assert_eq!(
+        std::fs::read_to_string(out_dir.join("resume/ai-ml.txt")).unwrap(),
+        resume_ai
+    );
+    assert_eq!(
+        std::fs::read_to_string(out_dir.join("resume/software-engineering.txt")).unwrap(),
+        resume_swe
+    );
+
+    let rec_ai = std::fs::read_to_string(out_dir.join("_prerender/recruiter-ai-ml.html")).unwrap();
+    let rec_swe =
+        std::fs::read_to_string(out_dir.join("_prerender/recruiter-software-engineering.html"))
+            .unwrap();
+    let ai_marker = "data-role-resume=\"ai-ml\"";
+    let swe_marker = "data-role-resume=\"software-engineering\"";
+    assert!(
+        rec_ai.find(ai_marker).unwrap() < rec_ai.find(swe_marker).unwrap(),
+        "recruiter-ai-ml.html must place AI/ML role first"
+    );
+    assert!(
+        rec_swe.find(swe_marker).unwrap() < rec_swe.find(ai_marker).unwrap(),
+        "recruiter-software-engineering.html must place SWE role first"
+    );
+    assert!(rec_ai.contains("data-frontier-route=\"/recruiter?role=ai-ml\""));
+    assert!(rec_swe.contains("data-frontier-route=\"/recruiter?role=software-engineering\""));
+
+    for (track, expected_title) in [
+        (
+            "motorsport",
+            "Motorsport Software &amp; Simulation Engineer",
+        ),
+        ("systems", "Real-Time Distributed Systems Engineer"),
+        ("aiml", "Applied AI / ML Systems Engineer"),
+        ("architect", "Staff Full-Stack &amp; Systems Architect"),
+    ] {
+        let html =
+            std::fs::read_to_string(out_dir.join(format!("_prerender/dossier-{track}.html")))
+                .unwrap();
+        assert!(
+            html.contains(expected_title),
+            "dossier-{track}.html missing title {expected_title}"
+        );
+        assert!(html.contains(&format!("data-frontier-route=\"/dossier?track={track}\"")));
+    }
+
     let _ = std::fs::remove_dir_all(&out_dir);
 }

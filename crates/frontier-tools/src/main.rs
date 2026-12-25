@@ -166,7 +166,7 @@ fn main() -> ExitCode {
         "prerender" => match write_prerendered_shells(&out_dir) {
             Ok(files) => {
                 println!(
-                    "prerender: wrote {} HTML shell(s) to {}",
+                    "prerender: wrote {} file(s) to {}",
                     files.len(),
                     out_dir.display()
                 );

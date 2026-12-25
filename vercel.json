@@ -15,6 +15,36 @@
     { "source": "/recruiterr", "destination": "/recruiter", "permanent": true }
   ],
   "rewrites": [
+    {
+      "source": "/recruiter",
+      "has": [{ "type": "query", "key": "role", "value": "ai-ml" }],
+      "destination": "/_prerender/recruiter-ai-ml.html"
+    },
+    {
+      "source": "/recruiter",
+      "has": [{ "type": "query", "key": "role", "value": "software-engineering" }],
+      "destination": "/_prerender/recruiter-software-engineering.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "motorsport" }],
+      "destination": "/_prerender/dossier-motorsport.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "systems" }],
+      "destination": "/_prerender/dossier-systems.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "aiml" }],
+      "destination": "/_prerender/dossier-aiml.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "architect" }],
+      "destination": "/_prerender/dossier-architect.html"
+    },
     { "source": "/world", "destination": "/index.html" }
   ],
   "headers": [
@@ -41,6 +71,36 @@
         { "key": "Content-Type", "value": "application/pdf" },
         { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Recruiter_Summary.pdf\"" },
         { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_AI_ML_Intern_Resume_2026.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_AI_ML_Intern_Resume_2026.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/resume.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/resume/:variant",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
       ]
     }
   ]

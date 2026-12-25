@@ -1,3 +1,28 @@
+[package]
+name = "minecraft-folio-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+autobins = false
+
+[[bin]]
+name = "contact"
+path = "api/contact.rs"
+
+[dependencies]
+frontier-core = { path = "crates/frontier-core" }
+http = "1"
+http-body-util = "0.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde_json = "1.0.157"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
+vercel_runtime = "2.4.1"
+
+[dev-dependencies]
+bytes = "1"
+frontier-data = { path = "crates/frontier-data" }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync"] }
+
 [workspace]
 resolver = "3"
 members = [

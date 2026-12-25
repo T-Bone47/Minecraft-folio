@@ -6,6 +6,7 @@ pub mod audio_targets;
 pub mod chaos;
 pub mod cli;
 pub mod contact_form;
+pub mod contact_rate_limit;
 pub mod defense;
 pub mod digital_twin;
 pub mod dossier;

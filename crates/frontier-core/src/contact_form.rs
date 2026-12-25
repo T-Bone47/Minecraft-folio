@@ -3,9 +3,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub const RATE_LIMIT_WINDOW_MS: i64 = 10 * 60 * 1000;
-pub const RATE_LIMIT_MAX_ATTEMPTS: usize = 3;
-pub const RATE_LIMIT_MAX_TRACKED_KEYS: usize = 5_000;
+pub use crate::contact_rate_limit::{
+    ContactRateLimiter, RATE_LIMIT_MAX_ATTEMPTS, RATE_LIMIT_MAX_TRACKED_KEYS, RATE_LIMIT_WINDOW_MS,
+    RateLimitDecision,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ContactLimits {
@@ -47,69 +48,6 @@ pub struct ContactDraft {
     pub subject: String,
     pub body: String,
     pub clipboard_text: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RateLimitDecision {
-    pub allowed: bool,
-    pub retry_after_seconds: u64,
-}
-
-#[derive(Debug, Default, Clone)]
-pub struct ContactRateLimiter {
-    attempts: BTreeMap<String, Vec<i64>>,
-}
-
-impl ContactRateLimiter {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn check(&mut self, key: &str, now_ms: i64) -> RateLimitDecision {
-        let mut recent: Vec<i64> = self
-            .attempts
-            .get(key)
-            .map(|stamps| {
-                stamps
-                    .iter()
-                    .copied()
-                    .filter(|stamp| now_ms - *stamp < RATE_LIMIT_WINDOW_MS)
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        if recent.len() >= RATE_LIMIT_MAX_ATTEMPTS {
-            let oldest = recent[0];
-            self.attempts.insert(key.to_string(), recent);
-            let remaining_ms = (RATE_LIMIT_WINDOW_MS - (now_ms - oldest)).max(1);
-            let retry_after = ((remaining_ms as f64) / 1000.0).ceil() as u64;
-            return RateLimitDecision {
-                allowed: false,
-                retry_after_seconds: retry_after.max(1),
-            };
-        }
-
-        recent.push(now_ms);
-        self.attempts.insert(key.to_string(), recent);
-
-        if self.attempts.len() > RATE_LIMIT_MAX_TRACKED_KEYS {
-            self.attempts.retain(|_, stamps| {
-                stamps
-                    .iter()
-                    .any(|stamp| now_ms - *stamp < RATE_LIMIT_WINDOW_MS)
-            });
-        }
-
-        RateLimitDecision {
-            allowed: true,
-            retry_after_seconds: 0,
-        }
-    }
-
-    pub fn reset(&mut self) {
-        self.attempts.clear();
-    }
 }
 
 fn value_str(val: Option<&Value>) -> &str {
