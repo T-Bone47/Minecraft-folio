@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::LazyLock;
 
 pub const MAX_SPANS: usize = 500;
+pub const MAX_OPEN_SPANS: usize = MAX_SPANS;
 pub const MAX_EVENTS: usize = 1000;
 const MAX_SANITIZE_DEPTH: usize = 16;
 
@@ -267,6 +268,10 @@ impl TraceRecorder {
         self.detail_level
     }
 
+    pub fn open_span_count(&self) -> usize {
+        self.open_spans.len()
+    }
+
     pub fn start_trace(&mut self, subsystem: &str) {
         self.subsystem = subsystem.to_string();
         self.current_trace_id = format!("trace_{}", (self.clock_ms as u64) + 1);
@@ -288,6 +293,9 @@ impl TraceRecorder {
         }
         self.clock_ms += 0.1;
         let sanitized_in = input_summary.map(sanitize_payload).unwrap_or_default();
+        if !self.open_spans.contains_key(span_id) && self.open_spans.len() >= MAX_OPEN_SPANS {
+            self.open_spans.shift_remove_index(0);
+        }
         self.open_spans.insert(
             span_id.to_string(),
             TraceSpan {

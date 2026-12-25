@@ -13,6 +13,7 @@ use frontier_core::defense::{
 };
 use frontier_core::dossier::{dossier_profiles, get_candidate_dossier};
 use frontier_core::forge::{
+    ForgeBlueprint, ForgeEdge, ForgeNode, MAX_BLUEPRINT_EDGES, MAX_BLUEPRINT_NODES,
     execute_forge_pipeline, forge_blocks, generate_telemetry_fixtures, parse_blueprint,
     preset_blueprints, serialize_blueprint, validate_forge_blueprint,
 };
@@ -36,14 +37,16 @@ use frontier_core::ml::{
 };
 use frontier_core::multiverse::{
     INITIAL_LIVE_F1_DEMO_STATE, INITIAL_RACEMIND_DEMO_STATE, INITIAL_SENTINEL_DEMO_STATE,
-    INITIAL_VYAPARPULSE_DEMO_STATE, commit_vyapar_transaction, evaluate_racemind_strategy,
-    execute_sentinel_remediation, get_all_multiverse_projects, get_multiverse_project_by_id,
-    get_multiverse_project_by_slug, multiverse_evidence_records,
+    INITIAL_VYAPARPULSE_DEMO_STATE, MAX_RACEMIND_LAPS, commit_vyapar_transaction,
+    evaluate_racemind_strategy, execute_sentinel_remediation, get_all_multiverse_projects,
+    get_multiverse_project_by_id, get_multiverse_project_by_slug, multiverse_evidence_records,
     parse_natural_language_transaction, reconcile_offline_queue, step_live_f1_replay,
+    try_evaluate_racemind_strategy,
 };
 use frontier_core::npc::{
-    NPCActivityState, campus_workforce_definitions, campus_workstations, create_initial_pose,
-    get_workstation_by_id, initialize_workforce, plan_path, step_npc_workforce, update_npc_pose,
+    NPCActivityState, campus_nav_waypoints, campus_workforce_definitions, campus_workstations,
+    create_initial_pose, get_workstation_by_id, get_workstations_by_facility, initialize_workforce,
+    plan_path, step_npc_workforce, update_npc_pose,
 };
 use frontier_core::pipeline::{FaultId, RepairId, run_pipeline};
 use frontier_core::proofcast::{
@@ -81,9 +84,9 @@ use frontier_core::visitor::{
     tour_route, transition_mission,
 };
 use frontier_core::xray::{
-    DetailLevel, TraceRecorder, build_execution_graph, create_bundled_motorsport_trace,
-    get_incident_by_id, historical_incidents, run_aiml_experiment, run_motorsport_experiment,
-    run_systems_experiment, sanitize_payload,
+    DetailLevel, MAX_OPEN_SPANS, TraceRecorder, build_execution_graph,
+    create_bundled_motorsport_trace, get_incident_by_id, historical_incidents, run_aiml_experiment,
+    run_motorsport_experiment, run_systems_experiment, sanitize_payload,
 };
 use frontier_data::handoff_data::{AttributionKind, PublicationState, ReviewCaseType};
 use frontier_data::{FACILITIES, ROLE_RESUMES};
@@ -1231,7 +1234,27 @@ fn part2_oracle_cases_replay_with_full_parity() {
                         (out.total_delta_seconds - expected["totalDeltaSeconds"].as_f64().unwrap())
                             .abs()
                             < 0.05,
-                        "{domain}.{func}:{name}"
+                        "{domain}.{func}:{name} totalDeltaSeconds"
+                    );
+                    let got_sectors = serde_json::to_value(&out.sector_deltas).unwrap();
+                    assert_json_eq_js(
+                        &got_sectors,
+                        &expected["sectorDeltas"],
+                        &format!("{domain}.{func}:{name}.sectorDeltas"),
+                    );
+                    assert!(
+                        (out.apex_speed_loss_kmh - expected["apexSpeedLossKmh"].as_f64().unwrap())
+                            .abs()
+                            < 1e-9,
+                        "{domain}.{func}:{name} apexSpeedLossKmh: {} vs {}",
+                        out.apex_speed_loss_kmh,
+                        expected["apexSpeedLossKmh"]
+                    );
+                    let got_corners = serde_json::to_value(&out.corner_insights).unwrap();
+                    assert_json_eq_js(
+                        &got_corners,
+                        &expected["cornerInsights"],
+                        &format!("{domain}.{func}:{name}.cornerInsights"),
                     );
                 }
                 "exp_aiml_evaluation" => {
@@ -1274,6 +1297,18 @@ fn part2_oracle_cases_replay_with_full_parity() {
                     expected["ok"].as_bool().unwrap(),
                     "{domain}.{func}:{name}"
                 );
+                match res {
+                    Ok(params) => assert_json_eq_js(
+                        &serde_json::to_value(params).unwrap(),
+                        &expected["params"],
+                        &format!("{domain}.{func}:{name}.params"),
+                    ),
+                    Err(err) => assert_eq!(
+                        err,
+                        expected["error"].as_str().unwrap(),
+                        "{domain}.{func}:{name}.error"
+                    ),
+                }
             }
             ("sourcecore", "validateEvents") => {
                 let events: Vec<EventIdentity> = serde_json::from_value(input.clone()).unwrap();
@@ -1326,13 +1361,37 @@ fn part2_oracle_cases_replay_with_full_parity() {
                     expected["output"].as_str().unwrap(),
                     "{domain}.{func}:{name}"
                 );
+                assert_eq!(
+                    serde_json::to_value(&r.system_action).unwrap(),
+                    expected["systemAction"],
+                    "{domain}.{func}:{name}.systemAction"
+                );
             }
             ("contact_form", "validateContactSubmission") => {
+                let res = validate_contact_submission(input);
                 assert_eq!(
-                    validate_contact_submission(input).is_ok(),
+                    res.is_ok(),
                     expected["ok"].as_bool().unwrap(),
                     "{domain}.{func}:{name}"
                 );
+                match res {
+                    Ok(val) => assert_json_eq_js(
+                        &serde_json::to_value(val).unwrap(),
+                        &expected["value"],
+                        &format!("{domain}.{func}:{name}.value"),
+                    ),
+                    Err(errors) => {
+                        if let Some(exp_errs) = expected.get("errors") {
+                            assert_json_eq_js(
+                                &serde_json::to_value(errors).unwrap(),
+                                exp_errs,
+                                &format!("{domain}.{func}:{name}.errors"),
+                            );
+                        } else {
+                            assert!(!errors.is_empty(), "{domain}.{func}:{name}.errors empty");
+                        }
+                    }
+                }
             }
             ("contact_form", "buildContactEmail") => {
                 let got = build_contact_email(
@@ -1487,4 +1546,459 @@ fn part2_oracle_cases_replay_with_full_parity() {
         count += 1;
     }
     assert_eq!(count, 156);
+}
+
+#[test]
+fn fix_round_1_security_and_bounds_regressions() {
+    // 1. RaceMind lap bounds & clamped direct evaluation
+    let mut bad_zero = INITIAL_RACEMIND_DEMO_STATE.clone();
+    bad_zero.total_laps = 0;
+    assert!(try_evaluate_racemind_strategy(&bad_zero).is_err());
+
+    let mut bad_huge = INITIAL_RACEMIND_DEMO_STATE.clone();
+    bad_huge.current_lap = 0;
+    bad_huge.total_laps = u32::MAX;
+    assert!(try_evaluate_racemind_strategy(&bad_huge).is_err());
+
+    let mut bad_over = INITIAL_RACEMIND_DEMO_STATE.clone();
+    bad_over.current_lap = 53;
+    bad_over.total_laps = 52;
+    assert!(try_evaluate_racemind_strategy(&bad_over).is_err());
+
+    let mut capped = INITIAL_RACEMIND_DEMO_STATE.clone();
+    capped.current_lap = 0;
+    capped.total_laps = MAX_RACEMIND_LAPS;
+    assert_eq!(
+        evaluate_racemind_strategy(&bad_huge).net_race_time_delta_sec,
+        evaluate_racemind_strategy(&capped).net_race_time_delta_sec
+    );
+
+    let mut max_age = INITIAL_RACEMIND_DEMO_STATE.clone();
+    max_age.current_tyre_age = u32::MAX;
+    assert!(
+        evaluate_racemind_strategy(&max_age)
+            .net_race_time_delta_sec
+            .is_finite()
+    );
+
+    // 2. step_live_f1_replay safe modular arithmetic and non-finite/huge guards
+    let base = INITIAL_LIVE_F1_DEMO_STATE.clone();
+    assert_eq!(step_live_f1_replay(&base, f64::INFINITY, 7), base);
+    assert_eq!(step_live_f1_replay(&base, f64::NAN, 7), base);
+    assert_eq!(step_live_f1_replay(&base, -1.0, 7), base);
+    assert_eq!(step_live_f1_replay(&base, 1e300, 7), base);
+
+    let mut huge_speed = base.clone();
+    huge_speed.playback_speed = 1e300;
+    assert_eq!(step_live_f1_replay(&huge_speed, 1.0, 7), huge_speed);
+
+    let mut max_idx = base.clone();
+    max_idx.current_event_index = usize::MAX;
+    let wrapped = step_live_f1_replay(&max_idx, 0.1, 7);
+    assert!(wrapped.current_event_index < max_idx.total_canonical_events);
+
+    // 3. Forge direct oversized early-return & explicit duplicate node ID rejection
+    let oversized_nodes: Vec<ForgeNode> = (0..=MAX_BLUEPRINT_NODES)
+        .map(|i| ForgeNode {
+            id: format!("n{i}"),
+            block_type: "source_udp_f1".into(),
+            x: 0.0,
+            y: 0.0,
+            config: BTreeMap::new(),
+        })
+        .collect();
+    let oversized_bp = ForgeBlueprint {
+        id: "huge-nodes".into(),
+        name: "Huge".into(),
+        description: "d".into(),
+        recommended_role: None,
+        nodes: oversized_nodes,
+        edges: Vec::new(),
+    };
+    let ov_res = validate_forge_blueprint(&oversized_bp);
+    assert!(!ov_res.valid);
+    assert_eq!(ov_res.issues.len(), 1);
+    assert_eq!(ov_res.issues[0].code, "MAX_NODES_EXCEEDED");
+    assert!(ov_res.topological_order.is_empty());
+
+    let oversized_edges: Vec<ForgeEdge> = (0..=MAX_BLUEPRINT_EDGES)
+        .map(|i| ForgeEdge {
+            id: format!("e{i}"),
+            source_node_id: "a".into(),
+            source_port_id: "out_faulty".into(),
+            target_node_id: "b".into(),
+            target_port_id: "in_raw".into(),
+        })
+        .collect();
+    let oversized_edge_bp = ForgeBlueprint {
+        id: "huge-edges".into(),
+        name: "HugeEdges".into(),
+        description: "d".into(),
+        recommended_role: None,
+        nodes: vec![ForgeNode {
+            id: "a".into(),
+            block_type: "fault_injector_packet".into(),
+            x: 0.0,
+            y: 0.0,
+            config: BTreeMap::new(),
+        }],
+        edges: oversized_edges,
+    };
+    let ove_res = validate_forge_blueprint(&oversized_edge_bp);
+    assert!(!ove_res.valid);
+    assert_eq!(ove_res.issues.len(), 1);
+    assert_eq!(ove_res.issues[0].code, "MAX_EDGES_EXCEEDED");
+
+    let dup_bp = ForgeBlueprint {
+        id: "dup".into(),
+        name: "Dup".into(),
+        description: "d".into(),
+        recommended_role: None,
+        nodes: vec![
+            ForgeNode {
+                id: "dup_a".into(),
+                block_type: "source_udp_f1".into(),
+                x: 0.0,
+                y: 0.0,
+                config: BTreeMap::new(),
+            },
+            ForgeNode {
+                id: "dup_a".into(),
+                block_type: "storage_timescaledb".into(),
+                x: 1.0,
+                y: 0.0,
+                config: BTreeMap::new(),
+            },
+        ],
+        edges: Vec::new(),
+    };
+    let dup_res = validate_forge_blueprint(&dup_bp);
+    assert!(!dup_res.valid);
+    assert!(
+        dup_res.issues.iter().any(|i| i.code == "DUPLICATE_NODE_ID"),
+        "expected DUPLICATE_NODE_ID, got: {:?}",
+        dup_res.issues
+    );
+    assert!(
+        dup_res.issues.iter().all(|i| i.code != "CYCLE_DETECTED"),
+        "duplicate node ID without cycle must not emit CYCLE_DETECTED: {:?}",
+        dup_res.issues
+    );
+
+    // 4. TraceRecorder::open_spans bounded at MAX_OPEN_SPANS
+    let mut rec = TraceRecorder::new();
+    rec.set_detail_level(DetailLevel::Basic);
+    for i in 0..600 {
+        rec.start_span(&format!("open_{i}"), None, "op", "telemetry", None);
+    }
+    assert_eq!(rec.open_span_count(), MAX_OPEN_SPANS);
+    assert!(rec.end_span("open_0", "success", None, None).is_none());
+    assert!(rec.end_span("open_599", "success", None, None).is_some());
+
+    // 5. NPC non-finite input guards
+    let assert_pose_finite = |p: frontier_core::npc::NPCKinematicPose| {
+        for v in [
+            p.phase,
+            p.head_yaw,
+            p.head_pitch,
+            p.torso_lean,
+            p.torso_bob,
+            p.left_arm_pitch,
+            p.left_arm_roll,
+            p.right_arm_pitch,
+            p.right_arm_roll,
+            p.left_leg_pitch,
+            p.right_leg_pitch,
+            p.tool_pitch,
+        ] {
+            assert!(v.is_finite(), "non-finite pose component: {v}");
+        }
+    };
+    let nan_pose = update_npc_pose(
+        create_initial_pose(),
+        f64::NAN,
+        f64::INFINITY,
+        NPCActivityState::Typing,
+        f64::NAN,
+        Some([f64::NAN, 0.0, f64::NEG_INFINITY]),
+        [f64::INFINITY, 0.0, 0.0],
+        f64::NAN,
+    );
+    assert_pose_finite(nan_pose);
+
+    let mut wf = initialize_workforce();
+    let marcus_before_yaw = wf["npc_marcus_vance"].yaw;
+    let marcus_before_pos = wf["npc_marcus_vance"].position;
+    step_npc_workforce(
+        &mut wf,
+        f64::NAN,
+        false,
+        false,
+        [f64::NAN, 0.0, f64::INFINITY],
+        Some("npc_marcus_vance"),
+        false,
+        false,
+    );
+    assert!(wf["npc_marcus_vance"].yaw.is_finite());
+    assert_eq!(wf["npc_marcus_vance"].yaw, marcus_before_yaw);
+    assert_eq!(wf["npc_marcus_vance"].position, marcus_before_pos);
+}
+
+#[test]
+fn trials_all_scenarios_and_edge_cases_exhaustive() {
+    assert_eq!(all_trials().len(), 3);
+    assert!(get_trial_by_id("missing_trial").is_none());
+    assert!(get_trial_by_division("missing_division").is_none());
+
+    let expected_ids = [
+        ("race_performance_01", "race_performance"),
+        ("ml_reliability_02", "ml_reliability"),
+        ("systems_reliability_03", "systems_reliability"),
+    ];
+    for (id, div) in expected_ids {
+        let scenario = get_trial_by_id(id).unwrap();
+        assert_eq!(get_trial_by_division(div).unwrap().id, id);
+        let correct_h = scenario.hypotheses.iter().find(|h| h.is_correct).unwrap();
+        let wrong_h = scenario.hypotheses.iter().find(|h| !h.is_correct).unwrap();
+        let optimal_a = scenario.actions.iter().find(|a| a.is_optimal).unwrap();
+
+        // Optimal + correct + 0 evidence => 90 >= 85 => RESOLVED
+        let r0 = evaluate_trial(scenario, correct_h, optimal_a, &[]);
+        assert_eq!(r0.score_pct, 90);
+        assert_eq!(r0.status, "RESOLVED");
+
+        // Optimal + correct + 10 evidence => capped at 100
+        let ev10: Vec<String> = (0..10).map(|i| format!("ev_{i}")).collect();
+        let r10 = evaluate_trial(scenario, correct_h, optimal_a, &ev10);
+        assert_eq!(r10.score_pct, 100);
+        assert_eq!(r10.status, "RESOLVED");
+
+        // Wrong hypothesis + optimal action + 0..3 evidence
+        let rw0 = evaluate_trial(scenario, wrong_h, optimal_a, &[]);
+        assert_eq!(rw0.score_pct, 40);
+        assert_eq!(rw0.status, "UNRESOLVED");
+        let rw3 = evaluate_trial(
+            scenario,
+            wrong_h,
+            optimal_a,
+            &["e1".into(), "e2".into(), "e3".into()],
+        );
+        assert_eq!(rw3.score_pct, 50);
+        assert_eq!(rw3.status, "PARTIALLY_RESOLVED");
+
+        // Suboptimal actions: simulated_delta_s < 0.2 scores 15, >= 0.2 scores 5
+        for sub_a in scenario.actions.iter().filter(|a| !a.is_optimal) {
+            let expected_action_pts = if sub_a.simulated_delta_s.is_some_and(|d| d < 0.2) {
+                15
+            } else {
+                5
+            };
+            let rs = evaluate_trial(scenario, correct_h, sub_a, &["e1".into(), "e2".into()]);
+            assert_eq!(rs.score_pct, 50 + expected_action_pts + 7);
+            assert_eq!(rs.status, "PARTIALLY_RESOLVED");
+        }
+    }
+
+    // Suboptimal action with simulated_delta_s == None scores 5
+    let race = get_trial_by_id("race_performance_01").unwrap();
+    let ch = race.hypotheses.iter().find(|h| h.is_correct).unwrap();
+    let mut no_delta_action = race.actions.iter().find(|a| !a.is_optimal).unwrap().clone();
+    no_delta_action.simulated_delta_s = None;
+    let r_none = evaluate_trial(race, ch, &no_delta_action, &[]);
+    assert_eq!(r_none.score_pct, 55);
+    assert_eq!(r_none.status, "PARTIALLY_RESOLVED");
+}
+
+#[test]
+fn npc_all_workstations_schedules_paths_and_activities_covered() {
+    let workstations = campus_workstations();
+    assert_eq!(workstations.len(), 15);
+    for ws in workstations {
+        assert_eq!(get_workstation_by_id(&ws.id).unwrap().id, ws.id);
+    }
+    assert_eq!(get_workstations_by_facility("garage").len(), 9);
+    assert_eq!(get_workstations_by_facility("telemetry").len(), 2);
+    assert_eq!(get_workstations_by_facility("aiml").len(), 2);
+    assert_eq!(get_workstations_by_facility("hq").len(), 2);
+    assert!(get_workstations_by_facility("unknown").is_empty());
+    assert_eq!(campus_nav_waypoints().len(), 13);
+
+    // All plan_path branches
+    assert_eq!(
+        plan_path("garage", [0.0, 0.5, 0.0], [1.0, 0.5, 0.0]),
+        vec![[1.0, 0.5, 0.0]]
+    );
+    assert_eq!(
+        plan_path("nonexistent", [0.0, 0.5, 0.0], [10.0, 0.5, 0.0]),
+        vec![[10.0, 0.5, 0.0]]
+    );
+    assert_eq!(
+        plan_path("telemetry", [14.0, 0.5, -18.0], [14.0, 0.5, -20.0]),
+        vec![[14.0, 0.5, -18.0], [14.0, 0.5, -20.0]]
+    );
+    assert_eq!(
+        plan_path("telemetry", [14.0, 0.5, -18.0], [14.5, 0.5, -16.0]).len(),
+        3
+    );
+    assert_eq!(
+        plan_path("garage", [-12.0, 0.5, -13.8], [-12.0, 0.5, -3.4]).len(),
+        3
+    );
+    assert_eq!(
+        plan_path("aiml", [0.0, 0.5, 24.0], [3.5, 0.5, 23.0]).len(),
+        3
+    );
+    assert_eq!(
+        plan_path("hq", [-27.5, 0.5, -17.5], [-24.0, 0.5, -20.0]).len(),
+        3
+    );
+
+    // All 10 NPCActivityState poses remain finite
+    for activity in [
+        NPCActivityState::Idle,
+        NPCActivityState::Walking,
+        NPCActivityState::Typing,
+        NPCActivityState::ReadingTablet,
+        NPCActivityState::Inspecting,
+        NPCActivityState::CarryingEquipment,
+        NPCActivityState::Discussing,
+        NPCActivityState::PlayerInteraction,
+        NPCActivityState::IncidentResponse,
+        NPCActivityState::SafetyClear,
+    ] {
+        let p = update_npc_pose(
+            create_initial_pose(),
+            0.05,
+            2.3,
+            activity,
+            1.4,
+            Some([2.0, 1.5, 3.0]),
+            [0.0, 0.5, 0.0],
+            0.2,
+        );
+        assert!(p.head_yaw.is_finite() && p.torso_lean.is_finite() && p.left_arm_pitch.is_finite());
+    }
+
+    // All 6 workforce NPCs cycle through every scheduled task and reach all target stations
+    let defs = campus_workforce_definitions();
+    assert_eq!(defs.len(), 6);
+    let mut wf = initialize_workforce();
+    for def in defs {
+        let npc = &wf[&def.id];
+        assert_eq!(npc.position, def.home_position);
+        assert_eq!(npc.current_task_index, 0);
+    }
+
+    let mut visited_tasks: BTreeMap<String, HashSet<usize>> = defs
+        .iter()
+        .map(|d| (d.id.clone(), HashSet::from([0usize])))
+        .collect();
+    for _ in 0..800 {
+        step_npc_workforce(
+            &mut wf,
+            0.25,
+            false,
+            false,
+            [0.0, 0.5, 0.0],
+            None,
+            false,
+            false,
+        );
+        for (id, npc) in &wf {
+            visited_tasks
+                .get_mut(id)
+                .unwrap()
+                .insert(npc.current_task_index);
+        }
+    }
+    for def in defs {
+        assert_eq!(
+            visited_tasks[&def.id].len(),
+            def.schedule.len(),
+            "NPC {} did not visit all {} schedule tasks (visited {:?})",
+            def.id,
+            def.schedule.len(),
+            visited_tasks[&def.id]
+        );
+    }
+
+    // Verify player interaction release, Elena safety clear & resume, lap completion, and Viktor incident response
+    let mut wf2 = initialize_workforce();
+    step_npc_workforce(
+        &mut wf2,
+        0.1,
+        false,
+        false,
+        [-10.0, 0.5, -10.0],
+        Some("npc_marcus_vance"),
+        false,
+        false,
+    );
+    assert_eq!(
+        wf2["npc_marcus_vance"].activity,
+        NPCActivityState::PlayerInteraction
+    );
+    step_npc_workforce(
+        &mut wf2,
+        0.1,
+        false,
+        false,
+        [-10.0, 0.5, -10.0],
+        None,
+        true,
+        true,
+    );
+    assert!(!wf2["npc_marcus_vance"].interrupted_by_player);
+    assert_eq!(wf2["npc_marcus_vance"].activity, NPCActivityState::Typing);
+    assert_eq!(
+        wf2["npc_marcus_vance"].active_dialogue,
+        wf2["npc_marcus_vance"]
+            .definition
+            .dialogue
+            .on_lap_completed
+            .clone()
+            .unwrap()
+    );
+    assert_eq!(
+        wf2["npc_viktor_cole"].activity,
+        NPCActivityState::IncidentResponse
+    );
+    assert_eq!(
+        wf2["npc_viktor_cole"].active_dialogue,
+        wf2["npc_viktor_cole"]
+            .definition
+            .dialogue
+            .on_incident
+            .clone()
+            .unwrap()
+    );
+
+    for _ in 0..40 {
+        step_npc_workforce(
+            &mut wf2,
+            0.2,
+            true,
+            false,
+            [0.0, 0.5, 0.0],
+            None,
+            false,
+            false,
+        );
+    }
+    assert_eq!(
+        wf2["npc_elena_cruz"].activity,
+        NPCActivityState::SafetyClear
+    );
+    assert_eq!(wf2["npc_elena_cruz"].held_prop, "none");
+    step_npc_workforce(
+        &mut wf2,
+        0.1,
+        false,
+        false,
+        [0.0, 0.5, 0.0],
+        None,
+        false,
+        false,
+    );
+    assert!(!wf2["npc_elena_cruz"].safety_override_active);
 }

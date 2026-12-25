@@ -241,8 +241,26 @@ pub fn validate_forge_blueprint(blueprint: &ForgeBlueprint) -> GraphValidationRe
         });
     }
 
+    if !issues.is_empty() {
+        return GraphValidationResult {
+            valid: false,
+            issues,
+            topological_order: Vec::new(),
+        };
+    }
+
     for node in &blueprint.nodes {
-        node_map.insert(node.id.as_str(), node);
+        if node_map.contains_key(node.id.as_str()) {
+            issues.push(ValidationIssue {
+                severity: "error".to_string(),
+                code: "DUPLICATE_NODE_ID".to_string(),
+                message: format!("Duplicate node id {}", node.id),
+                node_id: Some(node.id.clone()),
+                edge_id: None,
+            });
+        } else {
+            node_map.insert(node.id.as_str(), node);
+        }
         if !blocks.contains_key(&node.block_type) {
             issues.push(ValidationIssue {
                 severity: "error".to_string(),
@@ -347,9 +365,9 @@ pub fn validate_forge_blueprint(blueprint: &ForgeBlueprint) -> GraphValidationRe
     let mut adjacency: IndexMap<&str, Vec<&str>> = IndexMap::new();
     let mut in_degree: IndexMap<&str, usize> = IndexMap::new();
 
-    for node in &blueprint.nodes {
-        adjacency.insert(node.id.as_str(), Vec::new());
-        in_degree.insert(node.id.as_str(), 0);
+    for &node_id in node_map.keys() {
+        adjacency.insert(node_id, Vec::new());
+        in_degree.insert(node_id, 0);
     }
 
     for edge in &blueprint.edges {
@@ -385,7 +403,7 @@ pub fn validate_forge_blueprint(blueprint: &ForgeBlueprint) -> GraphValidationRe
         }
     }
 
-    if topological_order.len() < blueprint.nodes.len() {
+    if topological_order.len() < in_degree.len() {
         issues.push(ValidationIssue {
             severity: "error".to_string(),
             code: "CYCLE_DETECTED".to_string(),

@@ -156,6 +156,14 @@ pub fn get_workstations_by_facility(facility: &str) -> Vec<&'static Workstation>
         .collect()
 }
 
+fn is_finite_vec3(v: [f64; 3]) -> bool {
+    v[0].is_finite() && v[1].is_finite() && v[2].is_finite()
+}
+
+/// Plans a local waypoint path matching `lib/npc/workstationRegistry.ts` parity:
+/// `connected_waypoint_ids` is preserved on `NavWaypoint` for registry parity, while
+/// routing returns nearest start waypoint -> nearest destination waypoint -> destination
+/// without BFS/A* graph traversal.
 pub fn plan_path(facility: &str, start: [f64; 3], destination: [f64; 3]) -> Vec<[f64; 3]> {
     let direct_dist = (start[0] - destination[0]).hypot(start[2] - destination[2]);
     if direct_dist < 1.8 {
@@ -228,10 +236,13 @@ pub fn update_npc_pose(
     } else {
         0.016
     };
+    let safe_time = if time.is_finite() { time } else { 0.0 };
+    let safe_speed = if speed.is_finite() { speed } else { 0.0 };
+    let safe_yaw = if npc_yaw.is_finite() { npc_yaw } else { 0.0 };
     let blend = 1.0 - (-14.0 * clamped_dt).exp();
 
-    if speed > 0.05 {
-        pose.phase += clamped_dt * (speed * 4.2);
+    if safe_speed > 0.05 {
+        pose.phase += clamped_dt * (safe_speed * 4.2);
     } else {
         pose.phase += clamped_dt * 1.5;
     }
@@ -244,11 +255,14 @@ pub fn update_npc_pose(
     t_ra_r = 0.0;
     let (mut t_ll_p, mut t_rl_p, mut t_tool_p) = (0.0, 0.0, 0.0);
 
-    if let Some(target) = look_at_target {
+    if let Some(target) = look_at_target
+        && is_finite_vec3(target)
+        && is_finite_vec3(npc_position)
+    {
         let dx = target[0] - npc_position[0];
         let dz = target[2] - npc_position[2];
         let dy = target[1] - (npc_position[1] + 1.6);
-        let mut delta_yaw = dx.atan2(dz) - npc_yaw;
+        let mut delta_yaw = dx.atan2(dz) - safe_yaw;
         // Bounded angle normalization into [-PI, PI]
         let tau = std::f64::consts::PI * 2.0;
         if delta_yaw.is_finite() {
@@ -258,18 +272,26 @@ pub fn update_npc_pose(
         }
         let dist_xz = dx.hypot(dz);
         let delta_pitch = -dy.atan2(dist_xz.max(0.5));
-        t_head_yaw = delta_yaw.clamp(-0.75, 0.75);
-        t_head_pitch = delta_pitch.clamp(-0.35, 0.35);
+        t_head_yaw = if delta_yaw.is_finite() {
+            delta_yaw.clamp(-0.75, 0.75)
+        } else {
+            0.0
+        };
+        t_head_pitch = if delta_pitch.is_finite() {
+            delta_pitch.clamp(-0.35, 0.35)
+        } else {
+            0.0
+        };
     }
 
     match activity {
         NPCActivityState::Walking => {
-            let stride = pose.phase.sin() * (speed * 0.45 + 0.15).min(0.65);
+            let stride = pose.phase.sin() * (safe_speed * 0.45 + 0.15).min(0.65);
             t_ll_p = stride;
             t_rl_p = -stride;
             t_la_p = -stride * 0.75;
             t_ra_p = stride * 0.75;
-            t_torso_lean = (speed * 0.05).min(0.12);
+            t_torso_lean = (safe_speed * 0.05).min(0.12);
             t_torso_bob = pose.phase.sin().abs() * 0.035;
             if look_at_target.is_none() {
                 t_head_pitch = 0.04;
@@ -277,11 +299,11 @@ pub fn update_npc_pose(
         }
         NPCActivityState::Typing => {
             t_torso_lean = 0.08;
-            t_torso_bob = (time * 2.0).sin() * 0.005;
+            t_torso_bob = (safe_time * 2.0).sin() * 0.005;
             t_head_pitch = 0.22;
-            t_la_p = -1.1 + (time * 12.0).sin() * 0.04;
+            t_la_p = -1.1 + (safe_time * 12.0).sin() * 0.04;
             t_la_r = 0.22;
-            t_ra_p = -1.1 + (time * 12.0 + 0.5).cos() * 0.04;
+            t_ra_p = -1.1 + (safe_time * 12.0 + 0.5).cos() * 0.04;
             t_ra_r = -0.22;
         }
         NPCActivityState::ReadingTablet => {
@@ -289,11 +311,11 @@ pub fn update_npc_pose(
             t_head_pitch = 0.32;
             t_la_p = -1.25;
             t_la_r = 0.28;
-            t_ra_p = -0.95 + (time * 3.5).sin() * 0.03;
+            t_ra_p = -0.95 + (safe_time * 3.5).sin() * 0.03;
             t_ra_r = -0.18;
         }
         NPCActivityState::Inspecting => {
-            let torque = (time * 4.5).sin() * 0.08;
+            let torque = (safe_time * 4.5).sin() * 0.08;
             t_torso_lean = 0.38;
             t_torso_bob = -0.04;
             t_head_pitch = 0.42;
@@ -304,7 +326,7 @@ pub fn update_npc_pose(
             t_tool_p = torque * 1.5;
         }
         NPCActivityState::CarryingEquipment => {
-            let sway = (time * 2.5).sin() * 0.02;
+            let sway = (safe_time * 2.5).sin() * 0.02;
             t_torso_lean = 0.04;
             t_la_p = -0.45 + sway;
             t_la_r = 0.15;
@@ -313,9 +335,9 @@ pub fn update_npc_pose(
         }
         NPCActivityState::Discussing => {
             t_torso_lean = 0.02;
-            t_head_pitch = 0.05 + (time * 3.0).sin() * 0.06;
+            t_head_pitch = 0.05 + (safe_time * 3.0).sin() * 0.06;
             t_la_p = -0.25;
-            t_ra_p = -0.65 + (time * 2.2).sin() * 0.18;
+            t_ra_p = -0.65 + (safe_time * 2.2).sin() * 0.18;
             t_ra_r = -0.25;
         }
         NPCActivityState::PlayerInteraction => {
@@ -338,10 +360,10 @@ pub fn update_npc_pose(
             t_ra_r = -0.4;
         }
         NPCActivityState::Idle => {
-            let breathe = (time * 1.8).sin() * 0.012;
+            let breathe = (safe_time * 1.8).sin() * 0.012;
             t_torso_lean = 0.02;
             t_torso_bob = breathe;
-            t_head_yaw = (time * 0.6).sin() * 0.04;
+            t_head_yaw = (safe_time * 0.6).sin() * 0.04;
             t_la_p = -0.12 + breathe * 2.0;
             t_ra_p = -0.12 - breathe * 2.0;
         }
@@ -402,14 +424,22 @@ pub fn step_npc_workforce(
     } else {
         0.0
     };
+    let safe_player_pos = is_finite_vec3(player_pos).then_some(player_pos);
 
     for (id, npc) in instances.iter_mut() {
         if interacted_npc_id == Some(id.as_str()) {
             npc.interrupted_by_player = true;
             npc.activity = NPCActivityState::PlayerInteraction;
-            let dx = player_pos[0] - npc.position[0];
-            let dz = player_pos[2] - npc.position[2];
-            npc.yaw = dx.atan2(dz);
+            if let Some(pp) = safe_player_pos
+                && is_finite_vec3(npc.position)
+            {
+                let dx = pp[0] - npc.position[0];
+                let dz = pp[2] - npc.position[2];
+                let yaw = dx.atan2(dz);
+                if yaw.is_finite() {
+                    npc.yaw = yaw;
+                }
+            }
             npc.active_dialogue = npc.definition.dialogue.greeting.clone();
             continue;
         } else if npc.interrupted_by_player {
@@ -432,16 +462,22 @@ pub fn step_npc_workforce(
             && is_car_station
         {
             npc.safety_override_active = true;
-            if let Some(safety) = get_workstation_by_id("ws_garage_safety_curb") {
+            if let Some(safety) = get_workstation_by_id("ws_garage_safety_curb")
+                && is_finite_vec3(safety.position)
+                && is_finite_vec3(npc.position)
+            {
                 let dx = safety.position[0] - npc.position[0];
                 let dz = safety.position[2] - npc.position[2];
                 let dist = dx.hypot(dz);
-                if dist > 0.4 {
+                if dist.is_finite() && dist > 0.4 {
                     npc.activity = NPCActivityState::Walking;
-                    npc.yaw = dx.atan2(dz);
-                    let speed = 1.6;
-                    npc.position[0] += npc.yaw.sin() * speed * clamped_dt;
-                    npc.position[2] += npc.yaw.cos() * speed * clamped_dt;
+                    let yaw = dx.atan2(dz);
+                    if yaw.is_finite() {
+                        npc.yaw = yaw;
+                        let speed = 1.6;
+                        npc.position[0] += npc.yaw.sin() * speed * clamped_dt;
+                        npc.position[2] += npc.yaw.cos() * speed * clamped_dt;
+                    }
                 } else {
                     npc.activity = NPCActivityState::SafetyClear;
                     npc.yaw = safety.facing_yaw;
@@ -494,26 +530,36 @@ pub fn step_npc_workforce(
         if npc.path_index < npc.path_waypoints.len() {
             npc.activity = NPCActivityState::Walking;
             let target_wp = npc.path_waypoints[npc.path_index];
+            if !is_finite_vec3(target_wp) || !is_finite_vec3(npc.position) {
+                npc.path_index += 1;
+                continue;
+            }
             let dx = target_wp[0] - npc.position[0];
             let dz = target_wp[2] - npc.position[2];
             let dist = dx.hypot(dz);
-            if dist < 0.3 {
+            if !dist.is_finite() || dist < 0.3 {
                 npc.path_index += 1;
                 if npc.path_index >= npc.path_waypoints.len() {
                     npc.path_waypoints.clear();
                     npc.path_index = 0;
-                    npc.position = current_task.target_position;
-                    npc.yaw = current_task.target_yaw;
+                    if is_finite_vec3(current_task.target_position) {
+                        npc.position = current_task.target_position;
+                    }
+                    if current_task.target_yaw.is_finite() {
+                        npc.yaw = current_task.target_yaw;
+                    }
                     npc.activity = current_task.activity;
                     npc.held_prop = current_task.prop;
                     npc.task_timer = 0.0;
                 }
             } else {
                 let angle = dx.atan2(dz);
-                npc.yaw = angle;
-                let walk_speed = 1.4;
-                npc.position[0] += angle.sin() * walk_speed * clamped_dt;
-                npc.position[2] += angle.cos() * walk_speed * clamped_dt;
+                if angle.is_finite() {
+                    npc.yaw = angle;
+                    let walk_speed = 1.4;
+                    npc.position[0] += angle.sin() * walk_speed * clamped_dt;
+                    npc.position[2] += angle.cos() * walk_speed * clamped_dt;
+                }
             }
             continue;
         }

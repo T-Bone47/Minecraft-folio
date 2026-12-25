@@ -26,3 +26,6 @@ ts	id	event	commit	hash	note	result
 2026-12-25T03:26:10Z	sourcecore-integrity	run	f9123f7	93801077b32e8757	exit 0, 18.8 s	holds
 2026-12-25T03:27:58Z	sourcecore-integrity	mutate	f9123f7	93801077b32e8757	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/sourcecore-integrity.txt	killed 3 of 3
 2026-12-25T03:28:05Z	sourcecore-integrity	sync	f9123f7	93801077b32e8757	Updated compare_outputs PASS note from 0.000000001 to 1e-9 for JS parity; re-ran check (pass) and 3/3 mutation suite (100% killed).	holds
+2026-12-25T05:21:12Z	forge-dag-cycle	mutate	2e7843b	00e39656c7cc751d	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/forge-dag-cycle.txt	killed 3 of 3
+2026-12-25T05:21:19Z	forge-dag-cycle	run	2e7843b	00e39656c7cc751d	exit 0, 13.4 s	holds
+2026-12-25T05:21:32Z	forge-dag-cycle	sync	2e7843b	00e39656c7cc751d	Fix Round 1: early-return on MAX_NODES/MAX_EDGES, explicit DUPLICATE_NODE_ID error, and Kahn comparison against in_degree.len(); re-verified 3/3 mutations killed.	holds

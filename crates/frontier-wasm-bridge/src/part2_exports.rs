@@ -21,7 +21,7 @@ use frontier_core::handoff::{
 use frontier_core::live_pulse::get_live_pulse_snapshot;
 use frontier_core::ml::{DatasetId, ModelId, run_experiment};
 use frontier_core::multiverse::{
-    RaceMindDemoState, evaluate_racemind_strategy, parse_natural_language_transaction,
+    RaceMindDemoState, parse_natural_language_transaction, try_evaluate_racemind_strategy,
 };
 use frontier_core::npc::{NPCActivityState, create_initial_pose, plan_path, update_npc_pose};
 use frontier_core::pipeline::{FaultId, RepairId, run_pipeline};
@@ -571,10 +571,27 @@ pub fn npc_plan_path_json_str(
     ))
 }
 
+pub fn npc_update_pose_json_str(dt: f64, time: f64, speed: f64) -> Result<String, String> {
+    if ![dt, time, speed].iter().all(|v| v.is_finite()) {
+        return Err("NPC pose parameters must be finite numbers.".to_string());
+    }
+    let pose = update_npc_pose(
+        create_initial_pose(),
+        dt,
+        time,
+        NPCActivityState::Walking,
+        speed,
+        None,
+        [0.0, 0.0, 0.0],
+        0.0,
+    );
+    serialize_json_str(&pose)
+}
+
 pub fn multiverse_racemind_eval_json_str(state_json: &str) -> Result<String, String> {
     check_size("state_json", state_json, MAX_JSON_INPUT_BYTES)?;
     let state: RaceMindDemoState = serde_json::from_str(state_json).map_err(|e| e.to_string())?;
-    serialize_json_str(&evaluate_racemind_strategy(&state))
+    serialize_json_str(&try_evaluate_racemind_strategy(&state)?)
 }
 
 pub fn director_transition_json_str(request_json: &str) -> Result<String, String> {
@@ -902,17 +919,7 @@ pub fn part2_npc_plan_path_json(
 
 #[wasm_bindgen]
 pub fn part2_npc_update_pose_json(dt: f64, time: f64, speed: f64) -> Result<String, JsValue> {
-    let pose = update_npc_pose(
-        create_initial_pose(),
-        dt,
-        time,
-        NPCActivityState::Walking,
-        speed,
-        None,
-        [0.0, 0.0, 0.0],
-        0.0,
-    );
-    serialize_json(serialize_json_str(&pose))
+    serialize_json(npc_update_pose_json_str(dt, time, speed))
 }
 
 #[wasm_bindgen]
@@ -1022,6 +1029,27 @@ mod tests {
         assert!(contact_validate_json_str("{").is_err());
         assert!(handoff_question_json_str("{").is_err());
         assert!(multiverse_racemind_eval_json_str("{").is_err());
+        assert!(
+            multiverse_racemind_eval_json_str(
+                r#"{"currentLap":0,"totalLaps":4294967295,"trackCondition":"DRY","safetyCarStatus":"NONE","currentPosition":1,"gapToP2":5.0,"currentTyreCompound":"HARD","currentTyreAge":10,"candidateStrategy":"BOX_FOR_SOFTS","pitLossDeltaSec":22.0,"reentryPosition":2,"reentryGapSec":-17.0,"tyreGripAdvantagePercent":10.0,"netRaceTimeDeltaSec":0.0,"recommendedAction":"","overtakeProbabilityPercent":50,"isEvaluating":false}"#
+            )
+            .is_err()
+        );
+        assert!(
+            multiverse_racemind_eval_json_str(
+                r#"{"currentLap":0,"totalLaps":0,"trackCondition":"DRY","safetyCarStatus":"NONE","currentPosition":1,"gapToP2":5.0,"currentTyreCompound":"HARD","currentTyreAge":10,"candidateStrategy":"BOX_FOR_SOFTS","pitLossDeltaSec":22.0,"reentryPosition":2,"reentryGapSec":-17.0,"tyreGripAdvantagePercent":10.0,"netRaceTimeDeltaSec":0.0,"recommendedAction":"","overtakeProbabilityPercent":50,"isEvaluating":false}"#
+            )
+            .is_err()
+        );
+        assert!(
+            multiverse_racemind_eval_json_str(
+                r#"{"currentLap":53,"totalLaps":52,"trackCondition":"DRY","safetyCarStatus":"NONE","currentPosition":1,"gapToP2":5.0,"currentTyreCompound":"HARD","currentTyreAge":10,"candidateStrategy":"BOX_FOR_SOFTS","pitLossDeltaSec":22.0,"reentryPosition":2,"reentryGapSec":-17.0,"tyreGripAdvantagePercent":10.0,"netRaceTimeDeltaSec":0.0,"recommendedAction":"","overtakeProbabilityPercent":50,"isEvaluating":false}"#
+            )
+            .is_err()
+        );
+        assert!(npc_update_pose_json_str(f64::NAN, 0.0, 1.0).is_err());
+        assert!(npc_update_pose_json_str(0.016, f64::INFINITY, 1.0).is_err());
+        assert!(npc_update_pose_json_str(0.016, 0.0, f64::NEG_INFINITY).is_err());
     }
 
     #[test]

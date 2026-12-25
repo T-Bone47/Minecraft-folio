@@ -90,8 +90,32 @@ pub static INITIAL_RACEMIND_DEMO_STATE: LazyLock<RaceMindDemoState> =
         is_evaluating: false,
     });
 
+pub const MAX_RACEMIND_LAPS: u32 = 200;
+pub const MAX_REPLAY_DELTA_SEC: f64 = 3_600.0;
+pub const MAX_REPLAY_PLAYBACK_SPEED: f64 = 100.0;
+
+pub fn try_evaluate_racemind_strategy(
+    state: &RaceMindDemoState,
+) -> Result<RaceMindDemoState, String> {
+    if state.total_laps == 0 || state.total_laps > MAX_RACEMIND_LAPS {
+        return Err(format!(
+            "totalLaps must be between 1 and {MAX_RACEMIND_LAPS}."
+        ));
+    }
+    if state.current_lap > state.total_laps {
+        return Err("currentLap must not exceed totalLaps.".to_string());
+    }
+    if !state.gap_to_p2.is_finite() {
+        return Err("gapToP2 must be a finite number.".to_string());
+    }
+    Ok(evaluate_racemind_strategy(state))
+}
+
 pub fn evaluate_racemind_strategy(state: &RaceMindDemoState) -> RaceMindDemoState {
-    let laps_remaining = state.total_laps.saturating_sub(state.current_lap).max(1) as f64;
+    let bounded_total = state.total_laps.min(MAX_RACEMIND_LAPS);
+    let bounded_current = state.current_lap.min(bounded_total);
+    let laps_remaining_u32 = bounded_total.saturating_sub(bounded_current).max(1);
+    let laps_remaining = laps_remaining_u32 as f64;
     let pit_loss = match state.safety_car_status.as_str() {
         "FULL_SAFETY_CAR" => 12.5,
         "VSC" => 16.0,
@@ -120,8 +144,8 @@ pub fn evaluate_racemind_strategy(state: &RaceMindDemoState) -> RaceMindDemoStat
     let cur_alpha = compound_wear_alpha(&state.current_tyre_compound);
     let cur_exp = compound_wear_exp(&state.current_tyre_compound);
     let mut stay_out_deg = 0.0;
-    for k in 1..=(laps_remaining as u32) {
-        let age = (state.current_tyre_age + k) as f64;
+    for k in 1..=laps_remaining_u32 {
+        let age = state.current_tyre_age.saturating_add(k) as f64;
         stay_out_deg += cur_alpha * age.powf(cur_exp) + 0.5;
     }
 
@@ -153,7 +177,7 @@ pub fn evaluate_racemind_strategy(state: &RaceMindDemoState) -> RaceMindDemoStat
         let t_alpha = compound_wear_alpha(candidate_compound);
         let t_exp = compound_wear_exp(candidate_compound);
         let base = compound_pace_base(candidate_compound);
-        (1..=(laps_remaining as u32))
+        (1..=laps_remaining_u32)
             .map(|k| base + t_alpha * (k as f64).powf(t_exp))
             .sum()
     } else {
@@ -249,12 +273,27 @@ pub static INITIAL_LIVE_F1_DEMO_STATE: LazyLock<LiveF1DemoState> = LazyLock::new
 });
 
 pub fn step_live_f1_replay(state: &LiveF1DemoState, delta_sec: f64, seed: u32) -> LiveF1DemoState {
-    if !state.is_playing || !delta_sec.is_finite() {
+    if !state.is_playing
+        || !delta_sec.is_finite()
+        || delta_sec < 0.0
+        || delta_sec > MAX_REPLAY_DELTA_SEC
+        || !state.playback_speed.is_finite()
+        || state.playback_speed < 0.0
+        || state.playback_speed > MAX_REPLAY_PLAYBACK_SPEED
+        || !state.telemetry_stream_rate.is_finite()
+        || state.telemetry_stream_rate < 0.0
+    {
         return state.clone();
     }
-    let inc = js_math_round(state.telemetry_stream_rate * delta_sec * state.playback_speed).max(0.0)
-        as usize;
-    let next_idx = (state.current_event_index + inc) % state.total_canonical_events.max(1);
+    let raw_inc = js_math_round(state.telemetry_stream_rate * delta_sec * state.playback_speed);
+    if !raw_inc.is_finite() || raw_inc < 0.0 {
+        return state.clone();
+    }
+    let total = state.total_canonical_events.max(1);
+    let inc = raw_inc.rem_euclid(total as f64) as usize;
+    let total_u128 = total as u128;
+    let next_idx = (((state.current_event_index % total) as u128 + (inc % total) as u128)
+        % total_u128) as usize;
     let mut s = seed;
     let mut rand = || -> f64 {
         s = s.wrapping_mul(1664525).wrapping_add(1013904223);
