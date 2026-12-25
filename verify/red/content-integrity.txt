@@ -2,32 +2,32 @@
 # command: cargo test -p frontier-data --test content_integrity
 # defect: crates/frontier-data/src/projects.rs:243 edit: Mutating canonical project slug must fail content_integrity
 # exit: 101
-# digest: 42b7ce63d2233b31
+# digest: 7dd2e096704c7838
 FAIL  content-integrity. a planted defect made the check fail at crates/frontier-data/src/projects.rs:243: edit: Mutating canonical project slug must fail content_integrity (exit 101)
 Compiling frontier-data v0.1.0 (<project>\crates\frontier-data)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.72s
-     Running tests\content_integrity.rs (target\debug\build\frontier-data/0bbae927fcc92cce\out\content_integrity-0bbae927fcc92cce.exe)
+    Finished `test` profile [unoptimized] target(s) in 11.02s
+     Running tests\content_integrity.rs (target\debug\build\frontier-data/32c94b055b7f4a0d\out\content_integrity-32c94b055b7f4a0d.exe)
 
 running 6 tests
 test silicon_circuits_match_deterministic_truth_tables ... ok
-test sourcecore_embedded_json_deserializes_cleanly ... ok
 test handoff_integrity_reports_zero_problems_and_withholds_unapproved_claims ... ok
 test canonical_projects_and_facilities_match_spec ... FAILED
 test validate_content_reports_zero_problems ... FAILED
+test sourcecore_embedded_json_deserializes_cleanly ... ok
 test canonical_chrome_era_resumes_and_site_structs_deserialize_roundtrip ... ok
 
 failures:
 
 ---- canonical_projects_and_facilities_match_spec stdout ----
 
-thread 'canonical_projects_and_facilities_match_spec' (30392) panicked at crates\frontier-data\tests\content_integrity.rs:30:5:
+thread 'canonical_projects_and_facilities_match_spec' (40872) panicked at crates\frontier-data\tests\content_integrity.rs:30:5:
 assertion `left == right` failed
   left: ["live-f1-broken", "f1-lap-time-simulator", "racemind-ai", "f1-race-manager", "ea-fc-intelligence", "football-intelligence-os", "vyaparpulse", "saksham", "racewise"]
  right: ["live-f1-intelligence", "f1-lap-time-simulator", "racemind-ai", "f1-race-manager", "ea-fc-intelligence", "football-intelligence-os", "vyaparpulse", "saksham", "racewise"]
 
 ---- validate_content_reports_zero_problems stdout ----
 
-thread 'validate_content_reports_zero_problems' (3340) panicked at crates\frontier-data\tests\content_integrity.rs:16:5:
+thread 'validate_content_reports_zero_problems' (36984) panicked at crates\frontier-data\tests\content_integrity.rs:16:5:
 Expected 0 content problems, got: [
     ContentProblem {
         project: "telemetry",

@@ -2,10 +2,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
-pub const PINNED_DIGESTS_JSON: &str = include_str!("../../../lib/sourcecore/pinnedDigests.json");
-pub const FIXTURES_JSON: &str = include_str!("../../../lib/sourcecore/fixtures.json");
+pub const PINNED_DIGESTS_JSON: &str = include_str!("../data/sourcecore/pinnedDigests.json");
+pub const FIXTURES_JSON: &str = include_str!("../data/sourcecore/fixtures.json");
 pub const REFERENCE_VECTORS_JSON: &str =
-    include_str!("../../../lib/sourcecore/generated/referenceVectors.json");
+    include_str!("../data/sourcecore/generated/referenceVectors.json");
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RaceMindParams {

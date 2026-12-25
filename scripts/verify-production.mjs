@@ -2,11 +2,11 @@
 /**
  * Verifies a deployed origin, not a local build.
  *
- * The browser QA suite (scripts/qa-*.mjs) runs against `next start` on localhost
- * inside CI, so nothing has ever tested the artifact that is actually serving.
- * This script closes that gap: it fetches the real origin and asserts route
- * status, the count copy derived from lib/siteFacts.ts, and the absence of the
- * stale counts that used to live in nine different files.
+ * The browser QA suite (scripts/qa-*.mjs) runs against `scripts/serve-dist.mjs`
+ * on localhost inside CI, so nothing has ever tested the artifact that is
+ * actually serving. This script closes that gap: it fetches the real origin
+ * and asserts route status, the count copy derived from crates/frontier-data,
+ * and the absence of the stale counts that used to live in nine different files.
  *
  * Usage:
  *   node scripts/verify-production.mjs [origin]
@@ -22,7 +22,7 @@ const ORIGIN = (
   "https://asish-engineering-world.vercel.app"
 ).replace(/\/+$/, "");
 
-/** Must match lib/siteFacts.ts; tests/copy-counts.test.ts enforces the source. */
+/** Must match crates/frontier-data and crates/frontier-tools asset_parity tests. */
 const FACILITIES = 7;
 const SYSTEMS = 9;
 
@@ -40,7 +40,7 @@ const STALE = [
 
 /**
  * Every rendered count claim on the page must equal what the data holds.
- * Tolerates the markup Next.js emits between a number and its noun.
+ * Tolerates any inline markup emitted between a number and its noun.
  */
 const CLAIM = /(\d+)\s+(?:(?:canonical|interactive|engineering|public)\s+){0,3}(systems|facilit(?:y|ies))/gi;
 

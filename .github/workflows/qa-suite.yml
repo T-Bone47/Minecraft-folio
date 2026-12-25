@@ -18,9 +18,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      NEXT_TELEMETRY_DISABLED: '1'
-      QA_URL: http://127.0.0.1:3005
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      QA_URL: http://127.0.0.1:3010
       QA_SOFTWARE_GL: '1'
+      SITE_ORIGIN: https://asish-engineering-world.vercel.app
+      NODE_ENV: production
+      VERCEL_ENV: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -29,23 +33,30 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Install locked dependencies
+      - name: Install Rust toolchain and WASM build tools
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup default stable
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
+          npm install -g @tailwindcss/cli
+          cargo install --locked trunk
+          WBG_VER=$(awk '/^name = "wasm-bindgen"/{getline; gsub(/"/,"",$3); print $3; exit}' Cargo.lock)
+          cargo install --locked wasm-bindgen-cli --version "$WBG_VER"
+      - name: Install locked Node tooling (Tailwind + Puppeteer)
         run: npm ci
-      - name: Production build
-        run: npm run build
+      - name: Release WASM + prerender build
+        run: node scripts/build-release.mjs
       - name: Prepare browser and fresh evidence
         shell: bash
         run: |
           echo "QA_BROWSER_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
           google-chrome --version
-          mkdir -p qa-results docs/screenshots
-          # This is an ephemeral checkout: discard old generated evidence before QA.
-          find docs -maxdepth 1 -type f -name '*-results.json' -delete
-          find docs/screenshots -maxdepth 1 -type f -name '*.png' -delete
-      - name: Start production server
+          mkdir -p qa-results docs/screenshots/rust-migration
+      - name: Start dist static preview server
         shell: bash
         run: |
-          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3005 > qa-results/server.log 2>&1 &
+          node scripts/serve-dist.mjs 3010 > qa-results/server.log 2>&1 &
           echo "$!" > qa-results/server.pid
           for attempt in $(seq 1 60); do
             if curl --fail --silent "$QA_URL/" > /dev/null; then exit 0; fi
@@ -53,18 +64,18 @@ jobs:
           done
           cat qa-results/server.log
           exit 1
-      - name: Browser gameplay and professional journeys
+      - name: Browser verification suites (SW GL compatible)
+        # Note: qa-controls-release.mjs, qa-cockpit.mjs, and qa-chrome-performance.mjs
+        # require hardware WebGL2 and are executed locally without QA_SOFTWARE_GL=1.
         run: |
-          node scripts/qa-cockpit.mjs
-          node scripts/qa-stations.mjs
-          node scripts/qa-controls-release.mjs
-          node scripts/qa-visitors.mjs
-          node scripts/qa-avatar.mjs
-          node scripts/qa-release-final.mjs
-          node scripts/qa-audio.mjs
+          node scripts/verify-production.mjs "$QA_URL"
+          node scripts/e2e-all-routes-audit.mjs
+          node scripts/qa-shell-a11y.mjs
+          node scripts/qa-task9-world-hud.mjs
           node scripts/qa-release-audio.mjs
           node scripts/qa-release-routes.mjs
-          node scripts/qa-production.mjs
+          node scripts/qa-voxel-design.mjs
+          node scripts/qa-visitors.mjs
       - name: Stop owned server
         if: always()
         shell: bash
@@ -81,5 +92,5 @@ jobs:
           if-no-files-found: warn
           path: |
             qa-results/server.log
-            docs/*-results.json
-            docs/screenshots/*.png
+            docs/rust-migration-*.json
+            docs/screenshots/rust-migration/*.png

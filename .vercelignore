@@ -1,6 +1,10 @@
 .git/
 .next/
 node_modules/
+target/
+crates/*/target/
+.100x/
+.superpowers/
 .env*
 !.env.example
 .vercel/

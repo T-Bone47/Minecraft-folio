@@ -4,7 +4,7 @@
  * Security boundary:
  *   - Only allowlisted capsule IDs (`racemind-undercut`, `livef1-dedup`) execute.
  *   - Any Python source supplied over `postMessage` is ignored; only pre-packaged
- *     audited bytes matching `lib/sourcecore/pinnedDigests.json` run.
+ *     audited bytes matching `crates/frontier-data/data/sourcecore/pinnedDigests.json` run.
  *   - Standard-library Python only: no REPL, no micropip, no filesystem, no network.
  *   - SHA-256 integrity, parameter coercion, and event validation are verified in Rust
  *     (`frontier_web::pages::sourcecore::preflight_worker_request`) before worker spawn.

@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "buildCommand": "node -e \"if(!require('fs').existsSync('dist/index.html')){console.error('Prebuilt Trunk dist/index.html missing');process.exit(1)}\"",
   "outputDirectory": "dist",
   "redirects": [
     { "source": "/recruite", "destination": "/recruiter", "permanent": true },

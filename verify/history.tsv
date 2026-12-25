@@ -32,3 +32,6 @@ ts	id	event	commit	hash	note	result
 2026-12-25T15:15:43Z	sourcecore-integrity	run	3ffd26e	50f8a23685120d66	exit 0, 19.5 s	holds
 2026-12-25T15:16:03Z	sourcecore-integrity	sync	3ffd26e	50f8a23685120d66	Verified adapter_digest() getter added in 854fdc7; sourcecore SHA-256 integrity, allowlist, and conformance invariants remain exhaustive	holds
 2026-12-25T15:21:10Z	sourcecore-integrity	mutate	3ffd26e	50f8a23685120d66	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/sourcecore-integrity.txt	killed 3 of 3
+2026-12-25T18:13:14Z	content-integrity	mutate	ce6cec6	3b4cf0af930d65af	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/content-integrity.txt	killed 2 of 2
+2026-12-25T18:14:08Z	content-integrity	run	ce6cec6	3b4cf0af930d65af	exit 0, 0.8 s	holds
+2026-12-25T18:14:09Z	content-integrity	sync	ce6cec6	3b4cf0af930d65af	Internalized SourceCore JSON and Python sources into crates/frontier-data/data/sourcecore/ and updated include_str! paths in sourcecore_data.rs	holds
