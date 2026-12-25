@@ -1,0 +1,28 @@
+# made by 100x verify mutate
+# command: cargo test -p frontier-core --test part2_engines sourcecore_integrity_allowlist_and_conformance_rules
+# defect: crates/frontier-core/src/sourcecore.rs:880 edit: Bypassing manifest SHA-256 digest and pinned digest comparison would allow tampered SourceCore bytes to pass integrity verification.
+# exit: 101
+# digest: edd460f964a52d54
+FAIL  sourcecore-integrity. a planted defect made the check fail at crates/frontier-core/src/sourcecore.rs:880: edit: Bypassing manifest SHA-256 digest and pinned digest comparison would allow tampered SourceCore bytes to pass integrity verification. (exit 101)
+Compiling frontier-core v0.1.0 (<project>\crates\frontier-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.00s
+     Running tests\part2_engines.rs (target\debug\build\frontier-core/3c18bb2d17a8b115\out\part2_engines-3c18bb2d17a8b115.exe)
+
+running 1 test
+test sourcecore_integrity_allowlist_and_conformance_rules ... FAILED
+
+failures:
+
+---- sourcecore_integrity_allowlist_and_conformance_rules stdout ----
+
+thread 'sourcecore_integrity_allowlist_and_conformance_rules' (27736) panicked at crates\frontier-core\tests\part2_engines.rs:614:5:
+assertion failed: !verify_capsule_integrity(&tampered).passed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sourcecore_integrity_allowlist_and_conformance_rules
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p frontier-core --test part2_engines`

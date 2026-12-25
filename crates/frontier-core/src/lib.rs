@@ -3,16 +3,36 @@ use glam::Vec3;
 use serde::{Deserialize, Serialize};
 
 pub mod audio_targets;
+pub mod chaos;
+pub mod cli;
+pub mod contact_form;
+pub mod defense;
 pub mod digital_twin;
+pub mod dossier;
 pub mod drive;
 pub mod fast_f1;
+pub mod forge;
+pub mod frontier_director;
 pub mod garage;
 pub mod ghost_lap;
+pub mod handoff;
 mod js_math;
+pub mod live_pulse;
+pub mod ml;
+pub mod multiverse;
+pub mod npc;
+pub mod pipeline;
+pub mod proofcast;
+pub mod resume_text;
+pub mod roleforge;
 pub mod silicon;
+pub mod sourcecore;
 pub mod strategy;
 pub mod terrain;
+pub mod trials;
+pub mod visitor;
 pub mod world_bridge;
+pub mod xray;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct WorldAnchor {

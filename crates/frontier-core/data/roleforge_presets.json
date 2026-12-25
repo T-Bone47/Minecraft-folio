@@ -1,0 +1,352 @@
+[
+  {
+    "id": "role-motorsport-software",
+    "slug": "motorsport-software",
+    "title": "Motorsport Software Engineer",
+    "shortTitle": "Motorsport SWE",
+    "discipline": "Vehicle Telemetry, Strategy Systems & Real-Time Dynamics",
+    "targetAudience": "Formula 1, WEC, IMSA Race Teams & Simulation Providers",
+    "defaultBudget": "QUICK_90S",
+    "description": "Architecting low-latency binary telemetry ingestion, distance-domain lap alignment, and real-time undercut decision engines.",
+    "recommendedGuideNpcId": "dr-elena-rostova",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "ms-strategy-engine",
+        "skillName": "Race Strategy & Undercut Decision Trees",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "ms-tyre-degradation",
+        "skillName": "Non-Linear Tyre Thermal Degradation Modeling",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "de-spatial-alignment",
+        "skillName": "Spatial Distance-Domain Telemetry Resampling",
+        "category": "data-engineering",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "ms-udp-telemetry",
+        "skillName": "High-Speed UDP Sim Telemetry Bridges",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "lang-python",
+        "skillName": "Python",
+        "category": "languages",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "se-performance",
+        "skillName": "Performance & Optimization",
+        "category": "software-engineering",
+        "priority": "PREFERRED",
+        "importance": 4
+      }
+    ]
+  },
+  {
+    "id": "role-backend-systems",
+    "slug": "backend",
+    "title": "Backend & Distributed Systems Engineer",
+    "shortTitle": "Backend Systems",
+    "discipline": "High-Throughput Microservices, Relational DBs & Real-Time APIs",
+    "targetAudience": "Enterprise Cloud Platforms, Real-Time Financial & Analytics Systems",
+    "defaultBudget": "PROFESSIONAL_5M",
+    "description": "Engineering fault-tolerant streaming pipelines, TimescaleDB hypertable persistence, and zero-allocation REST/WebSocket APIs.",
+    "recommendedGuideNpcId": "marcus-vance",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "be-fastapi",
+        "skillName": "FastAPI & Async Python Backends",
+        "category": "backend-infra",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "be-timescaledb",
+        "skillName": "TimescaleDB & PostgreSQL Time-Series",
+        "category": "backend-infra",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "be-websockets",
+        "skillName": "WebSockets & Real-Time Event Fan-Out",
+        "category": "backend-infra",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "se-api-design",
+        "skillName": "API Design & Contracts",
+        "category": "software-engineering",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "se-testing",
+        "skillName": "Automated Testing & QA",
+        "category": "software-engineering",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "be-docker",
+        "skillName": "Docker & Containerization",
+        "category": "backend-infra",
+        "priority": "PREFERRED",
+        "importance": 3
+      }
+    ]
+  },
+  {
+    "id": "role-aiml-engineer",
+    "slug": "aiml",
+    "title": "AI / Machine Learning Engineer",
+    "shortTitle": "AI/ML Engineer",
+    "discipline": "Applied Machine Learning, Time-Series Modeling & AI Governance",
+    "targetAudience": "Autonomous Systems, Quantitative Research & Enterprise AI Platforms",
+    "defaultBudget": "PROFESSIONAL_5M",
+    "description": "Developing non-leakage time-series forecasting models, semantic vector drift detectors, and NIST AI RMF automated compliance.",
+    "recommendedGuideNpcId": "dr-maya-lin",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "ai-model-evaluation",
+        "skillName": "Model Evaluation & Leakage Prevention",
+        "category": "ai-ml",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "ai-time-series",
+        "skillName": "Time-Series Forecasting & XGBoost",
+        "category": "ai-ml",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "ai-embeddings-drift",
+        "skillName": "Semantic Embeddings & Vector Drift Detection",
+        "category": "ai-ml",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "ai-governance-rmf",
+        "skillName": "AI Governance & NIST AI RMF Compliance",
+        "category": "ai-ml",
+        "priority": "PREFERRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "lang-python",
+        "skillName": "Python",
+        "category": "languages",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "ai-feature-engineering",
+        "skillName": "Feature Engineering & Data Preprocessing",
+        "category": "ai-ml",
+        "priority": "REQUIRED",
+        "importance": 4
+      }
+    ]
+  },
+  {
+    "id": "role-data-engineer",
+    "slug": "data-engineer",
+    "title": "Data Systems & Streaming Pipeline Engineer",
+    "shortTitle": "Data Engineer",
+    "discipline": "High-Volume Telemetry Streaming, Event Normalization & Replay",
+    "targetAudience": "Large-Scale Streaming Platforms, IoT & Broadcast Telemetry Networks",
+    "defaultBudget": "PROFESSIONAL_5M",
+    "description": "Building resilient stream ingestion pipelines handling 1,000,000+ events with zero dropped records and sub-millisecond p50 latency.",
+    "recommendedGuideNpcId": "marcus-vance",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "de-stream-ingestion",
+        "skillName": "Multi-Source Telemetry Ingestion",
+        "category": "data-engineering",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "de-canonical-normalization",
+        "skillName": "Event Normalization & Canonical Modeling",
+        "category": "data-engineering",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "de-session-replay",
+        "skillName": "Deterministic Session Replay & Timing Towers",
+        "category": "data-engineering",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "be-timescaledb",
+        "skillName": "TimescaleDB & PostgreSQL Time-Series",
+        "category": "backend-infra",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "lang-sql",
+        "skillName": "SQL",
+        "category": "languages",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "se-performance",
+        "skillName": "Performance & Optimization",
+        "category": "software-engineering",
+        "priority": "PREFERRED",
+        "importance": 4
+      }
+    ]
+  },
+  {
+    "id": "role-full-stack",
+    "slug": "full-stack",
+    "title": "Full-Stack & Offline-First Engineer",
+    "shortTitle": "Full-Stack Engineer",
+    "discipline": "Responsive Web Platforms, Offline Synchronization & Resilient UX",
+    "targetAudience": "Modern Product Startups, High-Impact Web Applications & Offline Solutions",
+    "defaultBudget": "QUICK_90S",
+    "description": "Bridging asynchronous Python APIs and modern React 19 / Next.js frontends with durable offline SQLite queues and accessible UI.",
+    "recommendedGuideNpcId": "sarah-jenkins",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "fe-react-nextjs",
+        "skillName": "React 19 & Next.js App Router",
+        "category": "frontend",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "lang-typescript",
+        "skillName": "TypeScript",
+        "category": "languages",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "fe-offline-first",
+        "skillName": "Offline-First Architecture & Durable Queues",
+        "category": "frontend",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "be-fastapi",
+        "skillName": "FastAPI & Async Python Backends",
+        "category": "backend-infra",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "fe-accessibility",
+        "skillName": "Web Accessibility (A11y) & Performance Budgets",
+        "category": "frontend",
+        "priority": "PREFERRED",
+        "importance": 3
+      }
+    ]
+  },
+  {
+    "id": "role-simulation-engineer",
+    "slug": "simulation-engineer",
+    "title": "Vehicle Simulation & Dynamics Engineer",
+    "shortTitle": "Simulation Engineer",
+    "discipline": "Applied Mathematics, Grip Envelopes & Lap Time Prediction",
+    "targetAudience": "Vehicle Dynamics Teams, Simulation Developers & Automotive OEMs",
+    "defaultBudget": "DEEP_DIVE",
+    "description": "Formulating quasi-static lap time solvers, G-G friction ellipse constraints, and aero downforce sensitivity maps.",
+    "recommendedGuideNpcId": "dr-aaron-chen",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "ms-vehicle-kinematics",
+        "skillName": "Quasi-Static Lap Simulation & Vehicle Kinematics",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "ms-tyre-degradation",
+        "skillName": "Non-Linear Tyre Thermal Degradation Modeling",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "lang-python",
+        "skillName": "Python",
+        "category": "languages",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "se-testing",
+        "skillName": "Automated Testing & QA",
+        "category": "software-engineering",
+        "priority": "PREFERRED",
+        "importance": 4
+      }
+    ]
+  },
+  {
+    "id": "role-race-strategist",
+    "slug": "race-strategist",
+    "title": "Race Strategy & Performance Decision Engineer",
+    "shortTitle": "Race Strategist",
+    "discipline": "Tactical Race Calls, Monte Carlo Sim & Pit Stop Window Analysis",
+    "targetAudience": "Motorsport Pit Wall Strategy Departments & Racing Simulators",
+    "defaultBudget": "QUICK_90S",
+    "description": "Evaluating real-time pit entry decisions under safety cars, traffic gap analysis, and tyre wear cliff management.",
+    "recommendedGuideNpcId": "dr-elena-rostova",
+    "coreRequirements": [
+      {
+        "canonicalSkillId": "ms-strategy-engine",
+        "skillName": "Race Strategy & Undercut Decision Trees",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "ms-tyre-degradation",
+        "skillName": "Non-Linear Tyre Thermal Degradation Modeling",
+        "category": "motorsport-sim",
+        "priority": "REQUIRED",
+        "importance": 5
+      },
+      {
+        "canonicalSkillId": "de-spatial-alignment",
+        "skillName": "Spatial Distance-Domain Telemetry Resampling",
+        "category": "data-engineering",
+        "priority": "REQUIRED",
+        "importance": 4
+      },
+      {
+        "canonicalSkillId": "lang-python",
+        "skillName": "Python",
+        "category": "languages",
+        "priority": "REQUIRED",
+        "importance": 4
+      }
+    ]
+  }
+]

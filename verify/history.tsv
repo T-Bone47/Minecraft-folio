@@ -16,3 +16,13 @@ ts	id	event	commit	hash	note	result
 2026-12-25T02:28:34Z	terrain-collision	mutate	a7b4c42	8e6509c2e2953335	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/terrain-collision.txt	killed 2 of 2
 2026-12-25T02:28:41Z	terrain-collision	run	a7b4c42	8e6509c2e2953335	exit 0, 9.4 s	holds
 2026-12-25T02:29:02Z	terrain-collision	sync	a7b4c42	8e6509c2e2953335	Guarded resolve_movement against non-finite/huge deltas and prevented i32 overflow in is_block_exposed/can_plant_tree_at using saturating neighbor arithmetic; campus terrain heights, doorway cutouts, depenetration, and wall-slide invariants still hold and 10/10 part1_physics_telemetry tests pass.	holds
+2026-12-25T03:11:17Z	sourcecore-integrity	add	f9123f7	4191d9742e801573	SourceCore SHA-256 verification checks packaged bytes against both manifest and pinned digests, rejects non-allowlisted capsule execution, and enforces NUMERIC_TOLERANCE=1e-9	unchecked
+2026-12-25T03:11:18Z	forge-dag-cycle	add	f9123f7	629e5b5d381d8b3d	Forge blueprint validator rejects cyclic graphs via Kahn topological sort, unknown block types, and incompatible port connections	unchecked
+2026-12-25T03:12:56Z	sourcecore-integrity	mutate	f9123f7	4191d9742e801573	killed 2, survived 1, invalid 0. 3 planted. Report in verify/mutation/sourcecore-integrity.txt	killed 2 of 3
+2026-12-25T03:14:31Z	forge-dag-cycle	mutate	f9123f7	629e5b5d381d8b3d	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/forge-dag-cycle.txt	killed 3 of 3
+2026-12-25T03:14:49Z	sourcecore-integrity	run	f9123f7	4191d9742e801573	exit 0, 31.8 s	holds
+2026-12-25T03:15:21Z	forge-dag-cycle	run	f9123f7	629e5b5d381d8b3d	exit 0, 0.6 s	holds
+2026-12-25T03:16:56Z	sourcecore-integrity	mutate	f9123f7	4191d9742e801573	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/sourcecore-integrity.txt	killed 3 of 3
+2026-12-25T03:26:10Z	sourcecore-integrity	run	f9123f7	93801077b32e8757	exit 0, 18.8 s	holds
+2026-12-25T03:27:58Z	sourcecore-integrity	mutate	f9123f7	93801077b32e8757	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/sourcecore-integrity.txt	killed 3 of 3
+2026-12-25T03:28:05Z	sourcecore-integrity	sync	f9123f7	93801077b32e8757	Updated compare_outputs PASS note from 0.000000001 to 1e-9 for JS parity; re-ran check (pass) and 3/3 mutation suite (100% killed).	holds

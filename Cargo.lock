@@ -2879,8 +2879,10 @@ version = "0.1.0"
 dependencies = [
  "frontier-data",
  "glam 0.33.12",
+ "indexmap",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

@@ -1,6 +1,7 @@
 use wasm_bindgen::prelude::*;
 
 pub mod part1_exports;
+pub mod part2_exports;
 
 #[wasm_bindgen]
 pub fn frontier_bridge_version() -> String {
