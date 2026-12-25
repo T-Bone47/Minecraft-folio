@@ -442,6 +442,12 @@ pub fn VoxelModal(
             if !is_open.try_get_untracked().unwrap_or(false) {
                 return;
             }
+            if e.key() == "Escape" {
+                e.prevent_default();
+                e.stop_propagation();
+                close_modal();
+                return;
+            }
             if let Some(dialog) = dialog_ref.try_get_untracked().flatten() {
                 crate::components::focus::trap_tab_within_dialog(&e, &dialog);
             }
@@ -467,6 +473,7 @@ pub fn VoxelModal(
                 role="dialog"
                 aria-modal="true"
                 aria-label=title.clone()
+                tabindex="-1"
                 on:keydown=on_dialog_keydown
                 class="fixed inset-0 z-50 flex items-center justify-center p-4"
             >

@@ -1,0 +1,107 @@
+pub mod about;
+pub mod contact;
+pub mod dossier;
+pub mod experience;
+pub mod experience_detail;
+pub mod experience_evidence;
+pub mod home;
+pub mod not_found;
+pub mod profile;
+pub mod recruiter;
+pub mod summary;
+pub mod visit;
+pub mod work;
+pub mod work_detail;
+
+use frontier_data::{EvidenceLevel, Metric, ProjectDomain, ProjectStatus};
+
+pub fn status_label(status: ProjectStatus) -> &'static str {
+    match status {
+        ProjectStatus::Completed => "COMPLETED",
+        ProjectStatus::Active => "ACTIVE",
+        ProjectStatus::NearCompletion => "NEAR COMPLETION",
+        ProjectStatus::InDevelopment => "IN DEVELOPMENT",
+        ProjectStatus::Experimental => "EXPERIMENTAL",
+    }
+}
+
+pub fn domain_label(domain: ProjectDomain) -> &'static str {
+    match domain {
+        ProjectDomain::Motorsport => "MOTORSPORT",
+        ProjectDomain::Simulation => "SIMULATION",
+        ProjectDomain::AiMl => "AI / ML",
+        ProjectDomain::Game => "GAME",
+        ProjectDomain::Data => "DATA",
+    }
+}
+
+pub fn evidence_level_str(level: EvidenceLevel) -> &'static str {
+    match level {
+        EvidenceLevel::RepositoryReported => "repository-reported",
+        EvidenceLevel::Unverified => "unverified",
+        EvidenceLevel::Verified => "verified",
+        EvidenceLevel::Measured => "measured",
+        EvidenceLevel::Tested => "tested",
+        EvidenceLevel::Illustrative => "illustrative",
+        EvidenceLevel::Synthetic => "synthetic",
+        EvidenceLevel::Planned => "planned",
+        EvidenceLevel::InDevelopment => "in-development",
+    }
+}
+
+pub fn metric_evidence_level(metric: &Metric) -> EvidenceLevel {
+    metric.evidence.unwrap_or_else(|| {
+        if metric.is_verified.unwrap_or(false) {
+            EvidenceLevel::Verified
+        } else {
+            EvidenceLevel::InDevelopment
+        }
+    })
+}
+
+pub fn evidence_tone_class(level: EvidenceLevel) -> &'static str {
+    match level {
+        EvidenceLevel::Verified | EvidenceLevel::Measured => {
+            "text-emerald-300 border-emerald-700/60"
+        }
+        EvidenceLevel::Tested => "text-sky-300 border-sky-700/60",
+        EvidenceLevel::RepositoryReported
+        | EvidenceLevel::Illustrative
+        | EvidenceLevel::Synthetic => "text-amber-300 border-amber-700/60",
+        EvidenceLevel::Unverified | EvidenceLevel::Planned | EvidenceLevel::InDevelopment => {
+            "text-zinc-400 border-zinc-700"
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub async fn copy_text_to_clipboard(text: &str) -> bool {
+    let Some(win) = web_sys::window() else {
+        return false;
+    };
+    let clipboard = win.navigator().clipboard();
+    wasm_bindgen_futures::JsFuture::from(clipboard.write_text(text))
+        .await
+        .is_ok()
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn trigger_print() {
+    if let Some(win) = web_sys::window() {
+        let _ = win.print();
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn replace_query_param(key: &str, value: &str) {
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let Ok(pathname) = win.location().pathname() else {
+        return;
+    };
+    let target = format!("{pathname}?{key}={value}");
+    if let Ok(history) = win.history() {
+        let _ = history.replace_state_with_url(&wasm_bindgen::JsValue::NULL, "", Some(&target));
+    }
+}

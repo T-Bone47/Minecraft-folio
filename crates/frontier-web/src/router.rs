@@ -1,12 +1,25 @@
 use crate::components::cli_modal::TerminalWindow;
 use crate::components::footer::PortfolioFooter;
 use crate::components::nav::PortfolioNav;
-use crate::components::status_bar::RedstoneStatusBar;
 use crate::components::voxel_ui::{
-    VoxelBadge, VoxelBadgeTone, VoxelButton, VoxelButtonVariant, VoxelCard, VoxelDataScreen,
-    VoxelLampTone, VoxelMaterial, VoxelPanel, VoxelPanelMaterial,
+    VoxelBadge, VoxelBadgeTone, VoxelButton, VoxelButtonVariant, VoxelDataScreen, VoxelLampTone,
+    VoxelPanel, VoxelPanelMaterial,
 };
-use frontier_data::{SITE_COUNTS, SITE_IDENTITY, SITE_IDENTITY_DATA};
+use crate::pages::about::AboutPage;
+use crate::pages::contact::ContactPage;
+use crate::pages::dossier::DossierPage;
+use crate::pages::experience::ExperiencePage;
+use crate::pages::experience_detail::ExperienceDetailPage;
+use crate::pages::experience_evidence::ExperienceEvidencePage;
+pub use crate::pages::home::{HomePage, HomePageBody};
+pub use crate::pages::not_found::NotFoundPage;
+use crate::pages::profile::ProfilePage;
+use crate::pages::recruiter::RecruiterPage;
+use crate::pages::summary::SummaryPage;
+use crate::pages::visit::VisitPage;
+use crate::pages::work::WorkPage;
+use crate::pages::work_detail::WorkDetailPage;
+use frontier_data::{SITE_COUNTS, SITE_IDENTITY};
 use leptos::prelude::*;
 use leptos_router::components::{Route, Routes};
 use leptos_router::hooks::use_navigate;
@@ -302,7 +315,7 @@ pub fn resolve_route_meta(pathname: &str) -> RouteMeta {
         "/work" => RouteMeta {
             kicker: "SYSTEMS // CANONICAL PORTFOLIO",
             title: "CANONICAL SYSTEMS",
-            summary: "Nine documented engineering systems across AI/ML, backend, full-stack, and motorsport.",
+            summary: "Documented engineering systems across AI/ML, backend, full-stack, and motorsport.",
             task_owner: "Task 6",
         },
         "/world" => RouteMeta {
@@ -385,129 +398,6 @@ mod world_bridge_js {
         #[wasm_bindgen(catch)]
         pub async fn loadAndMountWorld(canvas_id: &str) -> Result<JsValue, JsValue>;
         pub fn parkWorldCanvas();
-    }
-}
-
-#[component]
-pub fn HomePage() -> impl IntoView {
-    view! {
-        <div class="min-h-screen flex flex-col">
-            <PortfolioNav />
-            <HomePageBody />
-        </div>
-    }
-}
-
-#[component]
-pub fn HomePageBody() -> impl IntoView {
-    let identity = &*SITE_IDENTITY_DATA;
-    let banner = frontier_core::summary_banner();
-
-    view! {
-        <>
-            <RedstoneStatusBar
-                status="SYSTEM BOOT: OK"
-                badge_text="RUST/WASM SHELL"
-                badge_label="VERIFIED & LIVE"
-                badge_href="/work"
-            />
-            <main
-                id="main-content"
-                class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8"
-                data-testid="frontier-shell"
-            >
-                <VoxelPanel
-                    material=VoxelPanelMaterial::Iron
-                    title="CHROME ERA INDUSTRIAL COMMAND CONSOLE"
-                    title_lamp=VoxelLampTone::Emerald
-                >
-                    <div class="space-y-5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <VoxelBadge tone=VoxelBadgeTone::Emerald>"WASM SHELL ACTIVE"</VoxelBadge>
-                            <VoxelBadge tone=VoxelBadgeTone::Cyan>{format!("{} SYSTEMS", SITE_COUNTS.systems)}</VoxelBadge>
-                            <VoxelBadge tone=VoxelBadgeTone::Gold>{format!("{} FACILITIES", SITE_COUNTS.facilities)}</VoxelBadge>
-                        </div>
-
-                        <h1 class="font-pixel text-xl sm:text-3xl text-white mc-text-shadow leading-snug">
-                            {SITE_IDENTITY.title}
-                        </h1>
-
-                        <p class="font-mono text-sm sm:text-base text-zinc-300 leading-relaxed max-w-3xl">
-                            {identity.supporting_statement.clone()}
-                        </p>
-
-                        <VoxelDataScreen>
-                            <div class="text-emerald-300">{banner}</div>
-                            <div class="text-zinc-400 mt-1">
-                                "Press ` or ~ anywhere to toggle the Quake Engineering Shell."
-                            </div>
-                        </VoxelDataScreen>
-
-                        <div class="flex flex-wrap items-center gap-3 pt-1">
-                            <VoxelButton variant=VoxelButtonVariant::Gold href="/world">
-                                "ENTER 3D WORLD"
-                            </VoxelButton>
-                            <VoxelButton variant=VoxelButtonVariant::Emerald href="/recruiter">
-                                "RECRUITER BRIEFING"
-                            </VoxelButton>
-                            <VoxelButton variant=VoxelButtonVariant::Cyan href="/work">
-                                "VIEW SYSTEMS"
-                            </VoxelButton>
-                            <VoxelButton variant=VoxelButtonVariant::Stone href="/cli">
-                                "OPEN CLI SHELL"
-                            </VoxelButton>
-                        </div>
-                    </div>
-                </VoxelPanel>
-
-                <section class="space-y-4">
-                    <h2 class="font-pixel text-sm sm:text-base text-white mc-text-shadow tracking-wider">
-                        "PRIMARY ENGINEERING DECKS"
-                    </h2>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <VoxelCard material=VoxelMaterial::Carbon>
-                            <div class="space-y-2">
-                                <VoxelBadge tone=VoxelBadgeTone::Cyan>"SIMULATION"</VoxelBadge>
-                                <h3 class="font-pixel text-xs text-white mc-text-shadow">"MOTORSPORT LABS"</h3>
-                                <p class="font-mono text-xs text-zinc-300 leading-relaxed">
-                                    "F1 garage setup, FastF1 telemetry correlation, and 53-lap Monte Carlo pit strategy."
-                                </p>
-                                <a href="/garage" class="inline-block pt-1 font-pixel text-[10px] text-cyan-300 hover:text-white">
-                                    "LAUNCH GARAGE ->"
-                                </a>
-                            </div>
-                        </VoxelCard>
-
-                        <VoxelCard material=VoxelMaterial::Deepslate>
-                            <div class="space-y-2">
-                                <VoxelBadge tone=VoxelBadgeTone::Redstone>"DEFENSE"</VoxelBadge>
-                                <h3 class="font-pixel text-xs text-white mc-text-shadow">"SYSTEMS & SILICON"</h3>
-                                <p class="font-mono text-xs text-zinc-300 leading-relaxed">
-                                    "Chaos fault injection, bounded-memory proofs, and Redstone-to-Silicon logic gates."
-                                </p>
-                                <a href="/chaos" class="inline-block pt-1 font-pixel text-[10px] text-red-300 hover:text-white">
-                                    "OPEN CHAOS LAB ->"
-                                </a>
-                            </div>
-                        </VoxelCard>
-
-                        <VoxelCard material=VoxelMaterial::Blueprint>
-                            <div class="space-y-2">
-                                <VoxelBadge tone=VoxelBadgeTone::Gold>"EVIDENCE"</VoxelBadge>
-                                <h3 class="font-pixel text-xs text-white mc-text-shadow">"ROLEFORGE & DOSSIER"</h3>
-                                <p class="font-mono text-xs text-zinc-300 leading-relaxed">
-                                    "Hiring committee briefs, role-tailored proof mapping, and verified PDF resumes."
-                                </p>
-                                <a href="/roleforge" class="inline-block pt-1 font-pixel text-[10px] text-amber-300 hover:text-white">
-                                    "COMPILE PROOF ->"
-                                </a>
-                            </div>
-                        </VoxelCard>
-                    </div>
-                </section>
-            </main>
-            <PortfolioFooter />
-        </>
     }
 }
 
@@ -648,67 +538,23 @@ fn ScaffoldRoutePage(route_key: &'static str) -> impl IntoView {
 }
 
 #[component]
-pub fn NotFoundPage() -> impl IntoView {
-    let email_href = format!("mailto:{}", SITE_IDENTITY_DATA.social.email);
-
-    view! {
-        <div class="min-h-screen flex flex-col bg-transparent text-[#f4f4f5]">
-            <PortfolioNav />
-            <main
-                id="main-content"
-                class="flex-1 flex items-center justify-center px-4 py-16"
-            >
-                <div class="mc-gui-box max-w-2xl w-full p-8 sm:p-12 text-center space-y-6">
-                    <div class="font-pixel text-[10px] uppercase tracking-widest text-[#ff8000]">
-                        "Signal 404 // Lookup Failed"
-                    </div>
-                    <h1 class="font-pixel text-2xl sm:text-4xl text-white mc-text-shadow leading-tight">
-                        "SYSTEM NOT FOUND"
-                    </h1>
-                    <p class="text-sm font-mono text-zinc-300 leading-relaxed">
-                        "The requested engineering system could not be located. The block coordinates in the request do not correspond to anything built in this world."
-                    </p>
-                    <div class="mc-slot-box p-4 font-mono text-[11px] text-zinc-400 text-left space-y-1.5">
-                        <div>"> RESOLVING ROUTE..."</div>
-                        <div class="text-red-400">"> ERROR: no matching facility"</div>
-                        <div>"> FALLBACK: engineering world index"</div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                        <a href="/world" class="mc-btn-gold px-5 py-3 text-xs">
-                            "RETURN TO WORLD"
-                        </a>
-                        <a href="/work" class="mc-btn-stone px-4 py-3 text-xs">
-                            "ENGINEERING INDEX"
-                        </a>
-                        <a href=email_href class="mc-btn-emerald px-4 py-3 text-xs">
-                            "EMAIL ASISH"
-                        </a>
-                    </div>
-                </div>
-            </main>
-            <PortfolioFooter />
-        </div>
-    }
-}
-
-#[component]
 pub fn FrontierRoutes() -> impl IntoView {
     view! {
         <Routes fallback=|| view! { <NotFoundPage /> }>
             <Route path=path!("/") view=HomePage />
-            <Route path=path!("/about") view=|| view! { <ScaffoldRoutePage route_key="/about" /> } />
+            <Route path=path!("/about") view=AboutPage />
             <Route path=path!("/avatar") view=|| view! { <ScaffoldRoutePage route_key="/avatar" /> } />
             <Route path=path!("/chaos") view=|| view! { <ScaffoldRoutePage route_key="/chaos" /> } />
             <Route path=path!("/cli") view=CliPage />
-            <Route path=path!("/contact") view=|| view! { <ScaffoldRoutePage route_key="/contact" /> } />
-            <Route path=path!("/dossier") view=|| view! { <ScaffoldRoutePage route_key="/dossier" /> } />
+            <Route path=path!("/contact") view=ContactPage />
+            <Route path=path!("/dossier") view=DossierPage />
             <Route path=path!("/engineering") view=|| view! { <ScaffoldRoutePage route_key="/engineering" /> } />
             <Route path=path!("/engineering/history") view=|| view! { <ScaffoldRoutePage route_key="/engineering/history" /> } />
             <Route path=path!("/engineering/lab") view=|| view! { <ScaffoldRoutePage route_key="/engineering/lab" /> } />
             <Route path=path!("/engineering/xray") view=|| view! { <ScaffoldRoutePage route_key="/engineering/xray" /> } />
-            <Route path=path!("/experience") view=|| view! { <ScaffoldRoutePage route_key="/experience" /> } />
-            <Route path=path!("/experience/:slug/evidence") view=|| view! { <ScaffoldRoutePage route_key="/experience/:slug/evidence" /> } />
-            <Route path=path!("/experience/:slug") view=|| view! { <ScaffoldRoutePage route_key="/experience/:slug" /> } />
+            <Route path=path!("/experience") view=ExperiencePage />
+            <Route path=path!("/experience/:slug/evidence") view=ExperienceEvidencePage />
+            <Route path=path!("/experience/:slug") view=ExperienceDetailPage />
             <Route path=path!("/forge") view=|| view! { <ScaffoldRoutePage route_key="/forge" /> } />
             <Route path=path!("/garage") view=|| view! { <ScaffoldRoutePage route_key="/garage" /> } />
             <Route path=path!("/handoff") view=|| view! { <ScaffoldRoutePage route_key="/handoff" /> } />
@@ -723,12 +569,12 @@ pub fn FrontierRoutes() -> impl IntoView {
             <Route path=path!("/multiverse/:slug/engineering") view=|| view! { <ScaffoldRoutePage route_key="/multiverse/:slug/engineering" /> } />
             <Route path=path!("/multiverse/:slug") view=|| view! { <ScaffoldRoutePage route_key="/multiverse/:slug" /> } />
             <Route path=path!("/observatory") view=|| view! { <ScaffoldRoutePage route_key="/observatory" /> } />
-            <Route path=path!("/profile") view=|| view! { <ScaffoldRoutePage route_key="/profile" /> } />
-            <Route path=path!("/projects") view=|| view! { <ScaffoldRoutePage route_key="/projects" /> } />
-            <Route path=path!("/projects/:slug") view=|| view! { <ScaffoldRoutePage route_key="/projects/:slug" /> } />
+            <Route path=path!("/profile") view=ProfilePage />
+            <Route path=path!("/projects") view=WorkPage />
+            <Route path=path!("/projects/:slug") view=WorkDetailPage />
             <Route path=path!("/proofcast") view=|| view! { <ScaffoldRoutePage route_key="/proofcast" /> } />
             <Route path=path!("/proofcast/:role") view=|| view! { <ScaffoldRoutePage route_key="/proofcast/:role" /> } />
-            <Route path=path!("/recruiter") view=|| view! { <ScaffoldRoutePage route_key="/recruiter" /> } />
+            <Route path=path!("/recruiter") view=RecruiterPage />
             <Route path=path!("/roleforge") view=|| view! { <ScaffoldRoutePage route_key="/roleforge" /> } />
             <Route path=path!("/roleforge/defense") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/defense" /> } />
             <Route path=path!("/roleforge/defense/:track") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/defense/:track" /> } />
@@ -740,11 +586,11 @@ pub fn FrontierRoutes() -> impl IntoView {
             <Route path=path!("/sourcecore") view=|| view! { <ScaffoldRoutePage route_key="/sourcecore" /> } />
             <Route path=path!("/sourcecore/:capsule") view=|| view! { <ScaffoldRoutePage route_key="/sourcecore/:capsule" /> } />
             <Route path=path!("/strategy") view=|| view! { <ScaffoldRoutePage route_key="/strategy" /> } />
-            <Route path=path!("/summary") view=|| view! { <ScaffoldRoutePage route_key="/summary" /> } />
+            <Route path=path!("/summary") view=SummaryPage />
             <Route path=path!("/telemetry") view=|| view! { <ScaffoldRoutePage route_key="/telemetry" /> } />
-            <Route path=path!("/visit") view=|| view! { <ScaffoldRoutePage route_key="/visit" /> } />
-            <Route path=path!("/work") view=|| view! { <ScaffoldRoutePage route_key="/work" /> } />
-            <Route path=path!("/work/:slug") view=|| view! { <ScaffoldRoutePage route_key="/work/:slug" /> } />
+            <Route path=path!("/visit") view=VisitPage />
+            <Route path=path!("/work") view=WorkPage />
+            <Route path=path!("/work/:slug") view=WorkDetailPage />
             <Route path=path!("/world") view=WorldPage />
         </Routes>
     }

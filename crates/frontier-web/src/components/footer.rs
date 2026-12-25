@@ -146,7 +146,7 @@ pub fn PortfolioFooter() -> impl IntoView {
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 bg-[#ff8000] border border-amber-600" aria-hidden="true"></span>
                         <span class="font-pixel text-[8px] text-zinc-400 mc-text-shadow">
-                            "© 2026 ASISH OLIVER M"
+                            {format!("© 2026 {}", identity.name)}
                         </span>
                     </div>
 
