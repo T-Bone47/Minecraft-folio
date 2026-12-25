@@ -195,6 +195,30 @@ try {
   });
   console.log('PASS startDroneTour active');
 
+  await page.evaluate(() => window.__qaLoader.dispatchWorldCommand({ type: 'flyToFacility', payload: 'garage' }));
+  await page.waitForFunction(() => window.__qaLatest.mode === 'inspect', { timeout: 15_000 });
+  console.log('PASS flyToFacility transitioned to inspect mode');
+
+  await page.evaluate(() => window.__qaLoader.dispatchWorldCommand({ type: 'setGameplayBlocked', payload: true }));
+  await waitFrames(page, 250);
+  await page.evaluate(() => window.__qaLoader.dispatchWorldCommand({ type: 'setGameplayBlocked', payload: false }));
+  console.log('PASS setGameplayBlocked flush command executed');
+
+  // Simulate webglcontextlost event on canvas and verify bridge callback + telemetry hook
+  await page.evaluate(() => {
+    const c = document.getElementById('frontier-world-canvas');
+    c.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  });
+  await page.waitForFunction(() => window.__qaContextLost >= 1 && window.__qaLatest.contextLost === true, {
+    timeout: 15_000,
+  });
+  await page.evaluate(() => {
+    const c = document.getElementById('frontier-world-canvas');
+    c.dispatchEvent(new Event('webglcontextrestored'));
+  });
+  await page.waitForFunction(() => window.__qaLatest.contextLost === false, { timeout: 15_000 });
+  console.log('PASS webglcontextlost/restored bridge hook verified');
+
   // 3. Switch cleanly to Avatar Preview studio without remounting WebGL2 context
   await page.evaluate(async () => {
     await window.__qaLoader.startAvatarPreview('frontier-world-canvas', window.__qaBridge);

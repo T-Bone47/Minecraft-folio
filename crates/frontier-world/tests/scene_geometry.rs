@@ -3,10 +3,13 @@ use bevy_rapier3d::prelude::*;
 use frontier_core::drive::{FIXED_DT, new_drive, reference_input, step_drive};
 use frontier_core::terrain::{COLLISION_BOXES, get_terrain_surface_y, sample_column};
 use frontier_data::FACILITIES;
+use frontier_data::facilities::{CollisionBox, Doorway, DoorwayAxis};
 use frontier_world::app::{WorldFixedDt, build_headless_test_app};
 use frontier_world::audio::{AudioTargetState, generate_pink_noise_samples};
 use frontier_world::avatar::{create_avatar_pose, step_avatar_pose};
-use frontier_world::bridge::{InboundCommand, QualityTier, WorldStateResource};
+use frontier_world::bridge::{
+    InboundCommand, QualityTier, TouchInputState, WorldAppMode, WorldStateResource,
+};
 use frontier_world::car::{DriveSession, GhostTrack};
 use frontier_world::circuit::build_circuit_blocks;
 use frontier_world::drone::{TOUR_DURATION_SECONDS, TOUR_WAYPOINTS, sample_drone_tour};
@@ -14,6 +17,7 @@ use frontier_world::facilities::{
     CampusFacilityMarker, collider_segments_from_box, facility_collider_specs,
 };
 use frontier_world::npc::NpcWorkforceState;
+use frontier_world::player::{lerp_angle, shortest_angle_delta};
 use frontier_world::raycast::raycast_terrain_block;
 use frontier_world::terrain::build_terrain_chunks;
 use frontier_world::textures::{
@@ -289,4 +293,95 @@ fn headless_ecs_app_builds_facilities_rapier_and_completes_f1_lap() {
     // Verify DriveSession resource exists and starts cleanly
     let drive = app.world().resource::<DriveSession>();
     assert!(!drive.active);
+}
+
+#[test]
+fn multi_doorway_wall_splits_into_non_overlapping_segments() {
+    let wall = CollisionBox {
+        min_x: -10.0,
+        max_x: -9.0,
+        min_z: -20.0,
+        max_z: 20.0,
+        doorways: Some(vec![
+            Doorway {
+                axis: DoorwayAxis::Z,
+                from: 8.0,
+                to: 12.0,
+            },
+            Doorway {
+                axis: DoorwayAxis::Z,
+                from: -10.0,
+                to: -6.0,
+            },
+            // Deliberately overlapping second interval to verify merge logic
+            Doorway {
+                axis: DoorwayAxis::Z,
+                from: -8.0,
+                to: -4.0,
+            },
+        ]),
+    };
+
+    let segs = collider_segments_from_box(&wall);
+    assert_eq!(segs.len(), 3, "expected 3 non-overlapping solid segments");
+    let expected = [(-20.0_f32, -10.0_f32), (-4.0, 8.0), (12.0, 20.0)];
+    for (seg, (lo, hi)) in segs.iter().zip(expected.iter()) {
+        assert!((seg.center.z - seg.half_extents.z - lo).abs() < 1e-4);
+        assert!((seg.center.z + seg.half_extents.z - hi).abs() < 1e-4);
+    }
+    // Both doorway midpoints must stay completely open
+    for open_z in [-7.0_f32, -5.0, 10.0] {
+        let blocked = segs.iter().any(|s| {
+            open_z > s.center.z - s.half_extents.z && open_z < s.center.z + s.half_extents.z
+        });
+        assert!(!blocked, "doorway at z={open_z} was plugged!");
+    }
+}
+
+#[test]
+fn shortest_angle_interpolation_wraps_smoothly_and_blocks_flush_state() {
+    let from = std::f32::consts::TAU - 0.1;
+    let to = 0.1;
+    let delta = shortest_angle_delta(from, to);
+    assert!(
+        (delta - 0.2).abs() < 1e-5,
+        "expected +0.2 wrap, got {delta}"
+    );
+    let mid = lerp_angle(from, to, 0.5).rem_euclid(std::f32::consts::TAU);
+    assert!(
+        mid < 0.05 || mid > std::f32::consts::TAU - 0.05,
+        "expected midpoint near 0, got {mid}"
+    );
+
+    let mut app = build_headless_test_app(QualityTier::Medium);
+    app.update();
+
+    {
+        let mut s = app.world_mut().resource_mut::<WorldStateResource>();
+        s.touch = TouchInputState {
+            forward: true,
+            sprint: true,
+            ..Default::default()
+        };
+        s.vel_x = 4.0;
+        s.pending_commands
+            .push(InboundCommand::SetGameplayBlocked(true));
+    }
+    app.update();
+    {
+        let s = app.world().resource::<WorldStateResource>();
+        assert!(s.gameplay_blocked);
+        assert!(!s.touch.forward && !s.touch.sprint);
+        assert_eq!(s.vel_x, 0.0);
+        assert_eq!(s.vel_z, 0.0);
+    }
+
+    // Verify FlyToFacility transitions into WorldAppMode::Inspect
+    app.world_mut()
+        .resource_mut::<WorldStateResource>()
+        .pending_commands
+        .push(InboundCommand::FlyToFacility("garage".to_string()));
+    app.update();
+    let mode = app.world().resource::<WorldStateResource>().mode;
+    assert_eq!(mode, WorldAppMode::Inspect);
 }

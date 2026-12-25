@@ -39,6 +39,20 @@ pub struct MoveInput {
     pub jump: bool,
 }
 
+pub fn shortest_angle_delta(from: f32, to: f32) -> f32 {
+    let tau = std::f32::consts::TAU;
+    let diff = (to - from).rem_euclid(tau);
+    if diff > std::f32::consts::PI {
+        diff - tau
+    } else {
+        diff
+    }
+}
+
+pub fn lerp_angle(from: f32, to: f32, alpha: f32) -> f32 {
+    from + shortest_angle_delta(from, to) * alpha.clamp(0.0, 1.0)
+}
+
 pub fn step_player_locomotion(
     state: &mut WorldStateResource,
     dt: f64,
@@ -57,6 +71,9 @@ pub fn step_player_locomotion(
         state.vel_z = 0.0;
         state.is_moving = false;
         state.is_sprinting = false;
+        if state.gameplay_blocked {
+            state.touch = crate::bridge::TouchInputState::default();
+        }
         return None;
     }
 

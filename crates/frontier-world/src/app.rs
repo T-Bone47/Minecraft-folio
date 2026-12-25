@@ -18,21 +18,23 @@ use crate::facilities::{
     SpinningTurbine, spawn_all_facilities, spawn_rapier_world_colliders,
 };
 use crate::npc::{
-    NpcMarker, NpcWorkforceState, apply_npc_transforms, spawn_campus_npcs, step_npcs_fixed,
+    NpcWorkforceState, apply_npc_transforms_system, spawn_campus_npcs, step_npcs_fixed,
 };
 use crate::player::{
-    EYE_HEIGHT, MoveInput, PlayerAnimState, PlayerAvatarMarker, resolve_third_person_camera,
-    restore_player_from_session, step_player_locomotion, update_player_avatar_pose,
+    EYE_HEIGHT, MoveInput, PlayerAnimState, PlayerAvatarMarker, lerp_angle,
+    resolve_third_person_camera, restore_player_from_session, step_player_locomotion,
+    update_player_avatar_pose,
 };
 use crate::raycast::{BlockHighlightRoot, raycast_terrain_block, spawn_block_highlight};
 use crate::terrain::{
     SkyCloudGroup, SkyMoonBlock, SkyStarsGroup, SkySunBlock, SunKeyLight, TerrainChunkMarker,
-    clear_color_for, spawn_sky_and_lights, spawn_terrain,
+    clear_color_for, fog_color_for, spawn_sky_and_lights, spawn_terrain,
 };
 use crate::textures::MaterialPalette;
-use bevy::app::AppExit;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::input::mouse::{MouseMotion, MouseWheel};
+use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder, DirectionalLightShadowMap};
+use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
 use bevy::window::{Window, WindowPlugin, WindowResolution};
 use bevy_rapier3d::prelude::*;
@@ -82,6 +84,9 @@ pub fn build_headless_test_app(quality: QualityTier) -> App {
     .init_asset::<Image>()
     .init_asset::<StandardMaterial>()
     .insert_resource(ClearColor(clear_color_for(TimeOfDay::Day)))
+    .insert_resource(DirectionalLightShadowMap {
+        size: quality.profile().shadow_map_size,
+    })
     .insert_resource(Time::<Fixed>::from_seconds(FIXED_DT))
     .insert_resource(WorldFixedDt(FIXED_DT))
     .insert_resource(WorldStateResource::new(WorldAppMode::Explore, quality))
@@ -113,6 +118,9 @@ pub fn run_windowed_app(canvas_selector: String, initial_mode: WorldAppMode, qua
 
     App::new()
         .insert_resource(ClearColor(clear))
+        .insert_resource(DirectionalLightShadowMap {
+            size: quality.profile().shadow_map_size,
+        })
         .insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.76, 0.84, 0.96),
             brightness: 280.0,
@@ -158,6 +166,7 @@ pub fn run_windowed_app(canvas_selector: String, initial_mode: WorldAppMode, qua
                 handle_mouse_orbit_and_look,
                 update_props_and_atmosphere_animations,
                 update_vehicles_and_characters,
+                apply_npc_transforms_system,
                 update_scene_visibility_and_audio,
                 update_camera_and_highlight,
                 emit_bridge_telemetry,
@@ -345,10 +354,24 @@ fn spawn_camera_and_restore(mut commands: Commands, mut state: ResMut<WorldState
         Vec3::new(state.player_x as f32, 1.6, -8.0)
     };
 
+    let q = state.quality.profile();
+    let fog_end = if state.mode == WorldAppMode::AvatarPreview {
+        500.0
+    } else {
+        q.fog_far
+    };
     commands.spawn((
         MainWorldCamera,
         Camera3d::default(),
         Tonemapping::Reinhard,
+        DistanceFog {
+            color: fog_color_for(state.time_of_day),
+            falloff: FogFalloff::Linear {
+                start: (fog_end * 0.4).min(55.0),
+                end: fog_end,
+            },
+            ..default()
+        },
         Projection::Perspective(PerspectiveProjection {
             fov: if state.mode == WorldAppMode::AvatarPreview {
                 36.0_f32.to_radians()
@@ -370,7 +393,7 @@ fn drain_commands_system(
     mut drone: ResMut<DroneTourState>,
     mut audio: ResMut<AudioTargetState>,
     mut orbit: ResMut<AvatarOrbitState>,
-    mut exit_writer: MessageWriter<AppExit>,
+    mut shadow_map: ResMut<DirectionalLightShadowMap>,
     mut clear_color: ResMut<ClearColor>,
     mut root_vis: ParamSet<(
         Query<&mut Visibility, With<CampusWorldRoot>>,
@@ -380,7 +403,8 @@ fn drain_commands_system(
         Query<&mut Visibility, With<SkyMoonBlock>>,
         Query<&mut Visibility, With<SkyStarsGroup>>,
     )>,
-    mut sun_q: Query<&mut DirectionalLight, With<SunKeyLight>>,
+    mut sun_q: Query<(&mut DirectionalLight, &mut CascadeShadowConfig), With<SunKeyLight>>,
+    mut fog_q: Query<&mut DistanceFog, With<MainWorldCamera>>,
 ) {
     let (global_cmds, context_lost) = take_global_commands();
     state.context_lost = context_lost;
@@ -389,7 +413,21 @@ fn drain_commands_system(
 
     for cmd in cmds {
         match cmd {
-            InboundCommand::SetGameplayBlocked(b) => state.gameplay_blocked = b,
+            InboundCommand::SetGameplayBlocked(b) => {
+                state.gameplay_blocked = b;
+                if b {
+                    wasm_bridge::exit_pointer_lock();
+                    state.touch = crate::bridge::TouchInputState::default();
+                    state.vel_x = 0.0;
+                    state.vel_z = 0.0;
+                    state.is_moving = false;
+                    state.is_sprinting = false;
+                    drive.state.throttle = 0.0;
+                    drive.state.brake = 0.0;
+                    audio.stop_driving();
+                    web_audio::sync_audio_state(&audio);
+                }
+            }
             InboundCommand::SetPerspective(p) => {
                 if drive.active {
                     drive.cockpit_mode = p == PerspectiveMode::FirstPerson;
@@ -407,6 +445,7 @@ fn drain_commands_system(
                     };
                     if state.perspective == PerspectiveMode::ThirdPerson {
                         state.avatar_yaw = state.yaw + std::f32::consts::PI;
+                        state.prev_avatar_yaw = state.avatar_yaw;
                     }
                 }
                 web_audio::play_one_shot(audio.muted, 240.0, 120.0, 0.25, 0.04);
@@ -414,8 +453,25 @@ fn drain_commands_system(
             InboundCommand::SetQuality(q) => {
                 state.quality = q;
                 let profile = q.profile();
-                for mut light in &mut sun_q {
+                shadow_map.size = profile.shadow_map_size;
+                for (mut light, mut cascade) in &mut sun_q {
                     light.shadow_maps_enabled = profile.shadows;
+                    *cascade = CascadeShadowConfigBuilder {
+                        maximum_distance: profile.terrain_shadow_distance,
+                        ..default()
+                    }
+                    .build();
+                }
+                for mut fog in &mut fog_q {
+                    let end = if state.mode == WorldAppMode::AvatarPreview {
+                        500.0
+                    } else {
+                        profile.fog_far
+                    };
+                    fog.falloff = FogFalloff::Linear {
+                        start: (end * 0.4).min(55.0),
+                        end,
+                    };
                 }
                 for mut v in &mut root_vis.p2() {
                     *v = if profile.clouds {
@@ -449,6 +505,7 @@ fn drain_commands_system(
                 state.player_x = freed.x;
                 state.player_z = freed.z;
                 state.player_y = frontier_core::terrain::get_terrain_surface_y(freed.x, freed.z);
+                state.snapshot_prev_player();
                 drive.stop();
                 audio.stop_driving();
                 state.mode = WorldAppMode::Explore;
@@ -470,6 +527,7 @@ fn drain_commands_system(
                 state.player_x = 0.0;
                 state.player_z = 5.0;
                 state.player_y = frontier_core::terrain::get_terrain_surface_y(0.0, 5.0);
+                state.snapshot_prev_player();
             }
             InboundCommand::FlyToFacility(id) => {
                 if let Some(fac) = FACILITIES.iter().find(|f| f.id == id) {
@@ -490,6 +548,7 @@ fn drain_commands_system(
                     state.yaw = (-dx).atan2(-dz);
                     state.pitch = 0.04;
                     state.avatar_yaw = state.yaw + std::f32::consts::PI;
+                    state.snapshot_prev_player();
                     state.active_facility_id = Some(id);
                     state.inspect_target_pos = Vec3::new(
                         fac.camera_position[0] as f32,
@@ -501,7 +560,8 @@ fn drain_commands_system(
                         fac.camera_target[1] as f32,
                         fac.camera_target[2] as f32,
                     );
-                    state.mode = WorldAppMode::Explore;
+                    wasm_bridge::exit_pointer_lock();
+                    state.mode = WorldAppMode::Inspect;
                 }
             }
             InboundCommand::SetAudioMuted(muted) => {
@@ -525,6 +585,9 @@ fn drain_commands_system(
                 state.time_of_day = tod;
                 if state.mode != WorldAppMode::AvatarPreview {
                     clear_color.0 = clear_color_for(tod);
+                }
+                for mut fog in &mut fog_q {
+                    fog.color = fog_color_for(tod);
                 }
                 let is_night = tod == TimeOfDay::Night;
                 for mut v in &mut root_vis.p3() {
@@ -566,12 +629,22 @@ fn drain_commands_system(
                 state.mode = mode;
                 let avatar_mode = mode == WorldAppMode::AvatarPreview;
                 if avatar_mode {
+                    wasm_bridge::exit_pointer_lock();
                     drive.stop();
                     drone.active = false;
                     audio.stop_driving();
                     clear_color.0 = Color::srgb(0.090, 0.102, 0.125);
                 } else {
                     clear_color.0 = clear_color_for(state.time_of_day);
+                }
+                let q = state.quality.profile();
+                for mut fog in &mut fog_q {
+                    let end = if avatar_mode { 500.0 } else { q.fog_far };
+                    fog.color = fog_color_for(state.time_of_day);
+                    fog.falloff = FogFalloff::Linear {
+                        start: (end * 0.4).min(55.0),
+                        end,
+                    };
                 }
                 for mut v in &mut root_vis.p0() {
                     *v = if avatar_mode {
@@ -589,11 +662,25 @@ fn drain_commands_system(
                 }
             }
             InboundCommand::Shutdown => {
-                crate::bridge::set_runtime_running(false);
-                exit_writer.write(AppExit::Success);
+                // Keep winit's single global WASM loop alive in an idle parked state so
+                // subsequent route re-entries cleanly resume via SwitchScene instead of
+                // attempting to re-initialize a second winit event loop.
+                wasm_bridge::detach_webgl_context_listeners();
+                state.gameplay_blocked = true;
+                state.touch = crate::bridge::TouchInputState::default();
+                state.vel_x = 0.0;
+                state.vel_z = 0.0;
+                drive.stop();
+                drone.active = false;
+                audio.stop_driving();
+                web_audio::sync_audio_state(&audio);
+                state.mode = WorldAppMode::Boot;
             }
         }
     }
+    wasm_bridge::set_pointer_lock_allowed(
+        state.mode == WorldAppMode::Explore && !state.gameplay_blocked && !drive.active,
+    );
 }
 
 fn handle_keyboard_shortcuts(
@@ -603,6 +690,22 @@ fn handle_keyboard_shortcuts(
     mut balls: Query<&mut KickableBall>,
 ) {
     if state.gameplay_blocked || state.mode == WorldAppMode::AvatarPreview {
+        return;
+    }
+
+    if state.mode == WorldAppMode::Inspect {
+        if keys.just_pressed(KeyCode::Escape)
+            || keys.just_pressed(KeyCode::KeyW)
+            || keys.just_pressed(KeyCode::KeyA)
+            || keys.just_pressed(KeyCode::KeyS)
+            || keys.just_pressed(KeyCode::KeyD)
+            || keys.just_pressed(KeyCode::ArrowUp)
+            || keys.just_pressed(KeyCode::ArrowDown)
+            || keys.just_pressed(KeyCode::ArrowLeft)
+            || keys.just_pressed(KeyCode::ArrowRight)
+        {
+            state.pending_commands.push(InboundCommand::EnterExplore);
+        }
         return;
     }
 
@@ -661,18 +764,23 @@ fn handle_mouse_orbit_and_look(
     }
 
     if state.mode == WorldAppMode::AvatarPreview {
-        if buttons.pressed(MouseButton::Left) {
-            orbit.yaw -= delta.x * 0.009;
-            orbit.pitch = (orbit.pitch + delta.y * 0.007).clamp(-0.4, 0.8);
-        }
-        if scroll.abs() > 0.01 {
-            orbit.distance = (orbit.distance - scroll * 0.35).clamp(3.0, 6.0);
+        if !state.gameplay_blocked {
+            if buttons.pressed(MouseButton::Left) {
+                orbit.yaw -= delta.x * 0.009;
+                orbit.pitch = (orbit.pitch + delta.y * 0.007).clamp(-0.4, 0.8);
+            }
+            if scroll.abs() > 0.01 {
+                orbit.distance = (orbit.distance - scroll * 0.35).clamp(3.0, 6.0);
+            }
         }
         return;
     }
 
     if state.mode == WorldAppMode::Explore && !state.gameplay_blocked {
-        if buttons.pressed(MouseButton::Left) || buttons.pressed(MouseButton::Right) {
+        if wasm_bridge::is_pointer_locked()
+            || buttons.pressed(MouseButton::Left)
+            || buttons.pressed(MouseButton::Right)
+        {
             state.yaw -= delta.x * 0.0032;
             let max_p = match state.perspective {
                 PerspectiveMode::FirstPerson => 82.0_f32.to_radians(),
@@ -760,6 +868,7 @@ fn fixed_simulation_step(
             state.mode = WorldAppMode::Explore;
         }
     } else if state.mode == WorldAppMode::Explore {
+        state.snapshot_prev_player();
         let fwd = pressed(KeyCode::KeyW) || pressed(KeyCode::ArrowUp);
         let back = pressed(KeyCode::KeyS) || pressed(KeyCode::ArrowDown);
         let left = pressed(KeyCode::KeyA) || pressed(KeyCode::ArrowLeft);
@@ -947,10 +1056,10 @@ fn update_props_and_atmosphere_animations(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn update_vehicles_and_characters(
     time: Res<Time>,
+    fixed_time: Res<Time<Fixed>>,
     state: Res<WorldStateResource>,
     drive: Res<DriveSession>,
     ghost: Res<GhostTrack>,
-    workforce: Res<NpcWorkforceState>,
     mut anim: ResMut<PlayerAnimState>,
     mut smooth: ResMut<CameraLookSmooth>,
     mut car_parts: ParamSet<(
@@ -960,7 +1069,6 @@ fn update_vehicles_and_characters(
         Query<&mut Transform, With<CarFrontWheelPivot>>,
         Query<&mut Transform, With<CarSpinWheel>>,
         Query<(&mut Transform, &mut Visibility, &AvatarRig), With<PlayerAvatarMarker>>,
-        Query<(Entity, &NpcMarker, &AvatarRig)>,
         Query<&mut Transform>,
     )>,
 ) {
@@ -968,17 +1076,22 @@ fn update_vehicles_and_characters(
         return;
     }
     let dt = time.delta_secs().min(0.1);
+    let alpha = fixed_time.overstep_fraction();
     let t = smooth.anim_time;
 
-    // Driveable & Ghost car visuals
+    let car_x = drive.prev_x + (drive.state.x - drive.prev_x) * f64::from(alpha);
+    let car_z = drive.prev_z + (drive.state.z - drive.prev_z) * f64::from(alpha);
+    let car_yaw = lerp_angle(drive.prev_yaw, drive.state.yaw as f32, alpha);
+
+    // Driveable & Ghost car visuals (interpolated between FixedUpdate ticks)
     for (mut tf, mut vis) in &mut car_parts.p0() {
         *vis = if drive.active {
             Visibility::Inherited
         } else {
             Visibility::Hidden
         };
-        tf.translation = Vec3::new(drive.state.x as f32, 0.58, drive.state.z as f32);
-        tf.rotation = Quat::from_rotation_y(drive.state.yaw as f32);
+        tf.translation = Vec3::new(car_x as f32, 0.58, car_z as f32);
+        tf.rotation = Quat::from_rotation_y(car_yaw);
     }
     for (mut tf, mut vis) in &mut car_parts.p1() {
         *vis = if drive.active {
@@ -986,10 +1099,14 @@ fn update_vehicles_and_characters(
         } else {
             Visibility::Hidden
         };
-        let (gx, gz, gyaw) = ghost.sample_at_progress(progress_01(&drive.state));
+        let (pgx, pgz, pgyaw) = ghost.sample_at_progress(drive.prev_progress);
+        let (cgx, cgz, cgyaw) = ghost.sample_at_progress(progress_01(&drive.state));
+        let gx = pgx + (cgx - pgx) * f64::from(alpha);
+        let gz = pgz + (cgz - pgz) * f64::from(alpha);
+        let gyaw = lerp_angle(pgyaw as f32, cgyaw as f32, alpha);
         let hover = (t * 4.0).sin() * 0.02;
         tf.translation = Vec3::new(gx as f32, 0.45 + hover, gz as f32);
-        tf.rotation = Quat::from_rotation_y(gyaw as f32);
+        tf.rotation = Quat::from_rotation_y(gyaw);
     }
     for mut tf in &mut car_parts.p2() {
         tf.rotation = Quat::from_rotation_z((-drive.state.steering * 2.5) as f32);
@@ -1001,11 +1118,15 @@ fn update_vehicles_and_characters(
         tf.rotate_x((drive.state.speed as f32) * dt / 0.38);
     }
 
-    // Player third-person avatar root & joints
+    // Player third-person avatar root & joints (interpolated between FixedUpdate ticks)
     update_player_avatar_pose(&state, &mut anim, dt);
     let show_avatar = state.perspective == PerspectiveMode::ThirdPerson
         && !drive.active
         && state.mode == WorldAppMode::Explore;
+    let px = state.prev_player_x + (state.player_x - state.prev_player_x) * f64::from(alpha);
+    let py = state.prev_player_y + (state.player_y - state.prev_player_y) * f64::from(alpha);
+    let pz = state.prev_player_z + (state.player_z - state.prev_player_z) * f64::from(alpha);
+    let avatar_yaw = lerp_angle(state.prev_avatar_yaw, state.avatar_yaw, alpha);
     let player_rig_opt = {
         let mut p5 = car_parts.p5();
         let mut rig_found = None;
@@ -1015,77 +1136,15 @@ fn update_vehicles_and_characters(
             } else {
                 Visibility::Hidden
             };
-            tf.translation = Vec3::new(
-                state.player_x as f32,
-                state.player_y as f32,
-                state.player_z as f32,
-            );
-            tf.rotation = Quat::from_rotation_y(state.avatar_yaw);
+            tf.translation = Vec3::new(px as f32, py as f32, pz as f32);
+            tf.rotation = Quat::from_rotation_y(avatar_yaw);
             rig_found = Some(*rig);
         }
         rig_found
     };
     if let Some(rig) = player_rig_opt {
-        apply_pose_to_rig(&rig, &anim.pose, &mut car_parts.p7());
+        apply_pose_to_rig(&rig, &anim.pose, &mut car_parts.p6());
     }
-
-    // Apply NPC joint poses — borrow disjointly via separate helper call
-    let npc_entries: Vec<(Entity, NpcMarker, AvatarRig)> = car_parts
-        .p6()
-        .iter()
-        .map(|(e, m, r)| (e, m.clone(), *r))
-        .collect();
-    let mut transforms = car_parts.p7();
-    for (root_entity, marker, rig) in npc_entries {
-        let Some(npc) = workforce.instances.get(&marker.id) else {
-            continue;
-        };
-        if let Ok(mut rt) = transforms.get_mut(root_entity) {
-            rt.translation = Vec3::new(
-                npc.position[0] as f32,
-                npc.position[1] as f32,
-                npc.position[2] as f32,
-            );
-            rt.rotation = Quat::from_rotation_y(npc.yaw as f32);
-        }
-        if let Some(pose) = workforce.poses.get(&marker.id) {
-            if let Ok(mut tf) = transforms.get_mut(rig.body) {
-                tf.translation.y = 0.86 + pose.torso_bob as f32;
-                tf.rotation = Quat::from_rotation_x(pose.torso_lean as f32);
-            }
-            if let Ok(mut tf) = transforms.get_mut(rig.head) {
-                tf.rotation = Quat::from_euler(
-                    EulerRot::YXZ,
-                    pose.head_yaw as f32,
-                    pose.head_pitch as f32,
-                    0.0,
-                );
-            }
-            if let Ok(mut tf) = transforms.get_mut(rig.left_leg) {
-                tf.rotation = Quat::from_rotation_x(pose.left_leg_pitch as f32);
-            }
-            if let Ok(mut tf) = transforms.get_mut(rig.right_leg) {
-                tf.rotation = Quat::from_rotation_x(pose.right_leg_pitch as f32);
-            }
-            if let Ok(mut tf) = transforms.get_mut(rig.left_arm) {
-                tf.rotation = Quat::from_euler(
-                    EulerRot::XYZ,
-                    pose.left_arm_pitch as f32,
-                    0.0,
-                    pose.left_arm_roll as f32,
-                );
-            }
-            if let Ok(mut tf) = transforms.get_mut(rig.right_arm) {
-                tf.rotation = Quat::from_euler(
-                    EulerRot::XYZ,
-                    pose.right_arm_pitch as f32,
-                    0.0,
-                    pose.right_arm_roll as f32,
-                );
-            }
-        }
-    }
-    let _ = apply_npc_transforms;
 
     // Periodic session save (tolerant of SecurityError)
     smooth.session_save_timer += dt;
@@ -1134,6 +1193,7 @@ fn update_scene_visibility_and_audio(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn update_camera_and_highlight(
     time: Res<Time>,
+    fixed_time: Res<Time<Fixed>>,
     state: Res<WorldStateResource>,
     drive: Res<DriveSession>,
     drone: Res<DroneTourState>,
@@ -1146,6 +1206,7 @@ fn update_camera_and_highlight(
     >,
 ) {
     let dt = time.delta_secs().min(0.1);
+    let alpha = fixed_time.overstep_fraction();
     let Some((mut cam_tf, mut proj)) = cam_q.iter_mut().next() else {
         return;
     };
@@ -1165,8 +1226,11 @@ fn update_camera_and_highlight(
             (s.pos, s.look_at, 65.0_f32.to_radians(), true)
         }
         WorldAppMode::Driving => {
-            let car_pos = Vec3::new(drive.state.x as f32, 0.58, drive.state.z as f32);
-            let car_rot = Quat::from_rotation_y(drive.state.yaw as f32);
+            let car_x = drive.prev_x + (drive.state.x - drive.prev_x) * f64::from(alpha);
+            let car_z = drive.prev_z + (drive.state.z - drive.prev_z) * f64::from(alpha);
+            let car_yaw = lerp_angle(drive.prev_yaw, drive.state.yaw as f32, alpha);
+            let car_pos = Vec3::new(car_x as f32, 0.58, car_z as f32);
+            let car_rot = Quat::from_rotation_y(car_yaw);
             let local_cam = if drive.cockpit_mode {
                 Vec3::new(0.0, 1.04 + drive.seat_offset, -0.48)
             } else {
@@ -1209,29 +1273,28 @@ fn update_camera_and_highlight(
             state.reduced_motion,
         ),
         WorldAppMode::Explore => {
-            let eye = Vec3::new(
-                state.player_x as f32,
-                (state.player_y + EYE_HEIGHT) as f32,
-                state.player_z as f32,
-            );
+            let px =
+                state.prev_player_x + (state.player_x - state.prev_player_x) * f64::from(alpha);
+            let py =
+                state.prev_player_y + (state.player_y - state.prev_player_y) * f64::from(alpha);
+            let pz =
+                state.prev_player_z + (state.player_z - state.prev_player_z) * f64::from(alpha);
+            let yaw = lerp_angle(state.prev_yaw, state.yaw, alpha);
+            let eye = Vec3::new(px as f32, (py + EYE_HEIGHT) as f32, pz as f32);
             match state.perspective {
                 PerspectiveMode::FirstPerson => {
                     let look_dir = Vec3::new(
-                        -state.yaw.sin() * state.pitch.cos(),
+                        -yaw.sin() * state.pitch.cos(),
                         state.pitch.sin(),
-                        -state.yaw.cos() * state.pitch.cos(),
+                        -yaw.cos() * state.pitch.cos(),
                     );
                     (eye, eye + look_dir, 65.0_f32.to_radians(), true)
                 }
                 PerspectiveMode::ThirdPerson => {
-                    let focus = Vec3::new(
-                        state.player_x as f32,
-                        state.player_y as f32 + 1.7,
-                        state.player_z as f32,
-                    );
+                    let focus = Vec3::new(px as f32, py as f32 + 1.7, pz as f32);
                     let safe_pos = resolve_third_person_camera(
                         focus,
-                        state.yaw,
+                        yaw,
                         state.pitch,
                         state.third_person_dist,
                     );

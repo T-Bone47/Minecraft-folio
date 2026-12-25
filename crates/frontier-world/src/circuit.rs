@@ -1,7 +1,9 @@
+use crate::facilities::collider_segments_from_box;
 use crate::terrain::MeshBuilder;
 use crate::textures::MaterialPalette;
 use bevy::prelude::*;
 use frontier_core::drive::{TRACK_HALF_WIDTH, TRACK_RADIUS};
+use frontier_core::terrain::COLLISION_BOXES;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 #[derive(Debug, Clone)]
@@ -119,6 +121,31 @@ pub fn spawn_circuit(
             MeshMaterial3d(mat),
             Transform::from_xyz(x, 0.9, z),
         ));
+    }
+
+    // Pit-lane wall matching canonical COLLISION_BOXES extra wall (carving doorway z: 6..11)
+    let wall_mesh = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
+    let wall_mat = palette.get("chrome_brushed");
+    let cap_mat = palette.get("chrome_red");
+    for cbox in COLLISION_BOXES.iter().filter(|b| b.doorways.is_some()) {
+        for seg in collider_segments_from_box(cbox) {
+            let size = seg.half_extents * 2.0;
+            parent.spawn((
+                Mesh3d(wall_mesh.clone()),
+                MeshMaterial3d(wall_mat.clone()),
+                Transform::from_xyz(seg.center.x, 1.25, seg.center.z)
+                    .with_scale(Vec3::new(size.x, 1.5, size.z)),
+            ));
+            parent.spawn((
+                Mesh3d(wall_mesh.clone()),
+                MeshMaterial3d(cap_mat.clone()),
+                Transform::from_xyz(seg.center.x, 2.08, seg.center.z).with_scale(Vec3::new(
+                    size.x + 0.04,
+                    0.16,
+                    size.z + 0.04,
+                )),
+            ));
+        }
     }
 
     // Four timing gantries

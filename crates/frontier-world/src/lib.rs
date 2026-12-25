@@ -35,13 +35,16 @@ pub fn start_campus_world(
 
     #[cfg(target_arch = "wasm32")]
     {
-        bridge::wasm_bridge::set_bridge_handle(bridge_handle);
+        if !bridge_handle.is_undefined() && !bridge_handle.is_null() {
+            bridge::wasm_bridge::set_bridge_handle(bridge_handle);
+        }
         bridge::wasm_bridge::attach_webgl_context_listeners(canvas_selector);
     }
     #[cfg(not(target_arch = "wasm32"))]
     let _ = bridge_handle;
 
     if is_runtime_running() {
+        push_global_command(InboundCommand::SetGameplayBlocked(false));
         push_global_command(InboundCommand::SetQuality(quality));
         push_global_command(InboundCommand::SwitchScene(WorldAppMode::Explore));
         return Ok(());
@@ -58,13 +61,16 @@ pub fn start_avatar_preview(canvas_selector: &str, bridge_handle: JsValue) -> Re
 
     #[cfg(target_arch = "wasm32")]
     {
-        bridge::wasm_bridge::set_bridge_handle(bridge_handle);
+        if !bridge_handle.is_undefined() && !bridge_handle.is_null() {
+            bridge::wasm_bridge::set_bridge_handle(bridge_handle);
+        }
         bridge::wasm_bridge::attach_webgl_context_listeners(canvas_selector);
     }
     #[cfg(not(target_arch = "wasm32"))]
     let _ = bridge_handle;
 
     if is_runtime_running() {
+        push_global_command(InboundCommand::SetGameplayBlocked(false));
         push_global_command(InboundCommand::SwitchScene(WorldAppMode::AvatarPreview));
         return Ok(());
     }

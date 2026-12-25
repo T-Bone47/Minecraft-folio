@@ -315,7 +315,8 @@ pub fn spawn_terrain(
         let mut grass_top = MeshBuilder::default();
         let mut grass_side = MeshBuilder::default();
         let mut grass_bottom = MeshBuilder::default();
-        let mut stone_mb = MeshBuilder::default();
+        let mut stone_base = MeshBuilder::default();
+        let mut stone_detail = MeshBuilder::default();
         let mut path_mb = MeshBuilder::default();
         let mut log_top = MeshBuilder::default();
         let mut log_side = MeshBuilder::default();
@@ -338,9 +339,14 @@ pub fn spawn_terrain(
             }
         }
         for b in &chunk.stone {
+            let target = if b.y > 0 {
+                &mut stone_detail
+            } else {
+                &mut stone_base
+            };
             for (face, (dx, dy, dz)) in neighbor_offsets.iter().enumerate() {
                 if !solid_set.contains(&(b.x + dx, b.y + dy, b.z + dz)) {
-                    stone_mb.push_face(
+                    target.push_face(
                         Vec3::new(b.x as f32, b.y as f32, b.z as f32),
                         Vec3::splat(0.5),
                         face,
@@ -377,7 +383,8 @@ pub fn spawn_terrain(
             (grass_top, grass_top_mat.clone(), false),
             (grass_side, grass_side_mat.clone(), false),
             (grass_bottom, dirt_mat.clone(), false),
-            (stone_mb, stone_mat.clone(), false),
+            (stone_base, stone_mat.clone(), false),
+            (stone_detail, stone_mat.clone(), true),
             (path_mb, path_mat.clone(), true),
             (log_top, log_top_mat.clone(), false),
             (log_side, log_side_mat.clone(), false),
@@ -413,7 +420,7 @@ pub fn spawn_terrain(
     let post_mesh = meshes.add(Cuboid::new(0.2, 2.0, 0.2));
     let head_mesh = meshes.add(Cuboid::new(0.5, 0.5, 0.5));
     let post_mat = palette.get("chrome_graphite");
-    let glow_mat = palette.get("chrome_light");
+    let glow_mat = palette.get("glowstone");
     for (lx, lz) in LANTERNS {
         parent.spawn((
             Mesh3d(post_mesh.clone()),
@@ -443,6 +450,11 @@ pub fn spawn_sky_and_lights(
             shadow_maps_enabled: q.shadows,
             ..default()
         },
+        bevy::light::CascadeShadowConfigBuilder {
+            maximum_distance: q.terrain_shadow_distance,
+            ..default()
+        }
+        .build(),
         Transform::from_xyz(48.0, 70.0, 34.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
     parent.spawn((
@@ -557,6 +569,14 @@ pub fn spawn_sky_and_lights(
                 }
             }
         });
+}
+
+pub fn fog_color_for(time_of_day: TimeOfDay) -> Color {
+    match time_of_day {
+        TimeOfDay::Day => Color::srgb(0.561, 0.749, 1.0),
+        TimeOfDay::Sunset => Color::srgb(0.722, 0.329, 0.165),
+        TimeOfDay::Night => Color::srgb(0.027, 0.055, 0.141),
+    }
 }
 
 pub fn clear_color_for(time_of_day: TimeOfDay) -> Color {

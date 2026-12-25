@@ -40,8 +40,27 @@ pub struct ColliderSegment {
     pub half_extents: Vec3,
 }
 
+fn merge_intervals(mut intervals: Vec<(f32, f32)>) -> Vec<(f32, f32)> {
+    intervals.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut merged: Vec<(f32, f32)> = Vec::with_capacity(intervals.len());
+    for (s, e) in intervals {
+        if e <= s {
+            continue;
+        }
+        if let Some(last) = merged.last_mut()
+            && s <= last.1 + 1e-4
+        {
+            last.1 = last.1.max(e);
+            continue;
+        }
+        merged.push((s, e));
+    }
+    merged
+}
+
 /// Splits a canonical `CollisionBox` into solid Rapier collider segments while carving out any
-/// declared `doorways` so physical colliders match `frontier_core::terrain::collides_at` 1:1.
+/// declared `doorways` (sorted and merged to prevent overlapping segments from plugging openings)
+/// so physical colliders match `frontier_core::terrain::collides_at` 1:1.
 pub fn collider_segments_from_box(cbox: &CollisionBox) -> Vec<ColliderSegment> {
     let min_x = cbox.min_x as f32;
     let max_x = cbox.max_x as f32;
@@ -57,57 +76,69 @@ pub fn collider_segments_from_box(cbox: &CollisionBox) -> Vec<ColliderSegment> {
         }];
     };
 
+    let z_gaps: Vec<(f32, f32)> = doorways
+        .iter()
+        .filter(|d| d.axis == DoorwayAxis::Z)
+        .map(|d| {
+            (
+                (d.from as f32).clamp(min_z, max_z),
+                (d.to as f32).clamp(min_z, max_z),
+            )
+        })
+        .collect();
+    let x_gaps: Vec<(f32, f32)> = doorways
+        .iter()
+        .filter(|d| d.axis == DoorwayAxis::X)
+        .map(|d| {
+            (
+                (d.from as f32).clamp(min_x, max_x),
+                (d.to as f32).clamp(min_x, max_x),
+            )
+        })
+        .collect();
+
     let mut out = Vec::new();
-    for d in doorways {
-        match d.axis {
-            DoorwayAxis::Z => {
-                let d_from = (d.from as f32).clamp(min_z, max_z);
-                let d_to = (d.to as f32).clamp(min_z, max_z);
-                if d_from > min_z + 0.05 {
-                    out.push(ColliderSegment {
-                        center: Vec3::new((min_x + max_x) * 0.5, wall_y, (min_z + d_from) * 0.5),
-                        half_extents: Vec3::new(
-                            (max_x - min_x) * 0.5,
-                            half_y,
-                            (d_from - min_z) * 0.5,
-                        ),
-                    });
-                }
-                if max_z > d_to + 0.05 {
-                    out.push(ColliderSegment {
-                        center: Vec3::new((min_x + max_x) * 0.5, wall_y, (d_to + max_z) * 0.5),
-                        half_extents: Vec3::new(
-                            (max_x - min_x) * 0.5,
-                            half_y,
-                            (max_z - d_to) * 0.5,
-                        ),
-                    });
-                }
+    if !z_gaps.is_empty() {
+        let mut cursor = min_z;
+        for (gap_start, gap_end) in merge_intervals(z_gaps) {
+            if gap_start > cursor + 0.05 {
+                out.push(ColliderSegment {
+                    center: Vec3::new((min_x + max_x) * 0.5, wall_y, (cursor + gap_start) * 0.5),
+                    half_extents: Vec3::new(
+                        (max_x - min_x) * 0.5,
+                        half_y,
+                        (gap_start - cursor) * 0.5,
+                    ),
+                });
             }
-            DoorwayAxis::X => {
-                let d_from = (d.from as f32).clamp(min_x, max_x);
-                let d_to = (d.to as f32).clamp(min_x, max_x);
-                if d_from > min_x + 0.05 {
-                    out.push(ColliderSegment {
-                        center: Vec3::new((min_x + d_from) * 0.5, wall_y, (min_z + max_z) * 0.5),
-                        half_extents: Vec3::new(
-                            (d_from - min_x) * 0.5,
-                            half_y,
-                            (max_z - min_z) * 0.5,
-                        ),
-                    });
-                }
-                if max_x > d_to + 0.05 {
-                    out.push(ColliderSegment {
-                        center: Vec3::new((d_to + max_x) * 0.5, wall_y, (min_z + max_z) * 0.5),
-                        half_extents: Vec3::new(
-                            (max_x - d_to) * 0.5,
-                            half_y,
-                            (max_z - min_z) * 0.5,
-                        ),
-                    });
-                }
+            cursor = cursor.max(gap_end);
+        }
+        if max_z > cursor + 0.05 {
+            out.push(ColliderSegment {
+                center: Vec3::new((min_x + max_x) * 0.5, wall_y, (cursor + max_z) * 0.5),
+                half_extents: Vec3::new((max_x - min_x) * 0.5, half_y, (max_z - cursor) * 0.5),
+            });
+        }
+    } else if !x_gaps.is_empty() {
+        let mut cursor = min_x;
+        for (gap_start, gap_end) in merge_intervals(x_gaps) {
+            if gap_start > cursor + 0.05 {
+                out.push(ColliderSegment {
+                    center: Vec3::new((cursor + gap_start) * 0.5, wall_y, (min_z + max_z) * 0.5),
+                    half_extents: Vec3::new(
+                        (gap_start - cursor) * 0.5,
+                        half_y,
+                        (max_z - min_z) * 0.5,
+                    ),
+                });
             }
+            cursor = cursor.max(gap_end);
+        }
+        if max_x > cursor + 0.05 {
+            out.push(ColliderSegment {
+                center: Vec3::new((cursor + max_x) * 0.5, wall_y, (min_z + max_z) * 0.5),
+                half_extents: Vec3::new((max_x - cursor) * 0.5, half_y, (max_z - min_z) * 0.5),
+            });
         }
     }
     out

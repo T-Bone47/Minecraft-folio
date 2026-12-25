@@ -74,4 +74,6 @@ export const mountFrontierWorld = (id) => startWithMode(id, (m, s) => m.start_ca
 export const startCampusWorld = (id, q, h) => startWithMode(id, (m, s) => m.start_campus_world(s, q ?? null, h ?? null));
 export const startAvatarPreview = (id, h) => startWithMode(id, (m, s) => m.start_avatar_preview(s, h ?? null));
 export const dispatchWorldCommand = (c) => worldModule?.dispatch_world_command(typeof c === 'string' ? c : JSON.stringify(c));
-export const shutdownFrontierWorld = () => { worldModule?.shutdown_world(); worldReady = false; persistentCanvas = null; };
+export const shutdownFrontierWorld = () => {
+  if (!mountPromise && worldModule) { worldModule.shutdown_world(); parkFrontierWorld(); }
+};

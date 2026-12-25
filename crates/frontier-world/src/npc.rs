@@ -120,6 +120,18 @@ pub fn step_npcs_fixed(
     }
 }
 
+pub fn apply_npc_transforms_system(
+    state: Res<crate::bridge::WorldStateResource>,
+    workforce: Res<NpcWorkforceState>,
+    npc_query: Query<(Entity, &NpcMarker, &AvatarRig)>,
+    mut transforms: Query<&mut Transform>,
+) {
+    if state.mode == crate::bridge::WorldAppMode::AvatarPreview {
+        return;
+    }
+    apply_npc_transforms(&workforce, &npc_query, &mut transforms);
+}
+
 pub fn apply_npc_transforms(
     workforce: &NpcWorkforceState,
     npc_query: &Query<(Entity, &NpcMarker, &AvatarRig)>,

@@ -14,18 +14,27 @@ pub struct DriveSession {
     pub seat_offset: f32,
     pub fov_deg: f32,
     pub state: DriveState,
+    pub prev_x: f64,
+    pub prev_z: f64,
+    pub prev_yaw: f32,
+    pub prev_progress: f64,
     pub samples: Vec<TelemetrySample>,
     pub tick: u64,
 }
 
 impl Default for DriveSession {
     fn default() -> Self {
+        let init = new_drive();
         Self {
             active: false,
             cockpit_mode: false,
             seat_offset: 0.0,
             fov_deg: 68.0,
-            state: new_drive(),
+            prev_x: init.x,
+            prev_z: init.z,
+            prev_yaw: init.yaw as f32,
+            prev_progress: 0.0,
+            state: init,
             samples: Vec::new(),
             tick: 0,
         }
@@ -33,15 +42,24 @@ impl Default for DriveSession {
 }
 
 impl DriveSession {
+    pub fn snapshot_prev(&mut self) {
+        self.prev_x = self.state.x;
+        self.prev_z = self.state.z;
+        self.prev_yaw = self.state.yaw as f32;
+        self.prev_progress = progress_01(&self.state);
+    }
+
     pub fn start(&mut self) {
         self.active = true;
         self.state = new_drive();
+        self.snapshot_prev();
         self.samples.clear();
         self.tick = 0;
     }
 
     pub fn reset(&mut self) {
         self.state = new_drive();
+        self.snapshot_prev();
         self.samples.clear();
         self.tick = 0;
     }
@@ -51,6 +69,7 @@ impl DriveSession {
     }
 
     pub fn step_once(&mut self, input: DriveInput) -> (DriveState, bool) {
+        self.snapshot_prev();
         let res = step_drive(&self.state, input, Some(FIXED_DT));
         self.state = res.state.clone();
         self.tick += 1;
