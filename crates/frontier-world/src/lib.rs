@@ -1,103 +1,92 @@
-use bevy::prelude::*;
-use bevy::window::{Window, WindowPlugin};
-use bevy_rapier3d::prelude::*;
-use wasm_bindgen::prelude::*;
+pub mod app;
+pub mod audio;
+pub mod avatar;
+pub mod bridge;
+pub mod car;
+pub mod circuit;
+pub mod drone;
+pub mod facilities;
+pub mod npc;
+pub mod player;
+pub mod raycast;
+pub mod terrain;
+pub mod textures;
 
-#[derive(Component)]
-struct VoxelBeacon;
+use bridge::{
+    InboundCommand, QualityTier, WorldAppMode, is_runtime_running, push_global_command,
+    set_runtime_running,
+};
+use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
 pub fn mount_world(canvas_id: &str) -> Result<(), JsValue> {
-    console_error_panic_hook::set_once();
-
     let selector = format!("#{canvas_id}");
+    start_campus_world(&selector, None, JsValue::UNDEFINED)
+}
 
-    App::new()
-        .insert_resource(ClearColor(Color::srgb(0.063, 0.067, 0.082)))
-        .add_plugins((
-            DefaultPlugins.set(WindowPlugin {
-                primary_window: Some(Window {
-                    title: frontier_data::SITE_IDENTITY.title.to_string(),
-                    canvas: Some(selector),
-                    fit_canvas_to_parent: true,
-                    prevent_default_event_handling: false,
-                    ..default()
-                }),
-                ..default()
-            }),
-            RapierPhysicsPlugin::<NoUserData>::default(),
-        ))
-        .add_systems(Startup, (setup_campus_spike, mark_world_ready))
-        .add_systems(Update, spin_voxel_beacon)
-        .run();
+#[wasm_bindgen]
+pub fn start_campus_world(
+    canvas_selector: &str,
+    initial_quality: Option<String>,
+    bridge_handle: JsValue,
+) -> Result<(), JsValue> {
+    console_error_panic_hook::set_once();
+    let quality = QualityTier::parse(initial_quality.as_deref());
 
+    #[cfg(target_arch = "wasm32")]
+    {
+        bridge::wasm_bridge::set_bridge_handle(bridge_handle);
+        bridge::wasm_bridge::attach_webgl_context_listeners(canvas_selector);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = bridge_handle;
+
+    if is_runtime_running() {
+        push_global_command(InboundCommand::SetQuality(quality));
+        push_global_command(InboundCommand::SwitchScene(WorldAppMode::Explore));
+        return Ok(());
+    }
+
+    set_runtime_running(true);
+    app::run_windowed_app(canvas_selector.to_string(), WorldAppMode::Explore, quality);
     Ok(())
 }
 
-fn setup_campus_spike(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-) {
-    // Ground floor collider & deepslate slab
-    commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(16.0, 0.4, 16.0))),
-        MeshMaterial3d(materials.add(StandardMaterial {
-            base_color: Color::srgb(0.10, 0.11, 0.13),
-            metallic: 0.2,
-            perceptual_roughness: 0.85,
-            ..default()
-        })),
-        Transform::from_xyz(0.0, -0.2, 0.0),
-        RigidBody::Fixed,
-        Collider::cuboid(8.0, 0.2, 8.0),
-    ));
+#[wasm_bindgen]
+pub fn start_avatar_preview(canvas_selector: &str, bridge_handle: JsValue) -> Result<(), JsValue> {
+    console_error_panic_hook::set_once();
 
-    // Chrome-red voxel beacon resting under Rapier gravity
-    commands.spawn((
-        VoxelBeacon,
-        Mesh3d(meshes.add(Cuboid::new(1.2, 1.2, 1.2))),
-        MeshMaterial3d(materials.add(StandardMaterial {
-            base_color: Color::srgb(0.84, 0.11, 0.21),
-            metallic: 0.45,
-            perceptual_roughness: 0.4,
-            ..default()
-        })),
-        Transform::from_xyz(0.0, 2.5, 0.0),
-        RigidBody::Dynamic,
-        Collider::cuboid(0.6, 0.6, 0.6),
-    ));
-
-    // Directional key light
-    commands.spawn((
-        DirectionalLight {
-            illuminance: 12_000.0,
-            shadow_maps_enabled: false,
-            ..default()
-        },
-        Transform::from_xyz(6.0, 10.0, 6.0).looking_at(Vec3::ZERO, Vec3::Y),
-    ));
-
-    let anchor: glam::Vec3 = frontier_core::spawn_anchor().into();
-    commands.spawn((
-        Camera3d::default(),
-        Transform::from_xyz(anchor.x + 4.5, anchor.y + 3.0, anchor.z - 2.0)
-            .looking_at(Vec3::new(0.0, 0.6, 0.0), Vec3::Y),
-    ));
-}
-
-fn spin_voxel_beacon(time: Res<Time>, mut query: Query<&mut Transform, With<VoxelBeacon>>) {
-    let dt = time.delta_secs();
-    for mut transform in &mut query {
-        transform.rotate_y(dt * 0.9);
-    }
-}
-
-fn mark_world_ready() {
-    if let Some(window) = web_sys::window()
-        && let Some(document) = window.document()
-        && let Ok(Some(el)) = document.query_selector("[data-testid=\"world-mount-status\"]")
+    #[cfg(target_arch = "wasm32")]
     {
-        let _ = el.set_attribute("data-world-ready", "true");
+        bridge::wasm_bridge::set_bridge_handle(bridge_handle);
+        bridge::wasm_bridge::attach_webgl_context_listeners(canvas_selector);
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = bridge_handle;
+
+    if is_runtime_running() {
+        push_global_command(InboundCommand::SwitchScene(WorldAppMode::AvatarPreview));
+        return Ok(());
+    }
+
+    set_runtime_running(true);
+    app::run_windowed_app(
+        canvas_selector.to_string(),
+        WorldAppMode::AvatarPreview,
+        QualityTier::Medium,
+    );
+    Ok(())
+}
+
+#[wasm_bindgen]
+pub fn dispatch_world_command(command_json: &str) -> Result<(), JsValue> {
+    let cmd: InboundCommand = serde_json::from_str(command_json)
+        .map_err(|err| JsValue::from_str(&format!("Invalid command JSON: {err}")))?;
+    push_global_command(cmd);
+    Ok(())
+}
+
+#[wasm_bindgen]
+pub fn shutdown_world() {
+    push_global_command(InboundCommand::Shutdown);
 }

@@ -1,18 +1,35 @@
 let persistentCanvas = null;
+let worldModule = null;
 let worldReady = false;
 let mountPromise = null;
 
-function syncReadyAndCanvas(canvasId) {
-  const target = document.getElementById(canvasId);
+function normId(raw) { return String(raw || '').replace(/^#/, ''); }
+function syncReadyAndCanvas(rawId) {
+  const id = normId(rawId);
+  const target = document.getElementById(id);
   if (!target || !persistentCanvas) return false;
   if (target !== persistentCanvas) {
-    persistentCanvas.id = canvasId;
-    persistentCanvas.className = target.className;
-    target.replaceWith(persistentCanvas);
+    persistentCanvas.id = id; persistentCanvas.className = target.className; target.replaceWith(persistentCanvas);
   }
-  const statusEl = document.querySelector('[data-testid="world-mount-status"]');
-  if (statusEl) statusEl.setAttribute('data-world-ready', 'true');
+  const el = document.querySelector('[data-testid="world-mount-status"]');
+  if (el) el.setAttribute('data-world-ready', 'true');
   return true;
+}
+
+async function ensureModule() {
+  if (worldModule) return worldModule;
+  const mod = await import('/world-engine/frontier_world.js');
+  const res = await fetch('/world-engine/frontier_world_bg.wasm');
+  if (!res.ok) throw new Error(`WASM fetch failed: HTTP ${res.status}`);
+  await mod.default(res);
+  return (worldModule = mod);
+}
+
+function runIgnoringControlFlow(fn) {
+  try { fn(); } catch (err) {
+    const msg = err && typeof err.message === 'string' ? err.message : String(err);
+    if (!msg.includes('Using exceptions for control flow')) throw err;
+  }
 }
 
 export function parkFrontierWorld() {
@@ -27,47 +44,34 @@ export function parkFrontierWorld() {
   }
   if (persistentCanvas.parentElement !== host) host.appendChild(persistentCanvas);
 }
-
 window.__frontierParkWorldCanvas = parkFrontierWorld;
-
-export async function mountFrontierWorld(canvasId) {
+async function startWithMode(rawId, startFn) {
+  const id = normId(rawId);
+  if (mountPromise) await mountPromise;
   if (worldReady && persistentCanvas) {
-    if (!syncReadyAndCanvas(canvasId)) throw new Error(`Canvas #${canvasId} not found`);
+    if (!syncReadyAndCanvas(id)) throw new Error(`Canvas #${id} not found`);
+    startFn(worldModule, `#${id}`);
     return;
   }
-  if (mountPromise) {
-    await mountPromise;
-    if (worldReady) syncReadyAndCanvas(canvasId);
-    return;
-  }
-
   mountPromise = (async () => {
     try {
-      const worldModule = await import('/world-engine/frontier_world.js');
-      const wasmResponse = await fetch('/world-engine/frontier_world_bg.wasm');
-      if (!wasmResponse.ok) throw new Error(`WASM fetch failed: HTTP ${wasmResponse.status}`);
-      await worldModule.default(wasmResponse);
-
-      const target = document.getElementById(canvasId);
-      if (!target) throw new Error(`Canvas #${canvasId} not found`);
+      const mod = await ensureModule();
+      const target = document.getElementById(id);
+      if (!target) throw new Error(`Canvas #${id} not found`);
       persistentCanvas = target;
-
-      try {
-        worldModule.mount_world(canvasId);
-      } catch (err) {
-        const msg = err && typeof err.message === 'string' ? err.message : String(err);
-        if (!msg.includes('Using exceptions for control flow')) throw err;
-      }
+      runIgnoringControlFlow(() => startFn(mod, `#${id}`));
       worldReady = true;
-      syncReadyAndCanvas(canvasId);
+      syncReadyAndCanvas(id);
     } catch (err) {
-      persistentCanvas = null;
-      worldReady = false;
+      persistentCanvas = null; worldReady = false;
       throw err;
-    } finally {
-      mountPromise = null;
-    }
+    } finally { mountPromise = null; }
   })();
-
   return mountPromise;
 }
+
+export const mountFrontierWorld = (id) => startWithMode(id, (m, s) => m.start_campus_world(s, null, null));
+export const startCampusWorld = (id, q, h) => startWithMode(id, (m, s) => m.start_campus_world(s, q ?? null, h ?? null));
+export const startAvatarPreview = (id, h) => startWithMode(id, (m, s) => m.start_avatar_preview(s, h ?? null));
+export const dispatchWorldCommand = (c) => worldModule?.dispatch_world_command(typeof c === 'string' ? c : JSON.stringify(c));
+export const shutdownFrontierWorld = () => { worldModule?.shutdown_world(); worldReady = false; persistentCanvas = null; };

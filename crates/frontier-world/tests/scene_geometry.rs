@@ -1,0 +1,292 @@
+use bevy::prelude::*;
+use bevy_rapier3d::prelude::*;
+use frontier_core::drive::{FIXED_DT, new_drive, reference_input, step_drive};
+use frontier_core::terrain::{COLLISION_BOXES, get_terrain_surface_y, sample_column};
+use frontier_data::FACILITIES;
+use frontier_world::app::{WorldFixedDt, build_headless_test_app};
+use frontier_world::audio::{AudioTargetState, generate_pink_noise_samples};
+use frontier_world::avatar::{create_avatar_pose, step_avatar_pose};
+use frontier_world::bridge::{InboundCommand, QualityTier, WorldStateResource};
+use frontier_world::car::{DriveSession, GhostTrack};
+use frontier_world::circuit::build_circuit_blocks;
+use frontier_world::drone::{TOUR_DURATION_SECONDS, TOUR_WAYPOINTS, sample_drone_tour};
+use frontier_world::facilities::{
+    CampusFacilityMarker, collider_segments_from_box, facility_collider_specs,
+};
+use frontier_world::npc::NpcWorkforceState;
+use frontier_world::raycast::raycast_terrain_block;
+use frontier_world::terrain::build_terrain_chunks;
+use frontier_world::textures::{
+    REQUIRED_TEXTURE_KEYS, generate_eafc_card_rgba, generate_eafc_led_rgba, generate_sign_rgba,
+    generate_texture_rgba,
+};
+
+#[test]
+fn terrain_chunks_match_sample_column_and_cull_enclosed_stone() {
+    let chunks = build_terrain_chunks();
+    assert!(
+        !chunks.is_empty(),
+        "expected non-empty 16x16 terrain chunks"
+    );
+
+    // Verify all 7 facility approach coordinates sit on valid sampled heights
+    // and have matching visible blocks inside the built chunks.
+    for facility in FACILITIES.iter() {
+        let ax = facility.approach_position[0].round() as i32;
+        let az = facility.approach_position[2].round() as i32;
+        let col = sample_column(ax, az);
+        let surface_y =
+            get_terrain_surface_y(facility.approach_position[0], facility.approach_position[2]);
+        assert!(
+            (col.surface_y - surface_y).abs() < 1e-6,
+            "facility {} height mismatch",
+            facility.id
+        );
+        let found = chunks.iter().any(|c| {
+            c.grass
+                .iter()
+                .any(|b| b.x == ax && b.z == az && b.y == col.height)
+                || c.path.iter().any(|b| b.0 == ax && b.2 == az)
+        });
+        assert!(
+            found,
+            "facility {} approach ({ax}, {az}) missing from terrain chunks",
+            facility.id
+        );
+    }
+
+    // Confirm exposure culling actually removes enclosed stone blocks
+    let stone_count: usize = chunks.iter().map(|c| c.stone.len()).sum();
+    let grass_count: usize = chunks.iter().map(|c| c.grass.len()).sum();
+    assert!(
+        grass_count > 1000,
+        "expected substantial campus grass surface"
+    );
+    assert!(
+        stone_count < grass_count * 2,
+        "exposure culling ineffective: stone={stone_count}, grass={grass_count}"
+    );
+}
+
+#[test]
+fn circuit_blocks_cover_oval_track_and_curbs() {
+    let circuit = build_circuit_blocks();
+    assert!(circuit.road.len() > 500, "expected road tarmac blocks");
+    assert!(circuit.curb_red.len() > 100, "expected red curbs");
+    assert!(circuit.curb_white.len() > 100, "expected white curbs");
+    assert_eq!(circuit.gantries.len(), 4, "expected 4 sector gantries");
+}
+
+#[test]
+fn rapier_colliders_match_all_seven_facilities_and_doorway_cutouts() {
+    let specs = facility_collider_specs();
+    assert!(
+        specs.len() >= COLLISION_BOXES.len(),
+        "expected every canonical CollisionBox to map to >= 1 collider"
+    );
+
+    // Every facility pad must have all of its collision boxes represented
+    for facility in FACILITIES.iter() {
+        for cbox in &facility.collision {
+            let cx = (cbox.min_x + cbox.max_x) * 0.5;
+            let cz = (cbox.min_z + cbox.max_z) * 0.5;
+            let found = specs.iter().any(|s| {
+                (f64::from(s.center.x) - cx).abs() < 1e-3
+                    && (f64::from(s.center.z) - cz).abs() < 1e-3
+            });
+            assert!(found, "missing collider for facility {}", facility.id);
+        }
+    }
+
+    // Doorway cutout on the extra pit-lane wall must split into 2 segments leaving z in [6, 11] open
+    let pit_wall = COLLISION_BOXES
+        .iter()
+        .find(|b| b.doorways.is_some())
+        .expect("expected pit-lane wall with doorway");
+    let segments = collider_segments_from_box(pit_wall);
+    assert_eq!(
+        segments.len(),
+        2,
+        "doorway cutout should split pit wall into 2 solid segments"
+    );
+    let mid_gap_covered = segments.iter().any(|s| {
+        let min_z = s.center.z - s.half_extents.z;
+        let max_z = s.center.z + s.half_extents.z;
+        8.5 > min_z && 8.5 < max_z
+    });
+    assert!(!mid_gap_covered, "doorway center z=8.5 must remain open");
+}
+
+#[test]
+fn drone_tour_spline_visits_all_seven_waypoints_in_42s() {
+    assert_eq!(TOUR_WAYPOINTS.len(), 7);
+    assert!((TOUR_DURATION_SECONDS - 42.0).abs() < 1e-5);
+
+    // Verify closed-loop start & end align with waypoint 0
+    let start = sample_drone_tour(0.0);
+    let end = sample_drone_tour(TOUR_DURATION_SECONDS);
+    let wp0 = Vec3::from_array(TOUR_WAYPOINTS[0].pos);
+    assert!((start.pos - wp0).length() < 0.05);
+    assert!((end.pos - wp0).length() < 0.05);
+
+    // Each of the 7 waypoints sits at elapsed = i * (42 / 7)
+    for (i, wp) in TOUR_WAYPOINTS.iter().enumerate() {
+        let t = (i as f32 / TOUR_WAYPOINTS.len() as f32) * TOUR_DURATION_SECONDS;
+        let sample = sample_drone_tour(t);
+        let expected_pos = Vec3::from_array(wp.pos);
+        let expected_look = Vec3::from_array(wp.look_at);
+        assert!(
+            (sample.pos - expected_pos).length() < 0.25,
+            "waypoint {i} pos drifted: {:?} vs {:?}",
+            sample.pos,
+            expected_pos
+        );
+        assert!(
+            (sample.look_at - expected_look).length() < 0.25,
+            "waypoint {i} look_at drifted: {:?} vs {:?}",
+            sample.look_at,
+            expected_look
+        );
+    }
+}
+
+#[test]
+fn procedural_textures_cover_chrome_era_and_billboards() {
+    for key in REQUIRED_TEXTURE_KEYS {
+        let tex = generate_texture_rgba(key);
+        assert_eq!(tex.width, 16, "{key} width");
+        assert_eq!(tex.height, 16, "{key} height");
+        assert_eq!(tex.rgba.len(), 16 * 16 * 4, "{key} rgba len");
+    }
+
+    let sign = generate_sign_rgba("RACE ENGINEERING", "CHROME ERA");
+    assert_eq!((sign.width, sign.height), (512, 128));
+    assert_eq!(sign.rgba.len(), 512 * 128 * 4);
+
+    let led = generate_eafc_led_rgba();
+    assert_eq!((led.width, led.height), (512, 64));
+    assert_eq!(led.rgba.len(), 512 * 64 * 4);
+
+    let card = generate_eafc_card_rgba();
+    assert_eq!((card.width, card.height), (256, 384));
+    assert_eq!(card.rgba.len(), 256 * 384 * 4);
+}
+
+#[test]
+fn audio_targets_and_pink_noise_match_spec() {
+    let noise = generate_pink_noise_samples(48_000, 2.0);
+    assert_eq!(noise.len(), 96_000);
+    assert!(noise.iter().all(|s| s.is_finite() && s.abs() < 1.5));
+
+    let mut audio = AudioTargetState::new(true);
+    audio.update_driving(1.0, 1.0);
+    assert_eq!(
+        audio.effective_engine_gain(),
+        0.0,
+        "muted audio must emit zero gain"
+    );
+
+    audio.set_muted(false);
+    audio.update_driving(1.0, 1.0);
+    assert!(
+        (audio.effective_engine_gain() - 0.36).abs() < 1e-6,
+        "full throttle unmuted engine gain must hit 0.36, got {}",
+        audio.effective_engine_gain()
+    );
+}
+
+#[test]
+fn headless_ecs_app_builds_facilities_rapier_and_completes_f1_lap() {
+    let mut app = build_headless_test_app(QualityTier::High);
+    app.update();
+
+    // Verify all 7 facility marker entities exist at canonical coordinates
+    let world = app.world_mut();
+    let mut q = world.query::<(&CampusFacilityMarker, &Transform)>();
+    let facilities: Vec<_> = q
+        .iter(world)
+        .map(|(m, t)| (m.id.clone(), t.translation))
+        .collect();
+    assert_eq!(facilities.len(), 7, "expected 7 facility entities");
+    for fac in FACILITIES.iter() {
+        let found = facilities
+            .iter()
+            .find(|(id, _)| id == &fac.id)
+            .expect("facility");
+        let expected = Vec3::new(
+            fac.coordinates[0] as f32,
+            fac.coordinates[1] as f32,
+            fac.coordinates[2] as f32,
+        );
+        assert!(
+            (found.1 - expected).length() < 1e-4,
+            "facility {} position mismatch",
+            fac.id
+        );
+    }
+
+    // Verify Rapier static colliders exist
+    let mut cq = world.query::<(&RigidBody, &Collider)>();
+    let collider_count = cq.iter(world).count();
+    assert!(
+        collider_count >= COLLISION_BOXES.len(),
+        "expected >= {} Rapier colliders, got {collider_count}",
+        COLLISION_BOXES.len()
+    );
+
+    // Verify fixed timestep is 60 Hz (1/60s)
+    let fixed_dt = world.resource::<WorldFixedDt>().0;
+    assert!((fixed_dt - FIXED_DT).abs() < 1e-9);
+
+    // Verify NPC workforce initialized (6 campus NPCs)
+    let npcs = world.resource::<NpcWorkforceState>();
+    assert_eq!(npcs.instances.len(), 6, "expected 6 campus NPCs");
+
+    // Verify ghost track matches completed reference lap
+    let ghost = world.resource::<GhostTrack>();
+    assert!(ghost.record.state.completed);
+    assert!(!ghost.record.samples.is_empty());
+
+    // Verify F1 fixed-step completion parity via frontier_core::drive
+    let mut sim = new_drive();
+    for _ in 0..(60 * 120) {
+        if sim.completed {
+            break;
+        }
+        sim = step_drive(&sim, reference_input(&sim), Some(FIXED_DT)).state;
+    }
+    assert!(sim.completed, "reference lap must complete within 120s");
+    assert_eq!(sim.collisions, 0, "reference lap should be clean");
+
+    // Verify perspective toggle does not alter player XYZ
+    let before = {
+        let s = world.resource::<WorldStateResource>();
+        Vec3::new(s.player_x as f32, s.player_y as f32, s.player_z as f32)
+    };
+    world
+        .resource_mut::<WorldStateResource>()
+        .pending_commands
+        .push(InboundCommand::TogglePerspective);
+    app.update();
+    let after = {
+        let s = app.world().resource::<WorldStateResource>();
+        Vec3::new(s.player_x as f32, s.player_y as f32, s.player_z as f32)
+    };
+    assert!(
+        (before - after).length() < 1e-5,
+        "perspective toggle moved XYZ"
+    );
+
+    // Verify raycast hits ground voxel from above
+    let hit = raycast_terrain_block(Vec3::new(-12.0, 5.0, 4.0), Vec3::NEG_Y, 12.0);
+    assert_eq!(hit, Some(IVec3::new(-12, 0, 4)));
+
+    // Verify avatar motion solver responds smoothly
+    let mut pose = create_avatar_pose();
+    step_avatar_pose(&mut pose, 0.05, 4.8, true, 0.0, false, false);
+    assert!(pose.left_leg.abs() > 0.0);
+
+    // Verify DriveSession resource exists and starts cleanly
+    let drive = app.world().resource::<DriveSession>();
+    assert!(!drive.active);
+}
