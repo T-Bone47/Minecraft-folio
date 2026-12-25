@@ -216,9 +216,31 @@ input.cli-prompt-input:focus-visible {
 .chrome-interaction-prompt {
   position: fixed;
   left: 50%;
-  bottom: 138px;
+  bottom: 176px;
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
+}
+
+.visitor-hud {
+  top: 168px !important;
+}
+
+.cockpit-hud {
+  top: 32px !important;
+}
+
+@media (max-width: 640px) {
+  .visitor-hud {
+    top: 158px !important;
+  }
+  .cockpit-hud {
+    top: 36px !important;
+  }
+  .frontier-world-audio {
+    top: 158px !important;
+    right: 12px !important;
+    bottom: auto !important;
+  }
 }
 
 .chrome-interaction-prompt > button {

@@ -1,4 +1,5 @@
 pub mod about;
+pub mod avatar;
 pub mod chaos;
 pub mod contact;
 pub mod dossier;
@@ -26,6 +27,7 @@ pub mod telemetry;
 pub mod visit;
 pub mod work;
 pub mod work_detail;
+pub mod world;
 
 use frontier_data::{EvidenceLevel, Metric, ProjectDomain, ProjectStatus};
 

@@ -1,11 +1,8 @@
 use crate::components::cli_modal::TerminalWindow;
 use crate::components::footer::PortfolioFooter;
 use crate::components::nav::PortfolioNav;
-use crate::components::voxel_ui::{
-    VoxelBadge, VoxelBadgeTone, VoxelButton, VoxelButtonVariant, VoxelDataScreen, VoxelLampTone,
-    VoxelPanel, VoxelPanelMaterial,
-};
 use crate::pages::about::AboutPage;
+use crate::pages::avatar::AvatarPage;
 use crate::pages::chaos::ChaosPage;
 use crate::pages::contact::ContactPage;
 use crate::pages::dossier::DossierPage;
@@ -41,7 +38,8 @@ use crate::pages::telemetry::TelemetryPage;
 use crate::pages::visit::VisitPage;
 use crate::pages::work::WorkPage;
 use crate::pages::work_detail::WorkDetailPage;
-use frontier_data::{SITE_COUNTS, SITE_IDENTITY};
+use crate::pages::world::WorldPage;
+use frontier_data::SITE_IDENTITY;
 use leptos::prelude::*;
 use leptos_router::components::{Route, Routes};
 use leptos_router::hooks::use_navigate;
@@ -409,20 +407,6 @@ pub fn resolve_route_meta(pathname: &str) -> RouteMeta {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
-mod world_bridge_js {
-    use wasm_bindgen::prelude::*;
-
-    #[wasm_bindgen(
-        inline_js = "export async function loadAndMountWorld(canvasId) { const mod = await import('/static-bridge/world-loader.js'); return await mod.mountFrontierWorld(canvasId); } export function parkWorldCanvas() { if (typeof window.__frontierParkWorldCanvas === 'function') { window.__frontierParkWorldCanvas(); } }"
-    )]
-    extern "C" {
-        #[wasm_bindgen(catch)]
-        pub async fn loadAndMountWorld(canvas_id: &str) -> Result<JsValue, JsValue>;
-        pub fn parkWorldCanvas();
-    }
-}
-
 #[component]
 pub fn CliPage() -> impl IntoView {
     let navigate = use_navigate();
@@ -452,120 +436,12 @@ pub fn CliPage() -> impl IntoView {
 }
 
 #[component]
-pub fn WorldPage() -> impl IntoView {
-    let (status_text, set_status_text) = signal(String::from("INITIALIZING BEVY WEBGL2 WORLD..."));
-
-    #[cfg(target_arch = "wasm32")]
-    {
-        Effect::new(move |_| {
-            wasm_bindgen_futures::spawn_local(async move {
-                match world_bridge_js::loadAndMountWorld("frontier-world-canvas").await {
-                    Ok(_) => {
-                        let _ = set_status_text
-                            .try_set(String::from("3D WORLD ACTIVE (WEBGL2 + RAPIER3D)"));
-                    }
-                    Err(err) => {
-                        let _ = set_status_text.try_set(format!("WORLD MOUNT ERROR: {err:?}"));
-                    }
-                }
-            });
-        });
-
-        on_cleanup(move || {
-            world_bridge_js::parkWorldCanvas();
-        });
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    let _ = &set_status_text;
-
-    view! {
-        <div class="min-h-screen flex flex-col">
-            <PortfolioNav />
-            <main id="main-content" class="chrome-shell" data-testid="frontier-world-shell">
-                <header class="chrome-toolbar">
-                    <a href="/" class="chrome-btn-secondary">"BACK TO CONSOLE"</a>
-                    <h1 class="font-pixel text-xs sm:text-sm text-white mc-text-shadow">
-                        "3D ENGINEERING WORLD"
-                    </h1>
-                    <div
-                        data-testid="world-mount-status"
-                        data-world-ready="false"
-                        class="chrome-status"
-                    >
-                        {move || status_text.get()}
-                    </div>
-                </header>
-                <section class="world-stage">
-                    <canvas
-                        id="frontier-world-canvas"
-                        width="960"
-                        height="540"
-                        class="world-canvas"
-                    ></canvas>
-                </section>
-            </main>
-        </div>
-    }
-}
-
-#[component]
-fn ScaffoldRoutePage(route_key: &'static str) -> impl IntoView {
-    let meta = resolve_route_meta(route_key);
-    let stats_line = format!(
-        "{} systems · {} facilities · route {}",
-        SITE_COUNTS.systems, SITE_COUNTS.facilities, route_key
-    );
-
-    view! {
-        <div class="min-h-screen flex flex-col">
-            <PortfolioNav />
-            <main id="main-content" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-6">
-                <VoxelPanel
-                    material=VoxelPanelMaterial::Standard
-                    title=meta.kicker
-                    title_lamp=VoxelLampTone::Cyan
-                >
-                    <div class="space-y-4">
-                        <VoxelBadge tone=VoxelBadgeTone::Gold>
-                            {format!("SCAFFOLD // {}", meta.task_owner)}
-                        </VoxelBadge>
-                        <h1 class="font-pixel text-lg sm:text-2xl text-white mc-text-shadow leading-snug">
-                            {meta.title}
-                        </h1>
-                        <p class="font-mono text-sm text-zinc-300 leading-relaxed">
-                            {meta.summary}
-                        </p>
-                        <VoxelDataScreen>
-                            <div class="text-cyan-300">{SITE_IDENTITY.title}</div>
-                            <div class="text-zinc-400">{stats_line}</div>
-                        </VoxelDataScreen>
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <VoxelButton variant=VoxelButtonVariant::Stone href="/">
-                                "HOME CONSOLE"
-                            </VoxelButton>
-                            <VoxelButton variant=VoxelButtonVariant::Cyan href="/work">
-                                "SYSTEMS INDEX"
-                            </VoxelButton>
-                            <VoxelButton variant=VoxelButtonVariant::Gold href="/world">
-                                "3D WORLD"
-                            </VoxelButton>
-                        </div>
-                    </div>
-                </VoxelPanel>
-            </main>
-            <PortfolioFooter />
-        </div>
-    }
-}
-
-#[component]
 pub fn FrontierRoutes() -> impl IntoView {
     view! {
         <Routes fallback=|| view! { <NotFoundPage /> }>
             <Route path=path!("/") view=HomePage />
             <Route path=path!("/about") view=AboutPage />
-            <Route path=path!("/avatar") view=|| view! { <ScaffoldRoutePage route_key="/avatar" /> } />
+            <Route path=path!("/avatar") view=AvatarPage />
             <Route path=path!("/chaos") view=ChaosPage />
             <Route path=path!("/cli") view=CliPage />
             <Route path=path!("/contact") view=ContactPage />
