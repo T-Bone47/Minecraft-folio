@@ -4345,6 +4345,7 @@ dependencies = [
  "frontier-core",
  "frontier-data",
  "http",
+ "http-body",
  "http-body-util",
  "reqwest",
  "serde_json",

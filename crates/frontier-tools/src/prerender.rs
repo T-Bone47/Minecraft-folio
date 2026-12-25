@@ -194,17 +194,26 @@ pub fn write_resume_texts(out_dir: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(written)
 }
 
+pub fn prerender_output_path(out_dir: &Path, route_path: &str) -> PathBuf {
+    match route_path {
+        "/" | "" => out_dir.join("index.html"),
+        // Rewritten routes live under /_prerender so static filesystem paths
+        // never shadow query-based or SPA rewrites on Vercel.
+        "/recruiter" => out_dir.join("_prerender/recruiter.html"),
+        "/dossier" => out_dir.join("_prerender/dossier-motorsport.html"),
+        "/world" => out_dir.join("_prerender/world.html"),
+        other => out_dir
+            .join(other.trim_start_matches('/'))
+            .join("index.html"),
+    }
+}
+
 pub fn write_prerendered_shells(out_dir: &Path) -> Result<Vec<PathBuf>, String> {
     std::fs::create_dir_all(out_dir)
         .map_err(|e| format!("Failed to create prerender directory: {e}"))?;
     let mut written = Vec::new();
     for route in prerender_routes() {
-        let rel = route.path.trim_start_matches('/');
-        let file_path = if rel.is_empty() {
-            out_dir.join("index.html")
-        } else {
-            out_dir.join(rel).join("index.html")
-        };
+        let file_path = prerender_output_path(out_dir, &route.path);
         write_file_creating_parents(&file_path, &render_static_shell(&route))?;
         written.push(file_path);
     }

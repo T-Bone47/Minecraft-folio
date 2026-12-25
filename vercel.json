@@ -45,6 +45,8 @@
       "has": [{ "type": "query", "key": "track", "value": "architect" }],
       "destination": "/_prerender/dossier-architect.html"
     },
+    { "source": "/recruiter", "destination": "/_prerender/recruiter.html" },
+    { "source": "/dossier", "destination": "/_prerender/dossier-motorsport.html" },
     { "source": "/world", "destination": "/index.html" }
   ],
   "headers": [
@@ -97,7 +99,14 @@
       ]
     },
     {
-      "source": "/resume/:variant",
+      "source": "/resume/ai-ml.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/resume/software-engineering.txt",
       "headers": [
         { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
         { "key": "Cache-Control", "value": "public, max-age=3600" }

@@ -410,3 +410,76 @@ fn resume_text_variants_generate_content_and_unknown_variant_is_none() {
 
     assert!(get_role_resume("unknown").is_none());
 }
+
+#[test]
+fn escapes_html_xss_in_resend_payload_and_enforces_message_length_ceiling() {
+    let mut limiter = ContactRateLimiter::new();
+    let config = ContactPostConfig {
+        resend_api_key: Some("re_xss_test_key"),
+        from_email: None,
+        to_email: None,
+        received_at: "2026-12-25T05:00:00.000Z",
+        now_ms: 1_000,
+    };
+
+    let xss_payload = json!({
+        "name": "Priya <script>alert(1)</script> & \"quotes\"",
+        "email": "priya.raman@example.com",
+        "organisation": "Lab & <img src=x onerror=alert(1)> \"Org\"",
+        "message": "<script>alert(1)</script> & \"quotes\" message long enough to pass validation.",
+        "website": ""
+    });
+    let dispatch = match prepare_contact_post(
+        "POST",
+        &default_headers(),
+        &serde_json::to_vec(&xss_payload).unwrap(),
+        &config,
+        &mut limiter,
+    ) {
+        ContactPostAction::SendEmail(dispatch) => dispatch,
+        ContactPostAction::Respond(resp) => panic!("expected SendEmail, got {resp:?}"),
+    };
+    let html = dispatch.payload["html"].as_str().unwrap();
+    assert!(!html.contains("<script>"));
+    assert!(!html.contains("<img src=x"));
+    assert!(!html.contains("\"quotes\""));
+    assert!(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;"));
+    assert!(html.contains("&amp;"));
+    assert!(html.contains("&quot;quotes&quot;"));
+    assert!(html.contains("&lt;img src=x onerror=alert(1)&gt;"));
+
+    let max_ok = json!({
+        "name": "Priya Raman",
+        "email": "priya.raman@example.com",
+        "organisation": "Example Motorsport",
+        "message": "a".repeat(4000),
+        "website": ""
+    });
+    let ok_action = prepare_contact_post(
+        "POST",
+        &default_headers(),
+        &serde_json::to_vec(&max_ok).unwrap(),
+        &config,
+        &mut limiter,
+    );
+    assert!(matches!(ok_action, ContactPostAction::SendEmail(_)));
+
+    let too_long = json!({
+        "name": "Priya Raman",
+        "email": "priya.raman@example.com",
+        "organisation": "Example Motorsport",
+        "message": "a".repeat(4001),
+        "website": ""
+    });
+    let (status, cache_control, body) = expect_respond(prepare_contact_post(
+        "POST",
+        &default_headers(),
+        &serde_json::to_vec(&too_long).unwrap(),
+        &config,
+        &mut limiter,
+    ));
+    assert_eq!(status, 400);
+    assert_eq!(cache_control, NO_STORE_CACHE_CONTROL);
+    assert_eq!(body["code"], "invalid");
+    assert!(body["errors"]["message"].is_string());
+}

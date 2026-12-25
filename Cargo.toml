@@ -21,6 +21,7 @@ vercel_runtime = "2.4.1"
 [dev-dependencies]
 bytes = "1"
 frontier-data = { path = "crates/frontier-data" }
+http-body = "1"
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync"] }
 
 [workspace]
@@ -61,6 +62,12 @@ bevy_rapier3d = { version = "0.37.0", default-features = false, features = [
     "dim3",
     "to-bevy-mesh",
 ] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
 
 [profile.release]
 opt-level = "z"

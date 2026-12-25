@@ -279,15 +279,14 @@ pub fn resend_success_response(id: Option<&str>) -> ContactHttpResponse {
     )
 }
 
-pub fn prepare_contact_post(
+pub fn preflight_contact_post(
     method: &str,
     headers: &ContactPostHeaders<'_>,
-    raw_body: &[u8],
-    config: &ContactPostConfig<'_>,
+    now_ms: i64,
     limiter: &mut ContactRateLimiter,
-) -> ContactPostAction {
+) -> Result<String, ContactHttpResponse> {
     if !method.eq_ignore_ascii_case("POST") {
-        return ContactPostAction::Respond(no_store_response(
+        return Err(no_store_response(
             405,
             json!({
                 "code": "method_not_allowed",
@@ -297,7 +296,7 @@ pub fn prepare_contact_post(
     }
 
     if !is_same_origin(headers.origin, headers.host, headers.forwarded_host) {
-        return ContactPostAction::Respond(no_store_response(
+        return Err(no_store_response(
             403,
             json!({
                 "code": "forbidden",
@@ -307,9 +306,9 @@ pub fn prepare_contact_post(
     }
 
     let client_key = extract_client_ip(headers.x_forwarded_for, headers.x_real_ip);
-    let limit = limiter.check(&client_key, config.now_ms);
+    let limit = limiter.check(&client_key, now_ms);
     if !limit.allowed {
-        return ContactPostAction::Respond(no_store_response(
+        return Err(no_store_response(
             429,
             json!({
                 "code": "rate_limited",
@@ -319,6 +318,10 @@ pub fn prepare_contact_post(
         ));
     }
 
+    Ok(client_key)
+}
+
+pub fn finalize_contact_post(raw_body: &[u8], config: &ContactPostConfig<'_>) -> ContactPostAction {
     let Ok(payload) = serde_json::from_slice::<Value>(raw_body) else {
         return ContactPostAction::Respond(no_store_response(
             400,
@@ -386,4 +389,17 @@ pub fn prepare_contact_post(
         }),
         submission,
     })
+}
+
+pub fn prepare_contact_post(
+    method: &str,
+    headers: &ContactPostHeaders<'_>,
+    raw_body: &[u8],
+    config: &ContactPostConfig<'_>,
+    limiter: &mut ContactRateLimiter,
+) -> ContactPostAction {
+    if let Err(resp) = preflight_contact_post(method, headers, config.now_ms, limiter) {
+        return ContactPostAction::Respond(resp);
+    }
+    finalize_contact_post(raw_body, config)
 }

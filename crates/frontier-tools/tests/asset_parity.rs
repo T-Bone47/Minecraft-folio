@@ -261,6 +261,21 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
         resume_swe
     );
 
+    assert!(
+        !out_dir.join("recruiter/index.html").exists(),
+        "recruiter/index.html must not shadow /recruiter?role=* rewrites"
+    );
+    assert!(
+        !out_dir.join("dossier/index.html").exists(),
+        "dossier/index.html must not shadow /dossier?track=* rewrites"
+    );
+    assert!(
+        !out_dir.join("world/index.html").exists(),
+        "world/index.html must not shadow /world -> /index.html SPA rewrite"
+    );
+    assert!(out_dir.join("_prerender/recruiter.html").exists());
+    assert!(out_dir.join("_prerender/world.html").exists());
+
     let rec_ai = std::fs::read_to_string(out_dir.join("_prerender/recruiter-ai-ml.html")).unwrap();
     let rec_swe =
         std::fs::read_to_string(out_dir.join("_prerender/recruiter-software-engineering.html"))

@@ -1,10 +1,10 @@
 use frontier_core::contact_rate_limit::{
     ContactHttpResponse, ContactPostAction, ContactPostConfig, ContactPostHeaders,
-    ContactRateLimiter, NO_STORE_CACHE_CONTROL, prepare_contact_post, resend_failure_response,
-    resend_success_response,
+    ContactRateLimiter, NO_STORE_CACHE_CONTROL, finalize_contact_post, preflight_contact_post,
+    resend_failure_response, resend_success_response,
 };
 use http::{Request as HttpRequest, StatusCode};
-use http_body_util::{BodyExt, Limited};
+use http_body_util::{BodyExt, LengthLimitError, Limited};
 use serde_json::{Value, json};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -95,6 +95,31 @@ fn build_http_response(resp: &ContactHttpResponse) -> Result<Response<ResponseBo
     Ok(response)
 }
 
+fn forbidden_response() -> ContactHttpResponse {
+    ContactHttpResponse {
+        status: 403,
+        cache_control: NO_STORE_CACHE_CONTROL,
+        body: json!({
+            "code": "forbidden",
+            "message": "Cross-origin submissions are not accepted.",
+        }),
+    }
+}
+
+fn extract_origin_header<B>(req: &HttpRequest<B>) -> Result<Option<String>, ContactHttpResponse> {
+    let mut values = req.headers().get_all("origin").iter();
+    let Some(first) = values.next() else {
+        return Ok(None);
+    };
+    if values.next().is_some() {
+        return Err(forbidden_response());
+    }
+    first
+        .to_str()
+        .map(|origin| Some(origin.to_string()))
+        .map_err(|_| forbidden_response())
+}
+
 async fn read_bounded_body<B>(body: B, max_bytes: usize) -> Result<Vec<u8>, ContactHttpResponse>
 where
     B: http_body_util::BodyExt,
@@ -102,12 +127,20 @@ where
 {
     match Limited::new(body, max_bytes).collect().await {
         Ok(collected) => Ok(collected.to_bytes().to_vec()),
-        Err(_) => Err(ContactHttpResponse {
+        Err(err) if err.downcast_ref::<LengthLimitError>().is_some() => Err(ContactHttpResponse {
             status: 413,
             cache_control: NO_STORE_CACHE_CONTROL,
             body: json!({
                 "code": "payload_too_large",
-                "message": "Submission body is too large or could not be read.",
+                "message": "Submission body is too large.",
+            }),
+        }),
+        Err(_) => Err(ContactHttpResponse {
+            status: 400,
+            cache_control: NO_STORE_CACHE_CONTROL,
+            body: json!({
+                "code": "invalid",
+                "errors": { "form": "Could not read request body." },
             }),
         }),
     }
@@ -123,16 +156,18 @@ where
     B::Error: Into<Error>,
 {
     let method = req.method().as_str().to_string();
-    let origin = header_str(&req, "origin").map(str::to_string);
+    let origin = if method.eq_ignore_ascii_case("POST") {
+        match extract_origin_header(&req) {
+            Ok(origin) => origin,
+            Err(err_resp) => return build_http_response(&err_resp),
+        }
+    } else {
+        None
+    };
     let host = header_str(&req, "host").map(str::to_string);
     let forwarded_host = header_str(&req, "x-forwarded-host").map(str::to_string);
     let x_forwarded_for = header_str(&req, "x-forwarded-for").map(str::to_string);
     let x_real_ip = header_str(&req, "x-real-ip").map(str::to_string);
-
-    let raw_body = match read_bounded_body(req.into_body(), MAX_REQUEST_BODY_BYTES).await {
-        Ok(bytes) => bytes,
-        Err(err_resp) => return build_http_response(&err_resp),
-    };
 
     let headers = ContactPostHeaders {
         origin: origin.as_deref(),
@@ -141,6 +176,22 @@ where
         x_forwarded_for: x_forwarded_for.as_deref(),
         x_real_ip: x_real_ip.as_deref(),
     };
+
+    let preflight = {
+        let mut guard = limiter
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        preflight_contact_post(&method, &headers, config.now_ms, &mut guard)
+    };
+    if let Err(err_resp) = preflight {
+        return build_http_response(&err_resp);
+    }
+
+    let raw_body = match read_bounded_body(req.into_body(), MAX_REQUEST_BODY_BYTES).await {
+        Ok(bytes) => bytes,
+        Err(err_resp) => return build_http_response(&err_resp),
+    };
+
     let post_config = ContactPostConfig {
         resend_api_key: config.resend_api_key.as_deref(),
         from_email: config.from_email.as_deref(),
@@ -149,12 +200,7 @@ where
         now_ms: config.now_ms,
     };
 
-    let action = {
-        let mut guard = limiter
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        prepare_contact_post(&method, &headers, &raw_body, &post_config, &mut guard)
-    };
+    let action = finalize_contact_post(&raw_body, &post_config);
 
     let final_resp = match action {
         ContactPostAction::Respond(resp) => resp,
@@ -341,6 +387,102 @@ mod tests {
         assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
         assert_eq!(cache, "no-store");
         assert_eq!(body["code"], "rate_limited");
+    }
+
+    #[tokio::test]
+    async fn handler_rejects_malformed_or_duplicate_origin_and_preflights_before_body_limit() {
+        let limiter = Mutex::new(ContactRateLimiter::new());
+        let cfg = base_config(None, None);
+        let oversized = vec![b'a'; MAX_REQUEST_BODY_BYTES + 1];
+
+        let mut req_bad_utf8 = build_request("POST", valid_body(), &[]);
+        req_bad_utf8.headers_mut().insert(
+            "origin",
+            http::HeaderValue::from_bytes(b"https://\xff.example").unwrap(),
+        );
+        let (status, cache, body) =
+            read_response_json(handle_request(req_bad_utf8, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "forbidden");
+
+        let mut req_dup = build_request("POST", valid_body(), &[]);
+        req_dup.headers_mut().append(
+            "origin",
+            http::HeaderValue::from_static("https://asish-engineering-world.vercel.app"),
+        );
+        req_dup.headers_mut().append(
+            "origin",
+            http::HeaderValue::from_static("https://evil.example"),
+        );
+        let (status, cache, body) =
+            read_response_json(handle_request(req_dup, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "forbidden");
+
+        // Oversized bodies must not mask 405, 403, or 429 preflight rejections.
+        let req_get_huge = build_request("GET", oversized.clone(), &[]);
+        let (status, _, _) =
+            read_response_json(handle_request(req_get_huge, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+
+        let req_cross_huge = build_request(
+            "POST",
+            oversized.clone(),
+            &[("origin", "https://evil.example")],
+        );
+        let (status, _, _) = read_response_json(
+            handle_request(req_cross_huge, &cfg, &limiter)
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        for _ in 0..3 {
+            let req = build_request("POST", valid_body(), &[("x-forwarded-for", "7.7.7.7")]);
+            let (status, _, _) =
+                read_response_json(handle_request(req, &cfg, &limiter).await.unwrap()).await;
+            assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        }
+        let req_rl_huge = build_request("POST", oversized, &[("x-forwarded-for", "7.7.7.7")]);
+        let (status, _, body) =
+            read_response_json(handle_request(req_rl_huge, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(body["code"], "rate_limited");
+    }
+
+    struct FailingBody;
+
+    impl http_body::Body for FailingBody {
+        type Data = bytes::Bytes;
+        type Error = std::io::Error;
+
+        fn poll_frame(
+            self: std::pin::Pin<&mut Self>,
+            _cx: &mut std::task::Context<'_>,
+        ) -> std::task::Poll<Option<Result<http_body::Frame<Self::Data>, Self::Error>>> {
+            std::task::Poll::Ready(Some(Err(std::io::Error::other("simulated stream reset"))))
+        }
+    }
+
+    #[tokio::test]
+    async fn handler_maps_non_length_stream_errors_to_400() {
+        let limiter = Mutex::new(ContactRateLimiter::new());
+        let cfg = base_config(None, None);
+        let req = HttpRequest::builder()
+            .method("POST")
+            .uri("https://asish-engineering-world.vercel.app/api/contact")
+            .header("host", "asish-engineering-world.vercel.app")
+            .header("x-forwarded-for", "4.4.4.4")
+            .body(FailingBody)
+            .unwrap();
+        let (status, cache, body) =
+            read_response_json(handle_request(req, &cfg, &limiter).await.unwrap()).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(cache, "no-store");
+        assert_eq!(body["code"], "invalid");
     }
 
     async fn spawn_mock_resend(
