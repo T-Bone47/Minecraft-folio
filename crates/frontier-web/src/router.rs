@@ -6,16 +6,38 @@ use crate::components::voxel_ui::{
     VoxelPanel, VoxelPanelMaterial,
 };
 use crate::pages::about::AboutPage;
+use crate::pages::chaos::ChaosPage;
 use crate::pages::contact::ContactPage;
 use crate::pages::dossier::DossierPage;
+use crate::pages::engineering::{
+    EngineeringHistoryPage, EngineeringLabPage, EngineeringPage, EngineeringXRayPage,
+};
 use crate::pages::experience::ExperiencePage;
 use crate::pages::experience_detail::ExperienceDetailPage;
 use crate::pages::experience_evidence::ExperienceEvidencePage;
+use crate::pages::forge::ForgePage;
+use crate::pages::garage::GaragePage;
+use crate::pages::handoff::{
+    HandoffDecisionsPage, HandoffFeedbackPage, HandoffHubPage, HandoffOwnershipPage,
+    HandoffProjectPage, HandoffReviewsPage, HandoffTasksPage, HandoffWalkthroughsPage,
+};
 pub use crate::pages::home::{HomePage, HomePageBody};
+use crate::pages::multiverse::{MultiverseEngineeringPage, MultiversePage, MultiverseProjectPage};
 pub use crate::pages::not_found::NotFoundPage;
+use crate::pages::observatory::ObservatoryPage;
 use crate::pages::profile::ProfilePage;
+use crate::pages::proofcast::{ProofCastPage, ProofCastRolePage};
 use crate::pages::recruiter::RecruiterPage;
+use crate::pages::roleforge::RoleForgePage;
+use crate::pages::roleforge_subpages::{
+    DefenseArenaPage, DefenseTrackPage, RoleForgeMissionPage, RoleForgePassportPage,
+    RoleForgeReviewPage, RoleForgeRolePage,
+};
+use crate::pages::silicon::SiliconPage;
+use crate::pages::sourcecore::{SourceCoreCapsulePage, SourceCorePage};
+use crate::pages::strategy::StrategyPage;
 use crate::pages::summary::SummaryPage;
+use crate::pages::telemetry::TelemetryPage;
 use crate::pages::visit::VisitPage;
 use crate::pages::work::WorkPage;
 use crate::pages::work_detail::WorkDetailPage;
@@ -544,50 +566,50 @@ pub fn FrontierRoutes() -> impl IntoView {
             <Route path=path!("/") view=HomePage />
             <Route path=path!("/about") view=AboutPage />
             <Route path=path!("/avatar") view=|| view! { <ScaffoldRoutePage route_key="/avatar" /> } />
-            <Route path=path!("/chaos") view=|| view! { <ScaffoldRoutePage route_key="/chaos" /> } />
+            <Route path=path!("/chaos") view=ChaosPage />
             <Route path=path!("/cli") view=CliPage />
             <Route path=path!("/contact") view=ContactPage />
             <Route path=path!("/dossier") view=DossierPage />
-            <Route path=path!("/engineering") view=|| view! { <ScaffoldRoutePage route_key="/engineering" /> } />
-            <Route path=path!("/engineering/history") view=|| view! { <ScaffoldRoutePage route_key="/engineering/history" /> } />
-            <Route path=path!("/engineering/lab") view=|| view! { <ScaffoldRoutePage route_key="/engineering/lab" /> } />
-            <Route path=path!("/engineering/xray") view=|| view! { <ScaffoldRoutePage route_key="/engineering/xray" /> } />
+            <Route path=path!("/engineering") view=EngineeringPage />
+            <Route path=path!("/engineering/history") view=EngineeringHistoryPage />
+            <Route path=path!("/engineering/lab") view=EngineeringLabPage />
+            <Route path=path!("/engineering/xray") view=EngineeringXRayPage />
             <Route path=path!("/experience") view=ExperiencePage />
             <Route path=path!("/experience/:slug/evidence") view=ExperienceEvidencePage />
             <Route path=path!("/experience/:slug") view=ExperienceDetailPage />
-            <Route path=path!("/forge") view=|| view! { <ScaffoldRoutePage route_key="/forge" /> } />
-            <Route path=path!("/garage") view=|| view! { <ScaffoldRoutePage route_key="/garage" /> } />
-            <Route path=path!("/handoff") view=|| view! { <ScaffoldRoutePage route_key="/handoff" /> } />
-            <Route path=path!("/handoff/decisions") view=|| view! { <ScaffoldRoutePage route_key="/handoff/decisions" /> } />
-            <Route path=path!("/handoff/feedback") view=|| view! { <ScaffoldRoutePage route_key="/handoff/feedback" /> } />
-            <Route path=path!("/handoff/ownership") view=|| view! { <ScaffoldRoutePage route_key="/handoff/ownership" /> } />
-            <Route path=path!("/handoff/reviews") view=|| view! { <ScaffoldRoutePage route_key="/handoff/reviews" /> } />
-            <Route path=path!("/handoff/tasks") view=|| view! { <ScaffoldRoutePage route_key="/handoff/tasks" /> } />
-            <Route path=path!("/handoff/walkthroughs") view=|| view! { <ScaffoldRoutePage route_key="/handoff/walkthroughs" /> } />
-            <Route path=path!("/handoff/:project") view=|| view! { <ScaffoldRoutePage route_key="/handoff/:project" /> } />
-            <Route path=path!("/multiverse") view=|| view! { <ScaffoldRoutePage route_key="/multiverse" /> } />
-            <Route path=path!("/multiverse/:slug/engineering") view=|| view! { <ScaffoldRoutePage route_key="/multiverse/:slug/engineering" /> } />
-            <Route path=path!("/multiverse/:slug") view=|| view! { <ScaffoldRoutePage route_key="/multiverse/:slug" /> } />
-            <Route path=path!("/observatory") view=|| view! { <ScaffoldRoutePage route_key="/observatory" /> } />
+            <Route path=path!("/forge") view=ForgePage />
+            <Route path=path!("/garage") view=GaragePage />
+            <Route path=path!("/handoff") view=HandoffHubPage />
+            <Route path=path!("/handoff/decisions") view=HandoffDecisionsPage />
+            <Route path=path!("/handoff/feedback") view=HandoffFeedbackPage />
+            <Route path=path!("/handoff/ownership") view=HandoffOwnershipPage />
+            <Route path=path!("/handoff/reviews") view=HandoffReviewsPage />
+            <Route path=path!("/handoff/tasks") view=HandoffTasksPage />
+            <Route path=path!("/handoff/walkthroughs") view=HandoffWalkthroughsPage />
+            <Route path=path!("/handoff/:project") view=HandoffProjectPage />
+            <Route path=path!("/multiverse") view=MultiversePage />
+            <Route path=path!("/multiverse/:slug/engineering") view=MultiverseEngineeringPage />
+            <Route path=path!("/multiverse/:slug") view=MultiverseProjectPage />
+            <Route path=path!("/observatory") view=ObservatoryPage />
             <Route path=path!("/profile") view=ProfilePage />
             <Route path=path!("/projects") view=WorkPage />
             <Route path=path!("/projects/:slug") view=WorkDetailPage />
-            <Route path=path!("/proofcast") view=|| view! { <ScaffoldRoutePage route_key="/proofcast" /> } />
-            <Route path=path!("/proofcast/:role") view=|| view! { <ScaffoldRoutePage route_key="/proofcast/:role" /> } />
+            <Route path=path!("/proofcast") view=ProofCastPage />
+            <Route path=path!("/proofcast/:role") view=ProofCastRolePage />
             <Route path=path!("/recruiter") view=RecruiterPage />
-            <Route path=path!("/roleforge") view=|| view! { <ScaffoldRoutePage route_key="/roleforge" /> } />
-            <Route path=path!("/roleforge/defense") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/defense" /> } />
-            <Route path=path!("/roleforge/defense/:track") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/defense/:track" /> } />
-            <Route path=path!("/roleforge/mission/:id") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/mission/:id" /> } />
-            <Route path=path!("/roleforge/passport") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/passport" /> } />
-            <Route path=path!("/roleforge/review") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/review" /> } />
-            <Route path=path!("/roleforge/role/:slug") view=|| view! { <ScaffoldRoutePage route_key="/roleforge/role/:slug" /> } />
-            <Route path=path!("/silicon") view=|| view! { <ScaffoldRoutePage route_key="/silicon" /> } />
-            <Route path=path!("/sourcecore") view=|| view! { <ScaffoldRoutePage route_key="/sourcecore" /> } />
-            <Route path=path!("/sourcecore/:capsule") view=|| view! { <ScaffoldRoutePage route_key="/sourcecore/:capsule" /> } />
-            <Route path=path!("/strategy") view=|| view! { <ScaffoldRoutePage route_key="/strategy" /> } />
+            <Route path=path!("/roleforge") view=RoleForgePage />
+            <Route path=path!("/roleforge/defense") view=DefenseArenaPage />
+            <Route path=path!("/roleforge/defense/:track") view=DefenseTrackPage />
+            <Route path=path!("/roleforge/mission/:id") view=RoleForgeMissionPage />
+            <Route path=path!("/roleforge/passport") view=RoleForgePassportPage />
+            <Route path=path!("/roleforge/review") view=RoleForgeReviewPage />
+            <Route path=path!("/roleforge/role/:slug") view=RoleForgeRolePage />
+            <Route path=path!("/silicon") view=SiliconPage />
+            <Route path=path!("/sourcecore") view=SourceCorePage />
+            <Route path=path!("/sourcecore/:capsule") view=SourceCoreCapsulePage />
+            <Route path=path!("/strategy") view=StrategyPage />
             <Route path=path!("/summary") view=SummaryPage />
-            <Route path=path!("/telemetry") view=|| view! { <ScaffoldRoutePage route_key="/telemetry" /> } />
+            <Route path=path!("/telemetry") view=TelemetryPage />
             <Route path=path!("/visit") view=VisitPage />
             <Route path=path!("/work") view=WorkPage />
             <Route path=path!("/work/:slug") view=WorkDetailPage />

@@ -24,6 +24,8 @@ serde.workspace = true
 serde_json = "1.0.157"
 console_error_panic_hook.workspace = true
 web-sys = { workspace = true, features = [
+    "Blob",
+    "BlobPropertyBag",
     "CanvasRenderingContext2d",
     "Clipboard",
     "Document",
@@ -42,6 +44,7 @@ web-sys = { workspace = true, features = [
     "KeyboardEvent",
     "Location",
     "MediaQueryList",
+    "MessageEvent",
     "Navigator",
     "Node",
     "NodeList",
@@ -55,7 +58,10 @@ web-sys = { workspace = true, features = [
     "ScrollBehavior",
     "ScrollIntoViewOptions",
     "Storage",
+    "Url",
     "Window",
+    "Worker",
+    "WorkerOptions",
 ] }
 
 [dev-dependencies]
