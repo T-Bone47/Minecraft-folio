@@ -157,7 +157,7 @@ pub fn RoleForgePage() -> impl IntoView {
                             </div>
                             <div class="p-2 bg-[#0b0d12] border border-[#2d333d] text-[10px] text-zinc-400">
                                 <span class="text-cyan-300 font-bold">"Sanitized text: "</span>
-                                <span>{move || sanitized_preview.get()}</span>
+                                <span data-testid="roleforge-sanitized-preview">{move || sanitized_preview.get()}</span>
                             </div>
 
                             <div class="space-y-2 border-t border-[#2d333d] pt-3">

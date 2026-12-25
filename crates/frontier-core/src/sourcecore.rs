@@ -496,6 +496,10 @@ pub fn source_capsules() -> &'static [SourceCapsuleManifest] {
     &CAPSULES_CACHE
 }
 
+pub fn adapter_digest() -> &'static str {
+    &PACKAGED_SOURCES_CACHE.adapter_digest
+}
+
 pub fn candidate_reactors() -> &'static [CandidateReactor] {
     &CANDIDATE_REACTORS_CACHE
 }

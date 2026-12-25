@@ -1,11 +1,19 @@
+use frontier_core::defense::{
+    get_default_parameters, get_defense_track, run_counterfactual_comparison,
+};
 use frontier_core::forge::{
     ForgeEdge, MAX_BLUEPRINT_JSON_BYTES, preset_blueprints, serialize_blueprint,
 };
 use frontier_core::handoff::{OWNERSHIP_RECORDS, get_handoff_registry_health};
-use frontier_core::sourcecore::{EventIdentity, get_capsule};
+use frontier_core::sourcecore::{
+    EventIdentity, adapter_digest, build_proof_report, get_capsule, sha256_hex,
+};
 use frontier_web::app::App;
 use frontier_web::pages::forge::parse_and_validate_blueprint_json;
 use frontier_web::pages::roleforge::compile_jd_preview;
+use frontier_web::pages::roleforge_subpages::{
+    defense_option_value_key, parse_defense_select_value,
+};
 use frontier_web::pages::sourcecore::preflight_worker_request;
 use leptos::prelude::{Owner, RenderHtml, provide_context, view};
 use leptos_router::location::RequestUrl;
@@ -390,4 +398,185 @@ fn sourcecore_routes_and_preflight_enforce_allowlist_and_sha256_before_worker_di
 
     let bad_route = render_route("/sourcecore/unknown-capsule");
     assert!(bad_route.contains("SYSTEM NOT FOUND"));
+}
+
+fn extract_js_string_literal(haystack: &str, marker: &str) -> String {
+    let start = haystack
+        .find(marker)
+        .unwrap_or_else(|| panic!("missing marker {marker}"))
+        + marker.len();
+    let rest = &haystack[start..];
+    assert!(
+        rest.starts_with('"'),
+        "expected JSON-quoted string literal after {marker}"
+    );
+    let mut escaped = false;
+    let mut end_idx = None;
+    for (idx, ch) in rest.char_indices().skip(1) {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match ch {
+            '\\' => escaped = true,
+            '"' => {
+                end_idx = Some(idx + 1);
+                break;
+            }
+            _ => {}
+        }
+    }
+    let end = end_idx.unwrap_or_else(|| panic!("unterminated string literal after {marker}"));
+    serde_json::from_str::<String>(&rest[..end])
+        .unwrap_or_else(|e| panic!("invalid JSON string literal after {marker}: {e}"))
+}
+
+#[test]
+fn sourcecore_worker_js_embedded_bytes_match_packaged_sources_sha256() {
+    let worker_js = std::fs::read_to_string("../../static-bridge/sourcecore-python.worker.js")
+        .expect("read worker js");
+    assert!(
+        worker_js.contains("crypto.subtle.digest"),
+        "worker must hash packaged bytes at runtime via WebCrypto"
+    );
+    let pkg_raw = std::fs::read_to_string("../frontier-core/data/sourcecore_packaged_sources.json")
+        .expect("read packaged sources json");
+    let pkg: serde_json::Value = serde_json::from_str(&pkg_raw).expect("parse packaged json");
+
+    let expected_adapter = adapter_digest();
+    assert_eq!(
+        pkg.get("adapterDigest").and_then(|v| v.as_str()),
+        Some(expected_adapter)
+    );
+    let worker_adapter_const =
+        extract_js_string_literal(&worker_js, "const EXPECTED_ADAPTER_DIGEST = ");
+    assert_eq!(worker_adapter_const, expected_adapter);
+    let worker_adapter_src = extract_js_string_literal(&worker_js, "const ADAPTER_SOURCE = ");
+    assert_eq!(sha256_hex(&worker_adapter_src), expected_adapter);
+
+    let sources = pkg
+        .get("sources")
+        .and_then(|v| v.as_array())
+        .expect("packaged sources array");
+    for entry in sources {
+        let cid = entry
+            .get("capsuleId")
+            .and_then(|v| v.as_str())
+            .expect("capsuleId");
+        let digest = entry
+            .get("digest")
+            .and_then(|v| v.as_str())
+            .expect("digest");
+        let section_marker = format!("\"{cid}\":");
+        let sec_start = worker_js
+            .find(&section_marker)
+            .unwrap_or_else(|| panic!("worker missing capsule {cid}"));
+        let section = &worker_js[sec_start..];
+        let worker_digest = extract_js_string_literal(section, "digest: ");
+        let worker_source = extract_js_string_literal(section, "source: ");
+        assert_eq!(worker_digest, digest, "{cid}: worker digest field mismatch");
+        assert_eq!(
+            sha256_hex(&worker_source),
+            digest,
+            "{cid}: worker embedded source bytes SHA-256 mismatch"
+        );
+    }
+}
+
+#[test]
+fn sourcecore_custom_params_mark_reference_false_and_report_not_verified() {
+    let rm = get_capsule("racemind-undercut").expect("racemind capsule");
+    let mut exact = BTreeMap::new();
+    exact.insert("gap_to_rival_s".to_string(), json!(2.4));
+    exact.insert("fresh_tyre_advantage_s_per_lap".to_string(), json!(0.6));
+    exact.insert("assumed_laps_until_rival_pits".to_string(), json!(5));
+    let exact_payload =
+        preflight_worker_request(rm, "rm-baseline", &exact, None).expect("exact ok");
+    assert!(exact_payload.is_reference_input);
+
+    let mut custom = exact.clone();
+    custom.insert("gap_to_rival_s".to_string(), json!(3.1));
+    let custom_payload =
+        preflight_worker_request(rm, "rm-baseline", &custom, None).expect("custom ok");
+    assert!(!custom_payload.is_reference_input);
+
+    let rep = build_proof_report(
+        "racemind-undercut",
+        "rm-baseline",
+        &json!({ "is_viable": false, "projected_gain_s": 3.0, "margin_s": -0.1 }),
+        None,
+    )
+    .expect("proof report");
+    assert_eq!(rep.comparison.status, "NOT_VERIFIED");
+}
+
+#[test]
+fn defense_numeric_select_options_preserve_json_numbers_and_affect_simulation() {
+    let track = get_defense_track("motorsport-lap-delta").expect("motorsport defense track");
+    let param = track
+        .parameters
+        .iter()
+        .find(|p| p.id == "samplingResolutionMeters")
+        .expect("samplingResolutionMeters param");
+    let opts = param
+        .extra
+        .get("options")
+        .and_then(|v| v.as_array())
+        .expect("options array");
+    let keys: Vec<String> = opts
+        .iter()
+        .map(|o| defense_option_value_key(o.get("value").expect("option value")))
+        .collect();
+    assert_eq!(keys, vec!["2", "5", "10", "25", "50"]);
+
+    let v2 = parse_defense_select_value(opts, "2");
+    let v50 = parse_defense_select_value(opts, "50");
+    assert!(v2.is_number() && v2.as_f64() == Some(2.0));
+    assert!(v50.is_number() && v50.as_f64() == Some(50.0));
+
+    let base = get_default_parameters("motorsport-lap-delta");
+    let mut cf2 = base.clone();
+    cf2.as_object_mut()
+        .expect("object")
+        .insert("samplingResolutionMeters".to_string(), v2);
+    let mut cf50 = base.clone();
+    cf50.as_object_mut()
+        .expect("object")
+        .insert("samplingResolutionMeters".to_string(), v50);
+    let r2 = run_counterfactual_comparison("motorsport-lap-delta", &base, &cf2, None);
+    let r50 = run_counterfactual_comparison("motorsport-lap-delta", &base, &cf50, None);
+    assert_ne!(
+        r2.metric_deltas, r50.metric_deltas,
+        "2m vs 50m resolution must produce distinct counterfactual deltas"
+    );
+}
+
+#[test]
+fn proofcast_multiverse_and_mission_routes_avoid_silent_fallbacks_and_wrong_links() {
+    let bad_proofcast = render_route("/proofcast/nonexistent-role");
+    assert!(
+        bad_proofcast.contains("SYSTEM NOT FOUND"),
+        "/proofcast/nonexistent-role must render NotFoundPage"
+    );
+    let bad_mission = render_route("/roleforge/mission/nonexistent-mission");
+    assert!(
+        bad_mission.contains("SYSTEM NOT FOUND"),
+        "/roleforge/mission/nonexistent-mission must render NotFoundPage"
+    );
+
+    let live_f1 = render_route("/multiverse/live-f1");
+    assert!(
+        !live_f1.contains("href=\"/handoff/racemind\""),
+        "/multiverse/live-f1 must not mislink to /handoff/racemind"
+    );
+    let vyapar = render_route("/multiverse/vyaparpulse");
+    assert!(
+        !vyapar.contains("href=\"/handoff/ea-fc\""),
+        "/multiverse/vyaparpulse must not mislink to /handoff/ea-fc"
+    );
+    let racemind = render_route("/multiverse/racemind");
+    assert!(
+        racemind.contains("href=\"/handoff/racemind\""),
+        "/multiverse/racemind should link to its real handover pack"
+    );
 }

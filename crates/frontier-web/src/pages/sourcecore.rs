@@ -5,13 +5,13 @@ use crate::components::voxel_ui::{
     VoxelBadge, VoxelBadgeTone, VoxelLampTone, VoxelPanel, VoxelPanelMaterial,
 };
 use crate::pages::not_found::NotFoundPage;
-#[cfg(target_arch = "wasm32")]
-use frontier_core::sourcecore::build_proof_report;
 use frontier_core::sourcecore::{
     CandidateReactor, CapsuleId, EventIdentity, ProofReport, SourceCapsuleManifest,
     candidate_reactors, coerce_parameters, get_candidate, get_capsule, source_capsules,
     source_permalink, validate_events, verify_capsule_integrity,
 };
+#[cfg(target_arch = "wasm32")]
+use frontier_core::sourcecore::{adapter_digest, build_proof_report};
 #[cfg(target_arch = "wasm32")]
 use frontier_data::sourcecore_data::reference_vectors;
 use frontier_data::sourcecore_data::sourcecore_fixtures;
@@ -28,6 +28,55 @@ pub struct PreflightWorkerPayload {
     pub fixture_id: String,
     pub params: BTreeMap<String, f64>,
     pub events: Vec<EventIdentity>,
+    /// True only when params & events match the approved fixture defaults verbatim.
+    /// Custom user-edited runs must NOT be compared against an unmodified reference vector.
+    pub is_reference_input: bool,
+    pub expected_digest: String,
+}
+
+/// Returns true iff `params` and `events` match the approved fixture defaults verbatim.
+pub fn params_match_fixture_defaults(
+    capsule_id: &str,
+    fixture_id: &str,
+    params: &BTreeMap<String, f64>,
+    events: &[EventIdentity],
+) -> bool {
+    let fixtures = sourcecore_fixtures();
+    if capsule_id == "livef1-dedup" {
+        let Some(f) = fixtures.livef1_dedup.iter().find(|f| f.id == fixture_id) else {
+            return false;
+        };
+        let cap_ok = params
+            .get("capacity")
+            .is_some_and(|v| (*v - f.params.capacity as f64).abs() <= 1e-9);
+        let evs_ok = events.len() == f.events.len()
+            && events.iter().zip(f.events.iter()).all(|(a, b)| {
+                a.session_id == b.session_id
+                    && a.event_type == b.event_type
+                    && a.identity == b.identity
+            });
+        cap_ok && evs_ok
+    } else if capsule_id == "racemind-undercut" {
+        let Some(f) = fixtures
+            .racemind_undercut
+            .iter()
+            .find(|f| f.id == fixture_id)
+        else {
+            return false;
+        };
+        let gap_ok = params
+            .get("gap_to_rival_s")
+            .is_some_and(|v| (*v - f.params.gap_to_rival_s).abs() <= 1e-9);
+        let adv_ok = params
+            .get("fresh_tyre_advantage_s_per_lap")
+            .is_some_and(|v| (*v - f.params.fresh_tyre_advantage_s_per_lap).abs() <= 1e-9);
+        let laps_ok = params
+            .get("assumed_laps_until_rival_pits")
+            .is_some_and(|v| (*v - f.params.assumed_laps_until_rival_pits as f64).abs() <= 1e-9);
+        gap_ok && adv_ok && laps_ok && events.is_empty()
+    } else {
+        false
+    }
 }
 
 /// Strictly validates a SourceCore capsule request BEFORE instantiating any Web Worker.
@@ -70,11 +119,22 @@ pub fn preflight_worker_request(
         events.unwrap_or(&[]).to_vec()
     };
 
+    let is_reference_input =
+        params_match_fixture_defaults(&capsule.id, fixture_id, &coerced, &validated_events);
+    let expected_digest = capsule
+        .source_paths
+        .first()
+        .and_then(|p| capsule.source_digests.get(p))
+        .cloned()
+        .unwrap_or_default();
+
     Ok(PreflightWorkerPayload {
         capsule_id: capsule.id.clone(),
         fixture_id: fixture_id.to_string(),
         params: coerced,
         events: validated_events,
+        is_reference_input,
+        expected_digest,
     })
 }
 
@@ -195,6 +255,8 @@ impl Drop for ActiveSourceCoreWorker {
 #[cfg(target_arch = "wasm32")]
 fn spawn_sourcecore_worker(
     payload: &PreflightWorkerPayload,
+    generation: u64,
+    worker_generation: RwSignal<u64>,
     phase: RwSignal<String>,
     detail: RwSignal<String>,
     running: RwSignal<bool>,
@@ -221,8 +283,12 @@ fn spawn_sourcecore_worker(
 
     let cap_id = payload.capsule_id.clone();
     let fix_id = payload.fixture_id.clone();
-    let on_msg =
-        Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |ev: web_sys::MessageEvent| {
+    let is_ref_input = payload.is_reference_input;
+    let on_msg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(
+        move |ev: web_sys::MessageEvent| {
+            if worker_generation.try_get_untracked() != Some(generation) {
+                return;
+            }
             let Ok(json_str) = js_sys::JSON::stringify(&ev.data()) else {
                 return;
             };
@@ -245,14 +311,21 @@ fn spawn_sourcecore_worker(
                     let status = msg.get("status").and_then(Value::as_str).unwrap_or("ERROR");
                     if status == "SUCCESS" {
                         let output = msg.get("output").cloned().unwrap_or(Value::Null);
-                        let ref_vec = reference_vectors().index.get(&fix_id);
-                        let expected = ref_vec.map(|v| &v.output);
+                        let expected = if is_ref_input {
+                            reference_vectors().index.get(&fix_id).map(|v| &v.output)
+                        } else {
+                            None
+                        };
                         match build_proof_report(&cap_id, &fix_id, &output, expected) {
                             Ok(rep) => {
                                 let conf = rep.comparison.status.clone();
                                 let _ = proof_report.try_set(Some(rep));
-                                let _ =
-                                    detail.try_set(format!("Worker finished · conformance {conf}"));
+                                let msg_text = if is_ref_input {
+                                    format!("Worker finished · conformance {conf}")
+                                } else {
+                                    "Worker finished · custom parameters (NOT_VERIFIED against fixture reference)".to_string()
+                                };
+                                let _ = detail.try_set(msg_text);
                                 let _ = phase.try_set(String::from("ready"));
                             }
                             Err(e) => {
@@ -288,9 +361,13 @@ fn spawn_sourcecore_worker(
                 }
                 _ => {}
             }
-        });
+        },
+    );
 
     let on_err = Closure::<dyn FnMut(web_sys::Event)>::new(move |_ev: web_sys::Event| {
+        if worker_generation.try_get_untracked() != Some(generation) {
+            return;
+        }
         let _ = error_msg.try_set(Some(
             "Worker runtime crashed or blocked by browser policy.".to_string(),
         ));
@@ -315,20 +392,28 @@ fn spawn_sourcecore_worker(
     let req_val = serde_json::json!({
         "type": "run",
         "protocol": 1,
-        "requestId": format!("req-{}", payload.fixture_id),
+        "requestId": format!("req-{}-{generation}", payload.fixture_id),
         "capsuleId": payload.capsule_id,
+        "expectedDigest": payload.expected_digest,
+        "expectedAdapterDigest": adapter_digest(),
         "params": payload.params,
         "events": events_json,
     });
-    if let Ok(req_str) = serde_json::to_string(&req_val)
-        && let Ok(js_obj) = js_sys::JSON::parse(&req_str)
-        && worker.post_message(&js_obj).is_err()
-    {
+    let posted = serde_json::to_string(&req_val)
+        .ok()
+        .and_then(|s| js_sys::JSON::parse(&s).ok())
+        .is_some_and(|js_obj| worker.post_message(&js_obj).is_ok());
+
+    if !posted {
+        worker.set_onmessage(None);
+        worker.set_onerror(None);
+        worker.terminate();
         let _ = error_msg.try_set(Some(
             "Failed to post message to SourceCore worker.".to_string(),
         ));
         let _ = phase.try_set(String::from("error"));
         let _ = running.try_set(false);
+        return;
     }
 
     worker_slot.set_value(Some(ActiveSourceCoreWorker {
@@ -424,6 +509,7 @@ fn SourceCoreVault(initial_capsule_id: String) -> impl IntoView {
     let running = RwSignal::new(false);
     let error_msg = RwSignal::new(None::<String>);
     let proof_report = RwSignal::new(None::<ProofReport>);
+    let worker_generation = RwSignal::new(0_u64);
 
     #[cfg(target_arch = "wasm32")]
     let worker_slot: StoredValue<Option<ActiveSourceCoreWorker>, LocalStorage> =
@@ -436,6 +522,23 @@ fn SourceCoreVault(initial_capsule_id: String) -> impl IntoView {
             });
         });
     }
+
+    let reset_worker = move || {
+        let _ = worker_generation.try_update(|g| *g = g.wrapping_add(1));
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = worker_slot.try_update_value(|slot| {
+                let _ = slot.take();
+            });
+        }
+        let _ = running.try_set(false);
+        let _ = phase.try_set(String::from("idle"));
+        let _ = detail.try_set(String::from(
+            "No Python downloaded yet. Pyodide 0.28.3 loads only on verified Execute.",
+        ));
+        let _ = error_msg.try_set(None);
+        let _ = proof_report.try_set(None);
+    };
 
     let capsules = source_capsules();
     let candidates = candidate_reactors();
@@ -477,13 +580,12 @@ fn SourceCoreVault(initial_capsule_id: String) -> impl IntoView {
                                         type="button"
                                         data-testid=format!("sourcecore-select-{}", c.id)
                                         on:click=move |_| {
+                                            reset_worker();
                                             let (f, p, evs) = fixture_defaults(&cid);
                                             let _ = selected_id.try_set(cid.clone());
                                             let _ = fixture_id.try_set(f);
                                             let _ = params_map.try_set(p);
                                             let _ = events_list.try_set(evs);
-                                            let _ = error_msg.try_set(None);
-                                            let _ = proof_report.try_set(None);
                                         }
                                         class=move || if selected_id.get() == cid_cmp {
                                             "text-left p-3 border-2 border-emerald-400 bg-[#0d2418] min-w-0"
@@ -547,14 +649,13 @@ fn SourceCoreVault(initial_capsule_id: String) -> impl IntoView {
                                             class="w-full bg-[#0b0d12] border border-[#3f4756] p-1.5 text-zinc-100"
                                             prop:value=move || fixture_id.get()
                                             on:change=move |ev| {
+                                                reset_worker();
                                                 let fid = event_target_value(&ev);
                                                 let _ = fixture_id.try_set(fid.clone());
                                                 if let Some(opt) = opts_lookup.iter().find(|o| o.id == fid) {
                                                     let _ = params_map.try_set(opt.params.clone());
                                                     let _ = events_list.try_set(opt.events.clone());
                                                 }
-                                                let _ = error_msg.try_set(None);
-                                                let _ = proof_report.try_set(None);
                                             }
                                         >
                                             {opts.into_iter().map(|opt| view! {
@@ -619,6 +720,8 @@ fn SourceCoreVault(initial_capsule_id: String) -> impl IntoView {
                                                     let _ = phase.try_set(String::from("refused"));
                                                 }
                                                 Ok(payload) => {
+                                                    let next_gen = worker_generation.get_untracked().wrapping_add(1);
+                                                    let _ = worker_generation.try_set(next_gen);
                                                     let _ = error_msg.try_set(None);
                                                     let _ = proof_report.try_set(None);
                                                     let _ = running.try_set(true);
@@ -627,6 +730,8 @@ fn SourceCoreVault(initial_capsule_id: String) -> impl IntoView {
                                                     #[cfg(target_arch = "wasm32")]
                                                     spawn_sourcecore_worker(
                                                         &payload,
+                                                        next_gen,
+                                                        worker_generation,
                                                         phase,
                                                         detail,
                                                         running,

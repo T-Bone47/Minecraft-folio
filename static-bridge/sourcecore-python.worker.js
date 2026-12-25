@@ -46,8 +46,41 @@ def __sourcecore_exec(capsule_id, module_source, module_name, module_path, adapt
     return adapter_ns["dispatch"](capsule_id, module, params_json, events_json)
 `;
 
+const EXPECTED_ADAPTER_DIGEST = "1c60030232fbd560d64c41dcadfbbc2ec4b50deeae53dcef0ddf37b5e1e7d2d0";
+
 let runtime = null;
 let runtimePromise = null;
+
+async function sha256Hex(text) {
+  if (!globalThis.crypto || !globalThis.crypto.subtle) {
+    throw new Error("WebCrypto SHA-256 unavailable; refusing unverified SourceCore execution.");
+  }
+  const bytes = new TextEncoder().encode(text);
+  const buf = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function verifyPackagedIntegrity(req, packaged) {
+  const actualSource = await sha256Hex(packaged.source);
+  if (actualSource !== packaged.digest) {
+    throw new Error("Packaged Python source SHA-256 mismatch inside worker.");
+  }
+  if (typeof req.expectedDigest === "string" && req.expectedDigest !== actualSource) {
+    throw new Error("Worker source SHA-256 does not match manifest expectedDigest.");
+  }
+  const actualAdapter = await sha256Hex(ADAPTER_SOURCE);
+  if (actualAdapter !== EXPECTED_ADAPTER_DIGEST) {
+    throw new Error("Packaged adapter SHA-256 mismatch inside worker.");
+  }
+  if (
+    typeof req.expectedAdapterDigest === "string" &&
+    req.expectedAdapterDigest !== actualAdapter
+  ) {
+    throw new Error("Worker adapter SHA-256 does not match manifest expectedAdapterDigest.");
+  }
+}
 
 function post(message) {
   globalThis.postMessage(message);
@@ -86,7 +119,7 @@ async function loadRuntime() {
   return instance;
 }
 
-function handleRun(req) {
+async function handleRun(req) {
   const startedAt = performance.now();
   if (req.protocol !== PROTOCOL_VERSION) {
     post({ type: "error", requestId: req.requestId, kind: "protocol", message: "Worker protocol mismatch." });
@@ -107,6 +140,19 @@ function handleRun(req) {
     post({ type: "error", requestId: req.requestId, kind: "input", message: "Execution payload exceeds size cap." });
     return;
   }
+  try {
+    await verifyPackagedIntegrity(req, packaged);
+  } catch (error) {
+    post({ type: "error", requestId: req.requestId, kind: "integrity", message: serializeError(error) });
+    return;
+  }
+  if (!runtimePromise) {
+    runtimePromise = loadRuntime().catch((err) => {
+      runtimePromise = null;
+      throw err;
+    });
+  }
+  await runtimePromise;
   if (!runtime) {
     post({ type: "error", requestId: req.requestId, kind: "runtime", message: "Pyodide runtime not initialized." });
     return;
@@ -154,20 +200,12 @@ globalThis.addEventListener("message", (event) => {
   if (req.type === "cancel") return;
   if (req.type !== "run") return;
 
-  if (!runtimePromise) {
-    runtimePromise = loadRuntime().catch((err) => {
-      runtimePromise = null;
-      throw err;
+  handleRun(req).catch((err) => {
+    post({
+      type: "error",
+      requestId: req.requestId,
+      kind: "runtime",
+      message: serializeError(err),
     });
-  }
-  runtimePromise
-    .then(() => handleRun(req))
-    .catch((err) => {
-      post({
-        type: "error",
-        requestId: req.requestId,
-        kind: "runtime",
-        message: serializeError(err),
-      });
-    });
+  });
 });

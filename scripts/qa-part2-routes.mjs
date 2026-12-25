@@ -122,6 +122,9 @@ const ROUTES = [
   '/multiverse/does-not-exist',
   '/handoff/does-not-exist',
   '/sourcecore/unknown-capsule',
+  '/proofcast/nonexistent-role',
+  '/roleforge/mission/nonexistent-mission',
+  '/roleforge/defense/motorsport-lap-delta',
 ];
 
 fs.mkdirSync('.100x/shots', { recursive: true });
@@ -177,7 +180,11 @@ try {
   const workerText = await workerRes.text();
   assert.ok(workerText.includes('0.28.3'), 'Expected Pyodide 0.28.3 in worker script');
   assert.ok(workerText.includes('racemind-undercut') && workerText.includes('livef1-dedup'));
-  console.log('PASS /static-bridge/sourcecore-python.worker.js served HTTP 200');
+  assert.ok(
+    workerText.includes('EXPECTED_ADAPTER_DIGEST') && workerText.includes('crypto.subtle.digest'),
+    'Expected runtime SHA-256 verification of source and adapter inside worker script'
+  );
+  console.log('PASS /static-bridge/sourcecore-python.worker.js served HTTP 200 with runtime SHA-256 checks');
 
   browser = await puppeteer.launch({
     executablePath: chromePath,
@@ -258,7 +265,29 @@ try {
     } else if (route === '/proofcast/motorsport') {
       await desktop.click('[data-testid="proofcast-inspect-btn"]');
       await desktop.waitForSelector('[data-testid="proofcast-source-panel"]', { timeout: 5_000 });
-      console.log('PASS /proofcast pause-to-inspect source panel opens');
+      // Verify JD Evidence Matcher textarea keeps DOM node identity and focus across 500ms playback ticks
+      await desktop.evaluate(() => {
+        window.__jdEl = document.querySelector('[data-testid="proofcast-jd-input"]');
+      });
+      const t0 = await desktop.$eval('[data-testid="proofcast-time"]', (el) => el.textContent);
+      await desktop.click('[data-testid="proofcast-play-btn"]');
+      await desktop.focus('[data-testid="proofcast-jd-input"]');
+      await desktop.waitForFunction(
+        (prev) => document.querySelector('[data-testid="proofcast-time"]')?.textContent !== prev,
+        { timeout: 4_000 },
+        t0
+      );
+      await new Promise((r) => setTimeout(r, 650));
+      const jdStable = await desktop.evaluate(() => {
+        const cur = document.querySelector('[data-testid="proofcast-jd-input"]');
+        return {
+          sameNode: cur === window.__jdEl,
+          focused: document.activeElement === cur,
+        };
+      });
+      assert.deepEqual(jdStable, { sameNode: true, focused: true }, 'JD textarea lost identity/focus during playback');
+      await desktop.click('[data-testid="proofcast-play-btn"]');
+      console.log('PASS /proofcast source panel opens & JD textarea retains identity/focus across playback');
     } else if (route === '/observatory') {
       const hasSnap = await desktop.evaluate(() =>
         document.body.innerText.includes('2026-11-13T09:00:00Z')
@@ -273,11 +302,31 @@ try {
       });
       await desktop.click('[data-testid="roleforge-compile-btn"]');
       await desktop.waitForFunction(
-        () => !document.body.innerText.toLowerCase().includes('<script>alert'),
+        () => {
+          const prev = document.querySelector('[data-testid="roleforge-sanitized-preview"]')?.textContent?.toLowerCase() ?? '';
+          return prev.includes('typescript') && !prev.includes('<script') && !prev.includes('alert(1)');
+        },
         { timeout: 5_000 }
       );
       await desktop.screenshot({ path: '.100x/shots/task-7-roleforge.png', fullPage: false });
-      console.log('PASS /roleforge sanitizes script tags and compiles requirements');
+      console.log('PASS /roleforge sanitized preview strips script tags and compiles requirements');
+    } else if (route === '/roleforge/defense/motorsport-lap-delta') {
+      const sel = '[data-testid="defense-select-samplingResolutionMeters"]';
+      await desktop.waitForSelector(sel, { timeout: 5_000 });
+      await desktop.select(sel, '2');
+      await new Promise((r) => setTimeout(r, 150));
+      const snap2 = await desktop.evaluate(() => document.querySelector('table')?.innerText ?? '');
+      await desktop.select(sel, '50');
+      await desktop.waitForFunction(
+        (prev) => (document.querySelector('table')?.innerText ?? '') !== prev,
+        { timeout: 5_000 },
+        snap2
+      );
+      console.log('PASS /roleforge/defense/motorsport-lap-delta numeric select updates simulation output');
+    } else if (route === '/multiverse/live-f1') {
+      const badLink = await desktop.$('a[href="/handoff/racemind"]');
+      assert.equal(badLink, null, '/multiverse/live-f1 must not link to /handoff/racemind');
+      console.log('PASS /multiverse/live-f1 avoids wrong cross-repo handover link');
     } else if (route === '/roleforge/defense/systems-reliability') {
       await desktop.click('[data-testid="defense-run-btn"]');
       await desktop.waitForFunction(
@@ -313,7 +362,9 @@ try {
     } else if (
       route === '/multiverse/does-not-exist' ||
       route === '/handoff/does-not-exist' ||
-      route === '/sourcecore/unknown-capsule'
+      route === '/sourcecore/unknown-capsule' ||
+      route === '/proofcast/nonexistent-role' ||
+      route === '/roleforge/mission/nonexistent-mission'
     ) {
       const has404 = await desktop.evaluate(() => document.body.innerText.includes('SYSTEM NOT FOUND'));
       assert.equal(has404, true, `Expected SYSTEM NOT FOUND on ${route}`);

@@ -6,6 +6,7 @@ use crate::components::voxel_ui::{
     VoxelPanelMaterial, VoxelStatusLamp,
 };
 use crate::pages::not_found::NotFoundPage;
+use frontier_core::handoff::PROJECT_HANDOFFS;
 use frontier_core::multiverse::{
     INITIAL_LIVE_F1_DEMO_STATE, INITIAL_RACEMIND_DEMO_STATE, INITIAL_SENTINEL_DEMO_STATE,
     INITIAL_VYAPARPULSE_DEMO_STATE, MultiverseProject, commit_vyapar_transaction,
@@ -331,9 +332,23 @@ pub fn MultiverseProjectPage() -> impl IntoView {
                         <VoxelButton variant=VoxelButtonVariant::Stone href="/sourcecore">
                             "CHECK SOURCECORE VAULT"
                         </VoxelButton>
-                        <VoxelButton variant=VoxelButtonVariant::Gold href=format!("/handoff/{}", if pid == "live-f1" { "racemind" } else if pid == "vyaparpulse" { "ea-fc" } else { &pid })>
-                            "PROJECT HANDOVER"
-                        </VoxelButton>
+                        {match PROJECT_HANDOFFS
+                            .iter()
+                            .find(|h| h.project_id.as_str() == pid)
+                        {
+                            Some(_) => view! {
+                                <VoxelButton variant=VoxelButtonVariant::Gold href=format!("/handoff/{pid}")>
+                                    "PROJECT HANDOVER"
+                                </VoxelButton>
+                            }
+                            .into_any(),
+                            None => view! {
+                                <VoxelButton variant=VoxelButtonVariant::Stone href="/handoff">
+                                    "HANDOFF HUB (NO PACK FOR THIS REPO YET)"
+                                </VoxelButton>
+                            }
+                            .into_any(),
+                        }}
                     </div>
                 </main>
                 <PortfolioFooter />

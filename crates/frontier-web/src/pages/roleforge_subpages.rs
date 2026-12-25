@@ -25,14 +25,36 @@ pub fn DefenseArenaPage() -> impl IntoView {
     view! { <DefenseArenaView initial_track_id=tracks.first().map(|t| t.id.clone()).unwrap_or_else(|| "systems-reliability".to_string()) /> }
 }
 
+/// Serializes a JSON defense option value (`2`, `"monotone-pchip"`, etc.) for HTML `<option value>`.
+pub fn defense_option_value_key(val: &Value) -> String {
+    match val {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        other => other.to_string(),
+    }
+}
+
+/// Restores the original typed JSON `Value` (preserving numeric values like `2`, `10`, `50`)
+/// matching a selected HTML `<option value>` string.
+pub fn parse_defense_select_value(options: &[Value], raw: &str) -> Value {
+    options
+        .iter()
+        .filter_map(|o| o.get("value"))
+        .find(|v| defense_option_value_key(v) == raw)
+        .cloned()
+        .unwrap_or_else(|| Value::String(raw.to_string()))
+}
+
 #[component]
 pub fn DefenseTrackPage() -> impl IntoView {
     let params = use_params_map();
-    let track = params.get().get("track").unwrap_or_default();
-    if get_defense_track(&track).is_none() {
-        view! { <NotFoundPage /> }.into_any()
-    } else {
-        view! { <DefenseArenaView initial_track_id=track /> }.into_any()
+    move || {
+        let track = params.get().get("track").unwrap_or_default();
+        if get_defense_track(&track).is_none() {
+            view! { <NotFoundPage /> }.into_any()
+        } else {
+            view! { <DefenseArenaView initial_track_id=track /> }.into_any()
+        }
     }
 }
 
@@ -116,23 +138,27 @@ fn DefenseArenaView(initial_track_id: String) -> impl IntoView {
                                         let ptype = p.param_type.clone();
                                         let opts = p.extra.get("options").and_then(Value::as_array).cloned().unwrap_or_default();
                                         if ptype == "select" && !opts.is_empty() {
+                                            let opts_for_change = opts.clone();
+                                            let test_id = format!("defense-select-{pid}");
                                             view! {
                                                 <label class="block space-y-1">
                                                     <span class="text-zinc-300">{pname}</span>
                                                     <select
+                                                        data-testid=test_id
                                                         class="w-full bg-[#101216] border border-[#3f4756] p-1.5 text-zinc-100"
-                                                        prop:value=move || cf_params.get().get(&pid_val).and_then(Value::as_str).unwrap_or("").to_string()
+                                                        prop:value=move || cf_params.get().get(&pid_val).map(defense_option_value_key).unwrap_or_default()
                                                         on:change=move |ev| {
-                                                            let v = event_target_value(&ev);
+                                                            let raw = event_target_value(&ev);
+                                                            let typed = parse_defense_select_value(&opts_for_change, &raw);
                                                             let _ = cf_params.try_update(|obj| {
                                                                 if let Some(map) = obj.as_object_mut() {
-                                                                    map.insert(pid.clone(), Value::String(v));
+                                                                    map.insert(pid.clone(), typed);
                                                                 }
                                                             });
                                                         }
                                                     >
                                                         {opts.into_iter().map(|o| {
-                                                            let ov = o.get("value").and_then(Value::as_str).unwrap_or("").to_string();
+                                                            let ov = o.get("value").map(defense_option_value_key).unwrap_or_default();
                                                             let ol = o.get("label").and_then(Value::as_str).unwrap_or(&ov).to_string();
                                                             view! { <option value=ov>{ol}</option> }
                                                         }).collect_view()}
@@ -238,110 +264,120 @@ fn DefenseArenaView(initial_track_id: String) -> impl IntoView {
 #[component]
 pub fn RoleForgeMissionPage() -> impl IntoView {
     let params = use_params_map();
-    let mission_id = params
-        .get()
-        .get("id")
-        .unwrap_or_else(|| "default".to_string());
-    let preset = curated_role_presets().first();
-    let reqs = preset
-        .map(create_requirements_from_preset)
-        .unwrap_or_default();
-    let mission = compile_mission_v2(
-        preset
-            .map(|p| p.title.as_str())
-            .unwrap_or("Engineering Role"),
-        &mission_id,
-        &reqs,
-        VisitorTimeBudget::Professional5m,
-        None,
-        None,
-    );
+    move || {
+        let mission_id = params
+            .get()
+            .get("id")
+            .unwrap_or_else(|| "default".to_string());
+        let presets = curated_role_presets();
+        let preset_opt = if mission_id == "default" {
+            presets.first()
+        } else {
+            presets
+                .iter()
+                .find(|p| p.slug == mission_id || p.id == mission_id)
+        };
+        let Some(preset) = preset_opt else {
+            return view! { <NotFoundPage /> }.into_any();
+        };
+        let reqs = create_requirements_from_preset(preset);
+        let mission = compile_mission_v2(
+            &preset.title,
+            &mission_id,
+            &reqs,
+            VisitorTimeBudget::Professional5m,
+            None,
+            None,
+        );
 
-    view! {
-        <div class="technical-grid-bg min-h-screen flex flex-col text-zinc-100 overflow-x-hidden">
-            <PortfolioNav />
-            <RedstoneStatusBar />
-            <main id="main-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 min-w-0">
-                <header class="space-y-2">
-                    <VoxelBadge tone=VoxelBadgeTone::Gold>"ROLEFORGE // MISSION OPTIMIZER V2"</VoxelBadge>
-                    <h1 class="font-pixel text-xl sm:text-2xl text-white mc-text-shadow uppercase">{format!("MISSION: {}", mission.role_title)}</h1>
-                </header>
-                <VoxelPanel material=VoxelPanelMaterial::Carbon title="COMPILED STEPS" title_lamp=VoxelLampTone::Emerald>
-                    <div class="space-y-3 font-mono text-xs">
-                        <h2 class="font-pixel text-[10px] text-cyan-300 uppercase">
-                            {format!("{}s / {}s · {:.1}m campus route", mission.total_duration_seconds, mission.optimization_audit.budget_seconds, mission.optimization_audit.routing_distance_meters)}
-                        </h2>
-                        {mission.steps.into_iter().map(|s| view! {
-                            <div class="p-3 bg-[#121418] border border-[#2d333d] space-y-1">
-                                <div class="font-pixel text-[10px] text-white">{format!("{}. {}", s.step_index + 1, s.title)}</div>
-                                <div class="text-zinc-300">{s.role_explanation}</div>
-                                <div class="text-[10px] text-amber-300">{format!("Facility: {} · {}s", s.facility_id, s.estimated_duration_seconds)}</div>
-                            </div>
-                        }).collect_view()}
-                    </div>
-                </VoxelPanel>
-            </main>
-            <PortfolioFooter />
-        </div>
+        view! {
+            <div class="technical-grid-bg min-h-screen flex flex-col text-zinc-100 overflow-x-hidden">
+                <PortfolioNav />
+                <RedstoneStatusBar />
+                <main id="main-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 min-w-0">
+                    <header class="space-y-2">
+                        <VoxelBadge tone=VoxelBadgeTone::Gold>"ROLEFORGE // MISSION OPTIMIZER V2"</VoxelBadge>
+                        <h1 class="font-pixel text-xl sm:text-2xl text-white mc-text-shadow uppercase">{format!("MISSION: {}", mission.role_title)}</h1>
+                    </header>
+                    <VoxelPanel material=VoxelPanelMaterial::Carbon title="COMPILED STEPS" title_lamp=VoxelLampTone::Emerald>
+                        <div class="space-y-3 font-mono text-xs">
+                            <h2 class="font-pixel text-[10px] text-cyan-300 uppercase">
+                                {format!("{}s / {}s · {:.1}m campus route", mission.total_duration_seconds, mission.optimization_audit.budget_seconds, mission.optimization_audit.routing_distance_meters)}
+                            </h2>
+                            {mission.steps.into_iter().map(|s| view! {
+                                <div class="p-3 bg-[#121418] border border-[#2d333d] space-y-1">
+                                    <div class="font-pixel text-[10px] text-white">{format!("{}. {}", s.step_index + 1, s.title)}</div>
+                                    <div class="text-zinc-300">{s.role_explanation}</div>
+                                    <div class="text-[10px] text-amber-300">{format!("Facility: {} · {}s", s.facility_id, s.estimated_duration_seconds)}</div>
+                                </div>
+                            }).collect_view()}
+                        </div>
+                    </VoxelPanel>
+                </main>
+                <PortfolioFooter />
+            </div>
+        }.into_any()
     }
 }
 
 #[component]
 pub fn RoleForgeRolePage() -> impl IntoView {
     let params = use_params_map();
-    let slug = params.get().get("slug").unwrap_or_default();
-    let Some(preset) = get_role_preset_by_slug(&slug) else {
-        return view! { <NotFoundPage /> }.into_any();
-    };
-    let reqs = create_requirements_from_preset(preset);
-    let mission = compile_mission_v2(
-        &preset.title,
-        &preset.slug,
-        &reqs,
-        preset.default_budget,
-        Some(&preset.recommended_guide_npc_id),
-        None,
-    );
+    move || {
+        let slug = params.get().get("slug").unwrap_or_default();
+        let Some(preset) = get_role_preset_by_slug(&slug) else {
+            return view! { <NotFoundPage /> }.into_any();
+        };
+        let reqs = create_requirements_from_preset(preset);
+        let mission = compile_mission_v2(
+            &preset.title,
+            &preset.slug,
+            &reqs,
+            preset.default_budget,
+            Some(&preset.recommended_guide_npc_id),
+            None,
+        );
 
-    view! {
-        <div class="technical-grid-bg min-h-screen flex flex-col text-zinc-100 overflow-x-hidden">
-            <PortfolioNav />
-            <RedstoneStatusBar />
-            <main id="main-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 min-w-0">
-                <header class="space-y-2">
-                    <VoxelBadge tone=VoxelBadgeTone::Cyan>{preset.discipline.clone()}</VoxelBadge>
-                    <h1 class="font-pixel text-xl sm:text-2xl text-white mc-text-shadow uppercase">{preset.title.clone()}</h1>
-                    <p class="font-mono text-xs text-zinc-300">{preset.description.clone()}</p>
-                </header>
-                <VoxelPanel material=VoxelPanelMaterial::Carbon title="COMPILED EVIDENCE PROFILE" title_lamp=VoxelLampTone::Cyan>
-                    <div class="space-y-3 font-mono text-xs">
-                        <h2 class="font-pixel text-[10px] text-amber-300 uppercase">"Matched Requirements"</h2>
-                        <div class="overflow-x-auto max-w-full">
-                            <table class="w-full min-w-[460px] text-left border-collapse">
-                                <thead>
-                                    <tr class="border-b border-[#3f4756] text-zinc-400 text-[10px]">
-                                        <th class="py-1.5 pr-2">"Skill"</th>
-                                        <th class="py-1.5 pr-2">"Priority"</th>
-                                        <th class="py-1.5">"Evidence Strength"</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {mission.matched_requirements.into_iter().map(|m| view! {
-                                        <tr class="border-b border-[#222730]">
-                                            <td class="py-1.5 pr-2 text-zinc-100">{m.requirement.skill_name}</td>
-                                            <td class="py-1.5 pr-2 text-amber-300">{m.requirement.priority.as_str()}</td>
-                                            <td class="py-1.5 text-emerald-300">{format!("{:?}", m.strength)}</td>
+        view! {
+            <div class="technical-grid-bg min-h-screen flex flex-col text-zinc-100 overflow-x-hidden">
+                <PortfolioNav />
+                <RedstoneStatusBar />
+                <main id="main-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 min-w-0">
+                    <header class="space-y-2">
+                        <VoxelBadge tone=VoxelBadgeTone::Cyan>{preset.discipline.clone()}</VoxelBadge>
+                        <h1 class="font-pixel text-xl sm:text-2xl text-white mc-text-shadow uppercase">{preset.title.clone()}</h1>
+                        <p class="font-mono text-xs text-zinc-300">{preset.description.clone()}</p>
+                    </header>
+                    <VoxelPanel material=VoxelPanelMaterial::Carbon title="COMPILED EVIDENCE PROFILE" title_lamp=VoxelLampTone::Cyan>
+                        <div class="space-y-3 font-mono text-xs">
+                            <h2 class="font-pixel text-[10px] text-amber-300 uppercase">"Matched Requirements"</h2>
+                            <div class="overflow-x-auto max-w-full">
+                                <table class="w-full min-w-[460px] text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-[#3f4756] text-zinc-400 text-[10px]">
+                                            <th class="py-1.5 pr-2">"Skill"</th>
+                                            <th class="py-1.5 pr-2">"Priority"</th>
+                                            <th class="py-1.5">"Evidence Strength"</th>
                                         </tr>
-                                    }).collect_view()}
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        {mission.matched_requirements.into_iter().map(|m| view! {
+                                            <tr class="border-b border-[#222730]">
+                                                <td class="py-1.5 pr-2 text-zinc-100">{m.requirement.skill_name}</td>
+                                                <td class="py-1.5 pr-2 text-amber-300">{m.requirement.priority.as_str()}</td>
+                                                <td class="py-1.5 text-emerald-300">{format!("{:?}", m.strength)}</td>
+                                            </tr>
+                                        }).collect_view()}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
-                </VoxelPanel>
-            </main>
-            <PortfolioFooter />
-        </div>
-    }.into_any()
+                    </VoxelPanel>
+                </main>
+                <PortfolioFooter />
+            </div>
+        }.into_any()
+    }
 }
 
 #[component]

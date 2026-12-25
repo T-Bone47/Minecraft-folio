@@ -4,6 +4,7 @@ use crate::components::status_bar::RedstoneStatusBar;
 use crate::components::voxel_ui::{
     VoxelBadge, VoxelBadgeTone, VoxelLampTone, VoxelPanel, VoxelPanelMaterial,
 };
+use crate::pages::not_found::NotFoundPage;
 use frontier_core::proofcast::{
     PresentationMode, ProofCastRole, compile_proofcast_story, get_available_proofcast_roles,
 };
@@ -11,13 +12,14 @@ use frontier_core::roleforge::analyse_job_description;
 use leptos::prelude::*;
 use leptos_router::hooks::use_params_map;
 
-fn parse_role(slug: &str) -> ProofCastRole {
+fn parse_role(slug: &str) -> Option<ProofCastRole> {
     match slug {
-        "backend" => ProofCastRole::Backend,
-        "aiml" => ProofCastRole::Aiml,
-        "data" => ProofCastRole::Data,
-        "software" => ProofCastRole::Software,
-        _ => ProofCastRole::Motorsport,
+        "motorsport" => Some(ProofCastRole::Motorsport),
+        "backend" => Some(ProofCastRole::Backend),
+        "aiml" => Some(ProofCastRole::Aiml),
+        "data" => Some(ProofCastRole::Data),
+        "software" => Some(ProofCastRole::Software),
+        _ => None,
     }
 }
 
@@ -37,8 +39,13 @@ pub fn ProofCastPage() -> impl IntoView {
 #[component]
 pub fn ProofCastRolePage() -> impl IntoView {
     let params = use_params_map();
-    let role_slug = params.get().get("role").unwrap_or_default();
-    view! { <ProofCastPlayer role=parse_role(&role_slug) /> }
+    move || {
+        let role_slug = params.get().get("role").unwrap_or_default();
+        match parse_role(&role_slug) {
+            Some(role) => view! { <ProofCastPlayer role=role /> }.into_any(),
+            None => view! { <NotFoundPage /> }.into_any(),
+        }
+    }
 }
 
 #[component]
@@ -165,29 +172,29 @@ fn ProofCastPlayer(role: ProofCastRole) -> impl IntoView {
                     .collect_view()}
                 </div>
 
-                {move || {
-                    let st = story.get();
-                    let t = current_time.get();
-                    let active_idx = st
-                        .beats
-                        .iter()
-                        .position(|b| t >= b.timestamp_start && t < b.timestamp_start + b.duration)
-                        .unwrap_or_else(|| st.beats.len().saturating_sub(1));
-                    let beat = st.beats.get(active_idx).cloned();
-                    let story_title = st
-                        .extra
-                        .get("title")
-                        .and_then(serde_json::Value::as_str)
-                        .unwrap_or("ProofCast Story")
-                        .to_string();
-                    let pct = if st.total_duration_seconds > 0.0 {
-                        (t / st.total_duration_seconds * 100.0).clamp(0.0, 100.0)
-                    } else {
-                        0.0
-                    };
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
+                    {move || {
+                        let st = story.get();
+                        let t = current_time.get();
+                        let active_idx = st
+                            .beats
+                            .iter()
+                            .position(|b| t >= b.timestamp_start && t < b.timestamp_start + b.duration)
+                            .unwrap_or_else(|| st.beats.len().saturating_sub(1));
+                        let beat = st.beats.get(active_idx).cloned();
+                        let story_title = st
+                            .extra
+                            .get("title")
+                            .and_then(serde_json::Value::as_str)
+                            .unwrap_or("ProofCast Story")
+                            .to_string();
+                        let pct = if st.total_duration_seconds > 0.0 {
+                            (t / st.total_duration_seconds * 100.0).clamp(0.0, 100.0)
+                        } else {
+                            0.0
+                        };
 
-                    view! {
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
+                        view! {
                             <VoxelPanel
                                 material=VoxelPanelMaterial::Carbon
                                 title=story_title.clone()
@@ -234,7 +241,7 @@ fn ProofCastPlayer(role: ProofCastRole) -> impl IntoView {
                                                     >
                                                         "INSPECT SOURCE"
                                                     </button>
-                                                    <span class="text-[10px] text-zinc-400">{format!("{t:.1}s / {:.0}s", st.total_duration_seconds)}</span>
+                                                    <span class="text-[10px] text-zinc-400" data-testid="proofcast-time">{format!("{t:.1}s / {:.0}s", st.total_duration_seconds)}</span>
                                                 </div>
                                                 {move || is_inspecting.get().then(|| view! {
                                                     <div class="p-3 bg-[#0b0d12] border border-cyan-500/50 space-y-2" data-testid="proofcast-source-panel">
@@ -269,36 +276,37 @@ fn ProofCastPlayer(role: ProofCastRole) -> impl IntoView {
                                     </div>
                                 </div>
                             </VoxelPanel>
+                        }
+                    }}
 
-                            <VoxelPanel
-                                material=VoxelPanelMaterial::Deepslate
-                                title="JD EVIDENCE MATCHER"
-                                title_lamp=VoxelLampTone::Amber
-                                class="lg:col-span-4 min-w-0"
-                            >
-                                <div class="space-y-3 font-mono text-xs">
-                                    <h2 class="font-pixel text-[10px] text-white uppercase">"Quick Match"</h2>
-                                    <textarea
-                                        rows="5"
-                                        aria-label="Job description snippet"
-                                        class="w-full bg-[#0b0d12] border border-[#3f4756] p-2 text-zinc-200 text-[11px]"
-                                        prop:value=move || jd_text.get()
-                                        on:input=move |ev| { let _ = jd_text.try_set(event_target_value(&ev)); }
-                                    ></textarea>
-                                    {move || {
-                                        let rep = jd_report.get();
-                                        view! {
-                                            <div class="space-y-2 text-[11px]">
-                                                <div class="text-emerald-300">{format!("Direct: {} · Adjacent: {} · Gaps: {}", rep.direct.len(), rep.adjacent.len(), rep.gaps.len())}</div>
-                                                <div class="text-zinc-400">{rep.limitation}</div>
-                                            </div>
-                                        }
-                                    }}
-                                </div>
-                            </VoxelPanel>
+                    <VoxelPanel
+                        material=VoxelPanelMaterial::Deepslate
+                        title="JD EVIDENCE MATCHER"
+                        title_lamp=VoxelLampTone::Amber
+                        class="lg:col-span-4 min-w-0"
+                    >
+                        <div class="space-y-3 font-mono text-xs">
+                            <h2 class="font-pixel text-[10px] text-white uppercase">"Quick Match"</h2>
+                            <textarea
+                                rows="5"
+                                data-testid="proofcast-jd-input"
+                                aria-label="Job description snippet"
+                                class="w-full bg-[#0b0d12] border border-[#3f4756] p-2 text-zinc-200 text-[11px]"
+                                prop:value=move || jd_text.get()
+                                on:input=move |ev| { let _ = jd_text.try_set(event_target_value(&ev)); }
+                            ></textarea>
+                            {move || {
+                                let rep = jd_report.get();
+                                view! {
+                                    <div class="space-y-2 text-[11px]">
+                                        <div class="text-emerald-300">{format!("Direct: {} · Adjacent: {} · Gaps: {}", rep.direct.len(), rep.adjacent.len(), rep.gaps.len())}</div>
+                                        <div class="text-zinc-400">{rep.limitation}</div>
+                                    </div>
+                                }
+                            }}
                         </div>
-                    }
-                }}
+                    </VoxelPanel>
+                </div>
             </main>
             <PortfolioFooter />
         </div>
