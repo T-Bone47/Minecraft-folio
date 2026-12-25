@@ -483,6 +483,33 @@ try {
     });
     await dp.waitForSelector('[data-testid="director-showcase"]', { timeout: 25_000 });
     assert.ok(await dp.$eval('body', (e) => e.innerText.includes('STEP 1 OF 4')));
+    // Confirm fine-grained tick updates preserve DOM node identity and button focus across pause/resume
+    await dp.evaluate(() => {
+      const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'PAUSE');
+      if (btn) {
+        btn.focus();
+        window.__qaShowcaseBtn = btn;
+      }
+    });
+    await clickButton(dp, 'PAUSE', true);
+    await clickButton(dp, 'RESUME', true);
+    const stable = await dp.evaluate(async () => {
+      const beforeText = document.querySelector('[data-testid="director-showcase"]')?.innerText ?? '';
+      const beforeWidth = document.querySelector('[data-testid="director-showcase"] .bg-\\[\\#D71D35\\].h-full')?.style.width ?? '';
+      const btn = window.__qaShowcaseBtn;
+      if (btn) btn.focus();
+      await new Promise((r) => setTimeout(r, 650));
+      const afterWidth = document.querySelector('[data-testid="director-showcase"] .bg-\\[\\#D71D35\\].h-full')?.style.width ?? '';
+      return {
+        connected: Boolean(btn && btn.isConnected),
+        stillFocused: Boolean(btn && document.activeElement === btn),
+        beforeTextLen: beforeText.length,
+        beforeWidth,
+        afterWidth,
+      };
+    });
+    assert.equal(stable.connected, true, `Showcase button replaced during tick: ${JSON.stringify(stable)}`);
+    assert.equal(stable.stillFocused, true, `Showcase button lost focus during tick: ${JSON.stringify(stable)}`);
     await clickButton(dp, 'NEXT', true);
     assert.ok(await dp.$eval('body', (e) => e.innerText.includes('STEP 2 OF 4')));
     await clickButton(dp, 'NEXT', true);

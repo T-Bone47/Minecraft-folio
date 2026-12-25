@@ -7,7 +7,8 @@ use frontier_core::digital_twin::{
 };
 use frontier_core::drive::generate_reference;
 use frontier_core::garage::{
-    DEFAULT_SETUP_PARAMETERS, GARAGE_CIRCUITS, SETUP_PRESETS, simulate_vehicle_setup,
+    DEFAULT_SETUP_PARAMETERS, GARAGE_CIRCUITS, SETUP_PRESETS, VehicleSetupParameters,
+    simulate_vehicle_setup,
 };
 use frontier_core::ml::{DatasetId, ModelId, run_experiment};
 use frontier_core::pipeline::{FaultId, PIPELINE_STAGES, RepairId, run_pipeline};
@@ -586,6 +587,22 @@ pub fn VisitorHud(ui: WorldUiState) -> impl IntoView {
     }
 }
 
+pub fn resolve_lap_sim_setup(aero: &str) -> VehicleSetupParameters {
+    match aero {
+        "low" => SETUP_PRESETS
+            .iter()
+            .find(|p| p.id == "monza_skinny_wing")
+            .map(|p| p.setup.clone())
+            .unwrap_or_else(|| DEFAULT_SETUP_PARAMETERS.clone()),
+        "high" => SETUP_PRESETS
+            .iter()
+            .find(|p| p.id == "monaco_max_downforce")
+            .map(|p| p.setup.clone())
+            .unwrap_or_else(|| DEFAULT_SETUP_PARAMETERS.clone()),
+        _ => DEFAULT_SETUP_PARAMETERS.clone(),
+    }
+}
+
 #[component]
 pub fn StationModal(ui: WorldUiState) -> impl IntoView {
     let fault = RwSignal::new(FaultId::Duplicates);
@@ -733,32 +750,12 @@ pub fn StationModal(ui: WorldUiState) -> impl IntoView {
                                     .collect_view()}
                             </div>
                             {move || {
-                                let mut params = match aero.get().as_str() {
-                                    "low" => SETUP_PRESETS
-                                        .iter()
-                                        .find(|p| p.id == "monza_skinny_wing")
-                                        .map(|p| p.setup.clone())
-                                        .unwrap_or_else(|| DEFAULT_SETUP_PARAMETERS.clone()),
-                                    "high" => SETUP_PRESETS
-                                        .iter()
-                                        .find(|p| p.id == "monaco_max_df")
-                                        .map(|p| p.setup.clone())
-                                        .unwrap_or_else(|| {
-                                            let mut s = DEFAULT_SETUP_PARAMETERS.clone();
-                                            s.front_wing_angle_deg = 42.0;
-                                            s.rear_wing_angle_deg = 48.0;
-                                            s
-                                        }),
-                                    _ => DEFAULT_SETUP_PARAMETERS.clone(),
-                                };
+                                let params = resolve_lap_sim_setup(aero.get().as_str());
                                 let compound = match tyre.get().as_str() {
                                     "soft" => TireCompound::Soft,
                                     "hard" => TireCompound::Hard,
                                     _ => TireCompound::Medium,
                                 };
-                                if compound == TireCompound::Soft {
-                                    params.gurney_flap_enabled = true;
-                                }
                                 let circuit = &GARAGE_CIRCUITS[0];
                                 let sim = simulate_vehicle_setup(&params, circuit);
                                 let est_lap = sim.simulated_lap_time_sec + compound.physics().pace_offset_sec;

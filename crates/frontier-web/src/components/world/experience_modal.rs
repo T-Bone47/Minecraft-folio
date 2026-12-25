@@ -9,10 +9,30 @@ fn str_val(v: &Value, key: &str) -> String {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn schedule_showcase_tick(ui: WorldUiState) {
+fn clear_showcase_timeout(timeout_handle: RwSignal<Option<i32>>) {
+    if let Some(id) = timeout_handle.try_get_untracked().flatten() {
+        if let Some(win) = web_sys::window() {
+            win.clear_timeout_with_handle(id);
+        }
+        let _ = timeout_handle.try_set(None);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn schedule_showcase_tick(
+    ui: WorldUiState,
+    tick_gen: RwSignal<u64>,
+    timeout_handle: RwSignal<Option<i32>>,
+    expected_gen: u64,
+) {
     use wasm_bindgen::JsCast;
     use wasm_bindgen::closure::Closure;
+    clear_showcase_timeout(timeout_handle);
     let cb = Closure::once_into_js(move || {
+        let _ = timeout_handle.try_set(None);
+        if tick_gen.try_get_untracked() != Some(expected_gen) {
+            return;
+        }
         let active = ui.showcase_active.try_get_untracked().unwrap_or(false);
         let playing = ui.showcase_playing.try_get_untracked().unwrap_or(false);
         let inspector = ui.inspector_open.try_get_untracked().unwrap_or(false);
@@ -66,13 +86,13 @@ fn schedule_showcase_tick(ui: WorldUiState) {
         } else {
             ui.showcase_elapsed_s.set(next_elapsed);
         }
-        schedule_showcase_tick(ui);
+        schedule_showcase_tick(ui, tick_gen, timeout_handle, expected_gen);
     });
-    if let Some(win) = web_sys::window() {
-        let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
-            cb.as_ref().unchecked_ref(),
-            100,
-        );
+    if let Some(win) = web_sys::window()
+        && let Ok(id) = win
+            .set_timeout_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), 100)
+    {
+        let _ = timeout_handle.try_set(Some(id));
     }
 }
 
@@ -264,6 +284,9 @@ pub fn ExperienceSelectionModal(ui: WorldUiState) -> impl IntoView {
 pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
     #[cfg(target_arch = "wasm32")]
     {
+        let tick_gen = RwSignal::new(0_u64);
+        let timeout_handle = RwSignal::new(Option::<i32>::None);
+
         Effect::new(move |_| {
             let active = ui.showcase_active.get();
             let step_idx = ui.showcase_step.get();
@@ -285,9 +308,20 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
         });
 
         Effect::new(move |_| {
-            if ui.showcase_active.get() && ui.showcase_playing.get() && !ui.inspector_open.get() {
-                schedule_showcase_tick(ui);
+            let active = ui.showcase_active.get();
+            let playing = ui.showcase_playing.get();
+            let inspector = ui.inspector_open.get();
+            let next_gen = tick_gen.get_untracked().wrapping_add(1);
+            tick_gen.set(next_gen);
+            clear_showcase_timeout(timeout_handle);
+            if active && playing && !inspector {
+                schedule_showcase_tick(ui, tick_gen, timeout_handle, next_gen);
             }
+        });
+
+        on_cleanup(move || {
+            let _ = tick_gen.try_update(|g| *g = g.wrapping_add(1));
+            clear_showcase_timeout(timeout_handle);
         });
     }
 
@@ -331,14 +365,14 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                     .get("durationSec")
                     .and_then(Value::as_f64)
                     .unwrap_or(15.0) as f32;
-                let cadence = if ui.showcase_recruiter_fast.get() {
-                    0.65_f32
-                } else {
-                    1.0_f32
+                let effective_dur = move || {
+                    let cadence = if ui.showcase_recruiter_fast.get() {
+                        0.65_f32
+                    } else {
+                        1.0_f32
+                    };
+                    (base_dur * cadence).max(2.0)
                 };
-                let effective_dur = (base_dur * cadence).max(2.0);
-                let pct = ((ui.showcase_elapsed_s.get() / effective_dur) * 100.0).clamp(0.0, 100.0);
-                let remaining = (effective_dur - ui.showcase_elapsed_s.get()).max(0.0).ceil() as u32;
 
                 Some(view! {
                     <div
@@ -403,7 +437,12 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                                     <h2 class="text-base sm:text-lg font-bold text-white">{title}</h2>
                                 </div>
                                 <span class="text-[11px] font-mono text-zinc-400">
-                                    {format!("{remaining}s remaining")}
+                                    {move || {
+                                        let rem = (effective_dur() - ui.showcase_elapsed_s.get())
+                                            .max(0.0)
+                                            .ceil() as u32;
+                                        format!("{rem}s remaining")
+                                    }}
                                 </span>
                             </div>
                             <div class="text-sm font-semibold text-cyan-300">{hook}</div>
@@ -421,7 +460,14 @@ pub fn CinematicPresentationEngine(ui: WorldUiState) -> impl IntoView {
                                     .collect_view()}
                             </div>
                             <div class="h-1.5 w-full bg-zinc-800 overflow-hidden">
-                                <div class="h-full bg-[#D71D35]" style={format!("width:{pct:.0}%")}></div>
+                                <div
+                                    class="h-full bg-[#D71D35]"
+                                    style=move || {
+                                        let pct = ((ui.showcase_elapsed_s.get() / effective_dur()) * 100.0)
+                                            .clamp(0.0, 100.0);
+                                        format!("width:{pct:.0}%")
+                                    }
+                                ></div>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-mono">
                                 <div class="flex items-center gap-2">

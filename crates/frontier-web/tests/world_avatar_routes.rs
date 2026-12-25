@@ -294,12 +294,48 @@ fn director_evidence_lookup_and_lap_simulator_use_canonical_core() {
         frontier_core::frontier_director::get_evidence_record("ev-motorsport").is_some(),
         "default evidence record key ev-motorsport must exist"
     );
-    let circuit = &frontier_core::garage::GARAGE_CIRCUITS[0];
-    let res = frontier_core::garage::simulate_vehicle_setup(
-        &frontier_core::garage::DEFAULT_SETUP_PARAMETERS,
-        circuit,
+    assert!(
+        frontier_core::garage::SETUP_PRESETS
+            .iter()
+            .any(|p| p.id == "monza_skinny_wing"),
+        "monza_skinny_wing preset missing"
     );
-    assert!(res.simulated_lap_time_sec > 60.0 && res.simulated_lap_time_sec < 120.0);
+    assert!(
+        frontier_core::garage::SETUP_PRESETS
+            .iter()
+            .any(|p| p.id == "monaco_max_downforce"),
+        "monaco_max_downforce preset missing"
+    );
+
+    let circuit = &frontier_core::garage::GARAGE_CIRCUITS[0];
+    let low = frontier_web::components::world::station_modal::resolve_lap_sim_setup("low");
+    let med = frontier_web::components::world::station_modal::resolve_lap_sim_setup("med");
+    let high = frontier_web::components::world::station_modal::resolve_lap_sim_setup("high");
+
+    assert_ne!(
+        low.front_wing_angle_deg, high.front_wing_angle_deg,
+        "low and high aero presets must resolve distinct front wing angles"
+    );
+    assert_eq!(
+        high.front_wing_angle_deg,
+        frontier_core::garage::SETUP_PRESETS
+            .iter()
+            .find(|p| p.id == "monaco_max_downforce")
+            .unwrap()
+            .setup
+            .front_wing_angle_deg
+    );
+
+    let t_low = frontier_core::garage::simulate_vehicle_setup(&low, circuit).simulated_lap_time_sec;
+    let t_med = frontier_core::garage::simulate_vehicle_setup(&med, circuit).simulated_lap_time_sec;
+    let t_high =
+        frontier_core::garage::simulate_vehicle_setup(&high, circuit).simulated_lap_time_sec;
+    assert!(t_low > 60.0 && t_low < 120.0);
+    assert!(t_med > 60.0 && t_med < 120.0);
+    assert!(t_high > 60.0 && t_high < 120.0);
+    assert_ne!(t_low, t_high, "low and high aero lap times must differ");
+    assert_ne!(t_low, t_med, "low and balanced lap times must differ");
+    assert_ne!(t_high, t_med, "high and balanced lap times must differ");
     assert!(
         frontier_core::strategy::TireCompound::Soft
             .physics()
