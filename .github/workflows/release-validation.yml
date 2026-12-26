@@ -38,12 +38,12 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
           rustup default stable
           sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
-          npm install -g @tailwindcss/cli
+          npm install -g @tailwindcss/cli@4.3.5
           cargo install --locked trunk
           WBG_VER=$(awk '/^name = "wasm-bindgen"/{getline; gsub(/"/,"",$3); print $3; exit}' Cargo.lock)
           cargo install --locked wasm-bindgen-cli --version "$WBG_VER"
       - name: Install locked Node tooling (Tailwind + Puppeteer)
-        run: npm ci
+        run: npm ci --include=dev
       - name: Check formatting
         run: cargo fmt --check
       - name: Clippy lints
