@@ -382,7 +382,7 @@ pub fn ContactPage() -> impl IntoView {
 
                 // 3 Direct Uplink Cards
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono">
-                    <div class="mc-gui-box p-6 space-y-4 flex flex-col justify-between hover:border-emerald-400 transition-colors">
+                    <div class="mc-gui-box h-full p-6 space-y-4 flex flex-col justify-between hover:border-emerald-400 transition-colors">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-8 h-8 bg-emerald-950 border border-emerald-500 flex items-center justify-center">
@@ -397,13 +397,13 @@ pub fn ContactPage() -> impl IntoView {
                                 <div class="text-xs font-bold text-white mt-1 break-all">{default_email.clone()}</div>
                             </div>
                         </div>
-                        <a href=email_href class="mc-btn-emerald min-h-[44px] py-2.5 px-3 text-[10px] flex items-center justify-between">
+                        <a href=email_href class="mc-btn-emerald min-h-[44px] py-2.5 px-3 text-[10px] font-pixel flex items-center justify-between whitespace-nowrap">
                             <span>"SEND EMAIL"</span>
-                            <IconChevronRight class="w-3.5 h-3.5" />
+                            <IconChevronRight class="w-3.5 h-3.5 shrink-0" />
                         </a>
                     </div>
 
-                    <div class="mc-gui-box p-6 space-y-4 flex flex-col justify-between hover:border-cyan-400 transition-colors">
+                    <div class="mc-gui-box h-full p-6 space-y-4 flex flex-col justify-between hover:border-cyan-400 transition-colors">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-8 h-8 bg-cyan-950 border border-cyan-500 flex items-center justify-center">
@@ -415,16 +415,16 @@ pub fn ContactPage() -> impl IntoView {
                             </div>
                             <div>
                                 <div class="font-pixel text-[9px] text-zinc-400 uppercase">"LINKEDIN PROFILE"</div>
-                                <div class="text-xs font-bold text-white mt-1 break-all">"linkedin.com/in/asish-oliver-56b454324"</div>
+                                <div class="text-xs font-bold text-white mt-1 break-words">"linkedin.com/in/"<br />"asish-oliver-56b454324"</div>
                             </div>
                         </div>
-                        <a href=default_linkedin.clone() target="_blank" rel="noopener noreferrer" class="mc-btn-stone min-h-[44px] py-2.5 px-3 text-[10px] flex items-center justify-between !border-cyan-700 text-cyan-200">
-                            <span>"CONNECT ON LINKEDIN"</span>
-                            <IconArrowUpRight class="w-3.5 h-3.5" />
+                        <a href=default_linkedin.clone() target="_blank" rel="noopener noreferrer" class="mc-btn-stone min-h-[44px] py-2.5 px-3 text-[10px] font-pixel flex items-center justify-between whitespace-nowrap !border-cyan-700 text-cyan-200">
+                            <span>"OPEN LINKEDIN"</span>
+                            <IconArrowUpRight class="w-3.5 h-3.5 shrink-0" />
                         </a>
                     </div>
 
-                    <div class="mc-gui-box p-6 space-y-4 flex flex-col justify-between hover:border-zinc-400 transition-colors">
+                    <div class="mc-gui-box h-full p-6 space-y-4 flex flex-col justify-between hover:border-zinc-400 transition-colors">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="w-8 h-8 bg-zinc-900 border border-zinc-600 flex items-center justify-center">
@@ -439,9 +439,9 @@ pub fn ContactPage() -> impl IntoView {
                                 <div class="text-xs font-bold text-white mt-1 break-all">"github.com/T-Bone47"</div>
                             </div>
                         </div>
-                        <a href=default_github target="_blank" rel="noopener noreferrer" class="mc-btn-stone min-h-[44px] py-2.5 px-3 text-[10px] flex items-center justify-between">
-                            <span>"INSPECT REPOSITORIES"</span>
-                            <IconArrowUpRight class="w-3.5 h-3.5" />
+                        <a href=default_github target="_blank" rel="noopener noreferrer" class="mc-btn-stone min-h-[44px] py-2.5 px-3 text-[10px] font-pixel flex items-center justify-between whitespace-nowrap">
+                            <span>"OPEN GITHUB"</span>
+                            <IconArrowUpRight class="w-3.5 h-3.5 shrink-0" />
                         </a>
                     </div>
                 </div>

@@ -16,11 +16,11 @@
     "No runtime exceptions"
   ],
   "errors": [],
-  "date": "2026-12-25T16:40:49.988Z",
+  "date": "2026-12-26T07:02:23.464Z",
   "frames": {
     "samples": 20,
-    "meanMs": 3433.9,
-    "p95Ms": 3683.20000000007
+    "meanMs": 1267.6100000002975,
+    "p95Ms": 1466.600000000035
   },
   "passed": true
 }

@@ -358,6 +358,16 @@ pub fn push_global_command(cmd: InboundCommand) {
     }
 }
 
+/// Drops any queued `Shutdown` commands so a route re-entry `SwitchScene`
+/// in the same frame cannot tear down newly attached canvas listeners.
+pub fn strip_pending_shutdown_commands() {
+    if let Ok(mut queue) = global_command_queue().lock() {
+        queue
+            .commands
+            .retain(|c| !matches!(c, InboundCommand::Shutdown));
+    }
+}
+
 pub fn take_global_commands() -> (Vec<InboundCommand>, bool) {
     if let Ok(mut queue) = global_command_queue().lock() {
         let cmds = std::mem::take(&mut queue.commands);

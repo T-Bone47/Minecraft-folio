@@ -37,7 +37,7 @@ pub fn ObservatoryPage() -> impl IntoView {
                     </h1>
                     <p class="font-mono text-xs sm:text-sm text-zinc-300 max-w-3xl bg-black/40 p-3 border-l-2 border-cyan-400">
                         {format!(
-                            "STATIC SNAPSHOT captured at {}. Displays {} tracked repositories and {} recorded passing tests. Zero uncached client-side GitHub API polling is performed at runtime.",
+                            "STATIC SNAPSHOT captured at {}. Displays {} tracked repositories and {} recorded passing tests. Zero uncached client-side GitHub API polling is performed at runtime. Note: the Minecraft-folio entry reflects the upstream main TypeScript baseline snapshot prior to this Rust branch.",
                             snap.fetched_at, snap.total_repositories, snap.total_passing_tests
                         )}
                     </p>
@@ -71,7 +71,7 @@ pub fn ObservatoryPage() -> impl IntoView {
                         <h2 class="font-pixel text-[11px] text-white uppercase">
                             {format!("{} Repositories · Last Checked {}", snap.total_repositories, snap.fetched_at)}
                         </h2>
-                        <div class="overflow-x-auto max-w-full">
+                        <div class="hidden md:block overflow-x-auto max-w-full">
                             <table class="w-full min-w-[640px] text-left font-mono text-xs border-collapse">
                                 <thead>
                                     <tr class="border-b border-[#3f4756] text-zinc-400 text-[10px] uppercase">
@@ -83,11 +83,11 @@ pub fn ObservatoryPage() -> impl IntoView {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {snap.repositories.into_iter().map(|repo| {
-                                        let name = field_str(&repo, "fullName").to_string();
-                                        let url = field_str(&repo, "url").to_string();
-                                        let lang = field_str(&repo, "primaryLanguage").to_string();
-                                        let ci = field_str(&repo, "ciStatus").to_string();
+                                    {snap.repositories.iter().map(|repo| {
+                                        let name = field_str(repo, "fullName").to_string();
+                                        let url = field_str(repo, "url").to_string();
+                                        let lang = field_str(repo, "primaryLanguage").to_string();
+                                        let ci = field_str(repo, "ciStatus").to_string();
                                         let sha = repo.get("lastCommit").and_then(|c| c.get("sha")).and_then(Value::as_str).unwrap_or("-").to_string();
                                         let bench = repo.get("verifiedBenchmark").and_then(|b| b.get("value")).and_then(Value::as_str).unwrap_or("-").to_string();
                                         view! {
@@ -104,6 +104,38 @@ pub fn ObservatoryPage() -> impl IntoView {
                                     }).collect_view()}
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="md:hidden space-y-2.5 font-mono text-xs">
+                            {snap.repositories.into_iter().map(|repo| {
+                                let name = field_str(&repo, "fullName").to_string();
+                                let url = field_str(&repo, "url").to_string();
+                                let lang = field_str(&repo, "primaryLanguage").to_string();
+                                let ci = field_str(&repo, "ciStatus").to_string();
+                                let sha = repo.get("lastCommit").and_then(|c| c.get("sha")).and_then(Value::as_str).unwrap_or("-").to_string();
+                                let bench = repo.get("verifiedBenchmark").and_then(|b| b.get("value")).and_then(Value::as_str).unwrap_or("-").to_string();
+                                view! {
+                                    <article class="p-3 bg-[#121418] border border-[#2d333d] space-y-2">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <a href=url target="_blank" rel="noopener noreferrer" class="text-cyan-300 font-bold break-all hover:underline">{name}</a>
+                                            <span class="px-1.5 py-0.5 border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 text-[10px] uppercase shrink-0">{ci}</span>
+                                        </div>
+                                        <dl class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
+                                            <div>
+                                                <dt class="text-[10px] text-zinc-400 uppercase">"Language"</dt>
+                                                <dd class="text-zinc-200">{lang}</dd>
+                                            </div>
+                                            <div>
+                                                <dt class="text-[10px] text-zinc-400 uppercase">"Latest Commit"</dt>
+                                                <dd class="text-amber-300">{sha}</dd>
+                                            </div>
+                                            <div class="col-span-2">
+                                                <dt class="text-[10px] text-zinc-400 uppercase">"Benchmark"</dt>
+                                                <dd class="text-zinc-200 break-words">{bench}</dd>
+                                            </div>
+                                        </dl>
+                                    </article>
+                                }
+                            }).collect_view()}
                         </div>
                     </div>
                 </VoxelPanel>

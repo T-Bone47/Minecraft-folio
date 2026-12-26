@@ -230,7 +230,15 @@ fn prerender_generates_static_seo_shells_for_all_routes() {
     assert_eq!(routes.len(), 33);
     let written =
         write_prerendered_shells(&out_dir).expect("write_prerendered_shells should succeed");
-    assert_eq!(written.len(), 43);
+    assert_eq!(written.len(), 42);
+    let mut unique_paths = std::collections::BTreeSet::new();
+    for p in &written {
+        assert!(
+            unique_paths.insert(p.clone()),
+            "duplicate prerender write detected: {}",
+            p.display()
+        );
+    }
 
     let index_html = std::fs::read_to_string(out_dir.join("index.html")).unwrap();
     assert!(index_html.contains("ASISH OLIVER M"));
@@ -503,5 +511,55 @@ fn build_all_cli_subcommand_writes_assets_seo_and_prerender_preserving_shell() {
     }
     let idx = std::fs::read_to_string(out_dir.join("index.html")).unwrap();
     assert!(idx.contains("/app.js") && idx.contains("id=\"prerender-shell\""));
+    let _ = std::fs::remove_dir_all(&out_dir);
+}
+
+#[test]
+fn preview_prerender_injects_noindex_strips_canonical_and_removes_stale_sitemap() {
+    use frontier_tools::sitemap_gen::write_seo_files;
+
+    let out_dir = temp_test_dir("preview-noindex");
+    let _ = std::fs::remove_dir_all(&out_dir);
+    std::fs::create_dir_all(&out_dir).unwrap();
+
+    let shell_with_canonical = r#"<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Trunk</title>
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="canonical" href="https://asish-engineering-world.vercel.app/" />
+    <script type="module">import init from '/app.js';</script>
+  </head>
+  <body></body>
+</html>"#;
+    std::fs::write(out_dir.join("index.html"), shell_with_canonical).unwrap();
+    std::fs::write(out_dir.join("sitemap.xml"), "<urlset>stale</urlset>").unwrap();
+
+    let preview_env = SiteEnvironment {
+        node_env: Some("production".into()),
+        vercel_env: Some("preview".into()),
+        site_origin: Some("https://asish-engineering-world.vercel.app".into()),
+        ..Default::default()
+    };
+    write_seo_files(&out_dir, &preview_env).expect("preview write_seo_files must succeed");
+    assert!(
+        !out_dir.join("sitemap.xml").exists(),
+        "stale sitemap.xml must be removed when !config.indexable"
+    );
+
+    write_prerendered_shells_with_options(&out_dir, None, None)
+        .expect("preview prerender must succeed");
+    for rel in ["index.html", "work/index.html", "_prerender/world.html"] {
+        let html = std::fs::read_to_string(out_dir.join(rel)).unwrap();
+        assert!(
+            html.contains("<meta name=\"robots\" content=\"noindex\" />"),
+            "{rel} missing noindex meta tag"
+        );
+        assert!(
+            !html.contains("rel=\"canonical\""),
+            "{rel} must strip canonical link when non-indexable"
+        );
+    }
+
     let _ = std::fs::remove_dir_all(&out_dir);
 }

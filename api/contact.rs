@@ -146,6 +146,14 @@ where
     }
 }
 
+fn sanitize_log_preview(raw: &str, api_key: &str) -> String {
+    raw.replace(api_key, "<redacted>")
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(300)
+        .collect()
+}
+
 async fn handle_request<B>(
     req: HttpRequest<B>,
     config: &RuntimeConfig,
@@ -235,11 +243,7 @@ where
                 Ok(response) => {
                     let status = response.status();
                     let detail = response.text().await.unwrap_or_default();
-                    let preview: String = detail
-                        .replace(&dispatch.api_key, "<redacted>")
-                        .chars()
-                        .take(300)
-                        .collect();
+                    let preview = sanitize_log_preview(&detail, &dispatch.api_key);
                     eprintln!("contact form: provider rejected the message ({status}) {preview}");
                     resend_failure_response(
                         &dispatch.submission,
@@ -247,7 +251,7 @@ where
                     )
                 }
                 Err(error) => {
-                    let sanitized = error.to_string().replace(&dispatch.api_key, "<redacted>");
+                    let sanitized = sanitize_log_preview(&error.to_string(), &dispatch.api_key);
                     eprintln!("contact form: provider request failed ({sanitized})");
                     resend_failure_response(
                         &dispatch.submission,
@@ -343,6 +347,18 @@ mod tests {
             format_iso8601_utc(1_798_174_800, 123),
             "2026-12-25T05:00:00.123Z"
         );
+    }
+
+    #[test]
+    fn sanitizes_provider_log_previews_against_injection_and_secret_leak() {
+        let raw = "err\r\nforged\x1b[31msecret=re_live_123\x00end";
+        let sanitized = sanitize_log_preview(raw, "re_live_123");
+        assert!(!sanitized.contains('\r'));
+        assert!(!sanitized.contains('\n'));
+        assert!(!sanitized.contains('\x1b'));
+        assert!(!sanitized.contains('\0'));
+        assert!(!sanitized.contains("re_live_123"));
+        assert!(sanitized.contains("<redacted>"));
     }
 
     #[tokio::test]

@@ -1,49 +1,49 @@
 {
-  "measuredAt": "2026-12-25T17:49:03.489Z",
+  "measuredAt": "2026-12-26T06:30:11.640Z",
   "totalFiles": 69,
   "total": {
-    "raw": 20403352,
-    "gzip": 7594502,
-    "brotli": 5149180
+    "raw": 20402901,
+    "gzip": 7594941,
+    "brotli": 5150214
   },
   "initialHomeDownload": {
     "files": [
-      "frontier-web-3bda04a32a11ba25_bg.wasm",
-      "frontier-web-5d959ff841460094.js",
-      "generated-7d4ad2cb7c498491.css",
+      "frontier-web-7517a7a18a89657e_bg.wasm",
+      "frontier-web-f56923d40a8cc8f5.js",
+      "generated-2078bc797d3a0a39.css",
       "index.html",
       "snippets/frontier-web-1255af7220ae260b/inline0.js"
     ],
-    "raw": 3928855,
-    "gzip": 1489471,
-    "brotli": 1081782,
+    "raw": 3927460,
+    "gzip": 1489509,
+    "brotli": 1081708,
     "breakdown": [
       {
-        "path": "frontier-web-3bda04a32a11ba25_bg.wasm",
-        "raw": 3741791,
-        "gzip": 1455339,
-        "brotli": 1053785,
+        "path": "frontier-web-7517a7a18a89657e_bg.wasm",
+        "raw": 3739191,
+        "gzip": 1455193,
+        "brotli": 1053533,
         "ext": ".wasm"
       },
       {
-        "path": "frontier-web-5d959ff841460094.js",
-        "raw": 64919,
-        "gzip": 10760,
-        "brotli": 9102,
+        "path": "frontier-web-f56923d40a8cc8f5.js",
+        "raw": 65445,
+        "gzip": 10825,
+        "brotli": 9162,
         "ext": ".js"
       },
       {
-        "path": "generated-7d4ad2cb7c498491.css",
-        "raw": 117374,
-        "gzip": 21410,
-        "brotli": 17348,
+        "path": "generated-2078bc797d3a0a39.css",
+        "raw": 118053,
+        "gzip": 21531,
+        "brotli": 17469,
         "ext": ".css"
       },
       {
         "path": "index.html",
         "raw": 3551,
-        "gzip": 1507,
-        "brotli": 1158,
+        "gzip": 1505,
+        "brotli": 1155,
         "ext": ".html"
       },
       {
@@ -57,53 +57,53 @@
   },
   "worldLazyDownload": {
     "files": [
-      "world-engine/frontier_world.js",
-      "world-engine/frontier_world_bg.wasm"
+      "world-engine/frontier_world_bg.wasm",
+      "world-engine/frontier_world.js"
     ],
-    "raw": 16148989,
-    "gzip": 5937423,
-    "brotli": 3918454,
+    "raw": 16149868,
+    "gzip": 5937766,
+    "brotli": 3919560,
     "breakdown": [
+      {
+        "path": "world-engine/frontier_world_bg.wasm",
+        "raw": 16037228,
+        "gzip": 5921696,
+        "brotli": 3906026,
+        "ext": ".wasm"
+      },
       {
         "path": "world-engine/frontier_world.js",
         "raw": 112640,
         "gzip": 16070,
         "brotli": 13534,
         "ext": ".js"
-      },
-      {
-        "path": "world-engine/frontier_world_bg.wasm",
-        "raw": 16036349,
-        "gzip": 5921353,
-        "brotli": 3904920,
-        "ext": ".wasm"
       }
     ]
   },
   "byExt": {
+    ".html": {
+      "files": 39,
+      "raw": 138409,
+      "gzip": 60583,
+      "brotli": 46875
+    },
     "(none)": {
       "files": 1,
       "raw": 0,
       "gzip": 20,
       "brotli": 1
     },
-    ".html": {
-      "files": 39,
-      "raw": 138366,
-      "gzip": 60538,
-      "brotli": 46886
+    ".png": {
+      "files": 11,
+      "raw": 111269,
+      "gzip": 81980,
+      "brotli": 81542
     },
     ".pdf": {
       "files": 4,
       "raw": 47814,
       "gzip": 14150,
       "brotli": 11372
-    },
-    ".png": {
-      "files": 11,
-      "raw": 111269,
-      "gzip": 81980,
-      "brotli": 81542
     },
     ".ico": {
       "files": 1,
@@ -113,21 +113,21 @@
     },
     ".wasm": {
       "files": 2,
-      "raw": 19778140,
-      "gzip": 7376692,
-      "brotli": 4958705
+      "raw": 19776419,
+      "gzip": 7376889,
+      "brotli": 4959559
     },
     ".js": {
       "files": 5,
-      "raw": 195488,
-      "gzip": 33243,
-      "brotli": 28128
+      "raw": 196036,
+      "gzip": 33319,
+      "brotli": 28198
     },
     ".css": {
       "files": 1,
-      "raw": 117374,
-      "gzip": 21410,
-      "brotli": 17348
+      "raw": 118053,
+      "gzip": 21531,
+      "brotli": 17469
     },
     ".txt": {
       "files": 4,
@@ -145,23 +145,23 @@
   "largest": [
     {
       "path": "world-engine/frontier_world_bg.wasm",
-      "raw": 16036349,
-      "gzip": 5921353,
-      "brotli": 3904920,
+      "raw": 16037228,
+      "gzip": 5921696,
+      "brotli": 3906026,
       "ext": ".wasm"
     },
     {
-      "path": "frontier-web-3bda04a32a11ba25_bg.wasm",
-      "raw": 3741791,
-      "gzip": 1455339,
-      "brotli": 1053785,
+      "path": "frontier-web-7517a7a18a89657e_bg.wasm",
+      "raw": 3739191,
+      "gzip": 1455193,
+      "brotli": 1053533,
       "ext": ".wasm"
     },
     {
-      "path": "generated-7d4ad2cb7c498491.css",
-      "raw": 117374,
-      "gzip": 21410,
-      "brotli": 17348,
+      "path": "generated-2078bc797d3a0a39.css",
+      "raw": 118053,
+      "gzip": 21531,
+      "brotli": 17469,
       "ext": ".css"
     },
     {
@@ -172,10 +172,10 @@
       "ext": ".js"
     },
     {
-      "path": "frontier-web-5d959ff841460094.js",
-      "raw": 64919,
-      "gzip": 10760,
-      "brotli": 9102,
+      "path": "frontier-web-f56923d40a8cc8f5.js",
+      "raw": 65445,
+      "gzip": 10825,
+      "brotli": 9162,
       "ext": ".js"
     },
     {
@@ -208,9 +208,9 @@
     },
     {
       "path": "static-bridge/sourcecore-python.worker.js",
-      "raw": 13518,
-      "gzip": 4756,
-      "brotli": 4096,
+      "raw": 13540,
+      "gzip": 4767,
+      "brotli": 4106,
       "ext": ".js"
     },
     {
@@ -244,42 +244,42 @@
     {
       "path": "_prerender/recruiter-ai-ml.html",
       "raw": 5493,
-      "gzip": 2016,
-      "brotli": 1576,
+      "gzip": 2018,
+      "brotli": 1565,
       "ext": ".html"
     },
     {
       "path": "_prerender/recruiter-software-engineering.html",
       "raw": 5427,
-      "gzip": 2010,
-      "brotli": 1563,
+      "gzip": 2012,
+      "brotli": 1571,
       "ext": ".html"
     },
     {
       "path": "_prerender/recruiter.html",
       "raw": 4721,
       "gzip": 2029,
-      "brotli": 1573,
+      "brotli": 1571,
       "ext": ".html"
     },
     {
       "path": "_prerender/dossier-systems.html",
       "raw": 4615,
       "gzip": 1922,
-      "brotli": 1518,
+      "brotli": 1524,
       "ext": ".html"
     },
     {
       "path": "projects/index.html",
       "raw": 4575,
-      "gzip": 1986,
-      "brotli": 1567,
+      "gzip": 1987,
+      "brotli": 1570,
       "ext": ".html"
     },
     {
       "path": "_prerender/dossier-motorsport.html",
       "raw": 4554,
-      "gzip": 1829,
+      "gzip": 1830,
       "brotli": 1451,
       "ext": ".html"
     }

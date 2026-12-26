@@ -351,7 +351,11 @@ pub fn spawn_driveable_and_ghost_cars(
     let red = palette.get("chrome_red");
     let tire = palette.get("tire_black");
     let rim = palette.get("curb_white");
-    let screen = palette.get("monitor_screen");
+    let dark = palette.get("dark_void");
+    let led_green = palette.get("accent_emerald");
+    let led_amber = palette.get("accent_amber");
+    let led_red = palette.get("accent_red");
+    let led_cyan = palette.get("accent_cyan");
     let wheel_front = meshes.add(Cylinder::new(0.38, 0.36));
     let wheel_rear = meshes.add(Cylinder::new(0.44, 0.48));
     let rim_front = meshes.add(Cylinder::new(0.2, 0.38));
@@ -483,7 +487,61 @@ pub fn spawn_driveable_and_ghost_cars(
                     [0.12, 0.42, 0.15],
                 );
                 spawn_box(sw, &cube, red.clone(), [0.0, -0.18, 0.0], [0.7, 0.07, 0.09]);
-                spawn_box(sw, &cube, screen, [0.0, 0.02, -0.06], [0.52, 0.22, 0.02]);
+                // Recessed carbon telemetry display + 9-LED RPM shift strip
+                spawn_box(
+                    sw,
+                    &cube,
+                    dark.clone(),
+                    [0.0, 0.02, -0.055],
+                    [0.54, 0.23, 0.02],
+                );
+                for i in 0..9_usize {
+                    let lx = -0.20 + (i as f32) * 0.05;
+                    let mat = if i < 3 {
+                        led_green.clone()
+                    } else if i < 6 {
+                        led_amber.clone()
+                    } else {
+                        led_red.clone()
+                    };
+                    spawn_box(sw, &cube, mat, [lx, 0.095, -0.068], [0.036, 0.032, 0.012]);
+                }
+                // Gear/speed/ERS/delta color telemetry bars facing cockpit camera (-Z)
+                spawn_box(
+                    sw,
+                    &cube,
+                    led_cyan.clone(),
+                    [-0.14, 0.025, -0.068],
+                    [0.20, 0.034, 0.012],
+                );
+                spawn_box(
+                    sw,
+                    &cube,
+                    led_green.clone(),
+                    [0.13, 0.025, -0.068],
+                    [0.18, 0.034, 0.012],
+                );
+                spawn_box(
+                    sw,
+                    &cube,
+                    led_amber.clone(),
+                    [-0.11, -0.03, -0.068],
+                    [0.26, 0.028, 0.012],
+                );
+                spawn_box(
+                    sw,
+                    &cube,
+                    led_red.clone(),
+                    [0.16, -0.03, -0.068],
+                    [0.12, 0.028, 0.012],
+                );
+                spawn_box(
+                    sw,
+                    &cube,
+                    led_cyan,
+                    [0.0, -0.072, -0.068],
+                    [0.42, 0.018, 0.012],
+                );
             });
             // Sidepods & rear wing
             for sx in [-0.72_f32, 0.72] {

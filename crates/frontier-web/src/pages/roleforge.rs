@@ -7,12 +7,11 @@ use crate::components::voxel_ui::{
 use crate::pages::download_text_file;
 use frontier_core::roleforge::{
     EvidenceMatchResult, EvidenceMatchSummary, RequirementPriority, RoleRequirement,
-    VisitorTimeBudget, add_custom_requirement, canonical_skill_taxonomy, compile_mission,
-    compile_mission_v2, create_requirements_from_parsed_candidates,
-    create_requirements_from_preset, curated_role_presets, engineering_evidence_graph,
-    generate_evidence_brief, match_requirements_to_evidence, parse_job_description,
-    remove_requirement, sanitize_job_description_text, summarize_evidence_matches,
-    update_requirement_importance, update_requirement_priority,
+    VisitorTimeBudget, add_custom_requirement, canonical_skill_taxonomy, compile_mission_v2,
+    create_requirements_from_parsed_candidates, create_requirements_from_preset,
+    curated_role_presets, engineering_evidence_graph, match_requirements_to_evidence,
+    parse_job_description, remove_requirement, sanitize_job_description_text,
+    summarize_evidence_matches, update_requirement_importance, update_requirement_priority,
 };
 use leptos::prelude::*;
 
@@ -335,10 +334,9 @@ pub fn RoleForgePage() -> impl IntoView {
                                             <button
                                                 type="button"
                                                 on:click=move |_| {
-                                                    let m1 = compile_mission("Custom Role", "custom-role", &requirements.get_untracked(), budget.get_untracked(), None);
-                                                    let brief = generate_evidence_brief(&m1, Some("Custom Role"));
-                                                    if let Ok(json_str) = serde_json::to_string_pretty(&brief) {
-                                                        download_text_file("roleforge-evidence-brief.json", "application/json", &json_str);
+                                                    let m2 = mission_v2.get_untracked();
+                                                    if let Ok(json_str) = serde_json::to_string_pretty(&m2) {
+                                                        download_text_file("roleforge-mission-v2-brief.json", "application/json", &json_str);
                                                     }
                                                 }
                                                 class="voxel-btn voxel-btn-cyan px-3 py-1.5 text-[10px] font-pixel"

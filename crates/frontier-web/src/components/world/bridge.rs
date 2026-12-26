@@ -409,6 +409,8 @@ impl WorldUiState {
 
     pub fn is_gameplay_blocked_tracked(&self, app_state: &AppState) -> bool {
         self.show_boot.get()
+            || self.context_lost.get()
+            || self.showcase_active.get()
             || app_state.cli_open.get()
             || app_state.minimap_open.get()
             || app_state.directory_open.get()
@@ -428,6 +430,8 @@ impl WorldUiState {
 
     pub fn is_gameplay_blocked_untracked(&self, app_state: &AppState) -> bool {
         self.show_boot.get_untracked()
+            || self.context_lost.get_untracked()
+            || self.showcase_active.get_untracked()
             || app_state.cli_open.get_untracked()
             || app_state.minimap_open.get_untracked()
             || app_state.directory_open.get_untracked()

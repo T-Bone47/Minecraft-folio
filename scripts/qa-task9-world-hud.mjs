@@ -481,6 +481,9 @@ try {
       waitUntil: 'domcontentloaded',
       timeout: 60_000,
     });
+    await dp.waitForSelector('[data-testid="world-mount-status"][data-world-ready="true"]', {
+      timeout: 60_000,
+    });
     await dp.waitForSelector('[data-testid="director-showcase"]', { timeout: 25_000 });
     assert.ok(await dp.$eval('body', (e) => e.innerText.includes('STEP 1 OF 4')));
     // Confirm fine-grained tick updates preserve DOM node identity and button focus across pause/resume

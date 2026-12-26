@@ -141,12 +141,12 @@ pub fn MultiversePage() -> impl IntoView {
                                         style=border_style
                                     >
                                         <div class="space-y-4 min-w-0">
-                                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#252a36]">
-                                                <div class="min-w-0">
+                                            <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#252a36] min-h-[52px]">
+                                                <div class="min-w-0 flex-1">
                                                     <span class="font-pixel text-[9px] text-amber-400 uppercase block">{category}</span>
                                                     <span class="font-mono text-[11px] text-zinc-300 block truncate">{domain}</span>
                                                 </div>
-                                                <VoxelBadge tone=VoxelBadgeTone::Gold>{prov}</VoxelBadge>
+                                                <VoxelBadge tone=VoxelBadgeTone::Gold class="shrink-0 whitespace-nowrap">{if prov.is_empty() { "PINNED".to_string() } else { prov }}</VoxelBadge>
                                             </div>
                                             <div class="space-y-1.5">
                                                 <h3 class="font-pixel text-sm sm:text-base text-white">{name}</h3>

@@ -184,7 +184,7 @@ pub fn WorldPage() -> impl IntoView {
                             .mount_status
                             .try_set(String::from("3D WORLD ACTIVE (WEBGL2 + RAPIER3D)"));
                         dispatch_command(InboundCommand::SetReducedMotion(rm));
-                        let blocked = ui.is_gameplay_blocked_tracked(&app_state);
+                        let blocked = ui.is_gameplay_blocked_untracked(&app_state);
                         dispatch_command(InboundCommand::SetGameplayBlocked(blocked));
                         if !blocked {
                             crate::components::world::bridge::focus_world_canvas();
@@ -323,6 +323,8 @@ pub fn WorldPage() -> impl IntoView {
         });
 
         on_cleanup(move || {
+            let _ = app_state.minimap_open.try_set(false);
+            let _ = app_state.directory_open.try_set(false);
             dispatch_command(InboundCommand::SetGameplayBlocked(true));
             js_interop::park_world_canvas_js();
             callbacks.set_value(None);

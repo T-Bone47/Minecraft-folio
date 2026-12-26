@@ -920,6 +920,17 @@ pub fn execute_cli_command(raw_input: &str) -> CliCommandResult {
             } else {
                 format!("/{raw_dest}")
             };
+            if raw_input.chars().any(char::is_control)
+                || raw_dest.starts_with("//")
+                || raw_dest.contains("://")
+                || !is_safe_internal_path(&dest)
+            {
+                return CliCommandResult {
+                    status: "error".to_string(),
+                    output: "Invalid destination: only safe internal paths (e.g. /garage, /telemetry) are allowed.".to_string(),
+                    system_action: None,
+                };
+            }
             CliCommandResult {
                 status: "success".to_string(),
                 output: format!("Navigating to {dest} ..."),
@@ -943,4 +954,14 @@ pub fn execute_cli_command(raw_input: &str) -> CliCommandResult {
             system_action: None,
         },
     }
+}
+
+/// Validates that a navigation destination is a safe same-origin relative path:
+/// must start with `/`, must not be protocol-relative (`//`), must not contain `\`,
+/// and must not contain any control characters.
+pub fn is_safe_internal_path(path: &str) -> bool {
+    path.starts_with('/')
+        && !path.starts_with("//")
+        && !path.contains('\\')
+        && !path.chars().any(char::is_control)
 }

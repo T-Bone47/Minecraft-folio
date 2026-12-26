@@ -33,7 +33,7 @@ pub fn WorldModalFrame(
 
         on_cleanup(move || {
             let prev = previous.try_get_value().flatten();
-            if prev.is_some() {
+            if prev.as_ref().is_some_and(|el| el.is_connected()) {
                 focus::focus_element_after_frame(prev);
             } else {
                 focus_world_canvas();

@@ -59,6 +59,34 @@ pub fn ProfilePage() -> impl IntoView {
     let resume_href = SITE_ASSETS.resume_pdf.to_string();
     let email_href = format!("mailto:{}", profile.links.email);
 
+    #[cfg(target_arch = "wasm32")]
+    {
+        use crate::components::focus;
+        use crate::state::AppState;
+        use leptos_router::hooks::use_navigate;
+        let navigate = use_navigate();
+        let app_state = use_context::<AppState>();
+        let _dossier_key =
+            window_event_listener(leptos::ev::keydown, move |e: web_sys::KeyboardEvent| {
+                if e.repeat()
+                    || e.ctrl_key()
+                    || e.meta_key()
+                    || e.alt_key()
+                    || focus::is_text_input_target(e.target())
+                    || modal_open.try_get_untracked().unwrap_or(false)
+                    || app_state
+                        .as_ref()
+                        .is_some_and(|s| s.cli_open.try_get_untracked().unwrap_or(false))
+                {
+                    return;
+                }
+                if matches!(e.key().as_str(), "p" | "P") {
+                    e.prevent_default();
+                    navigate("/dossier?track=architect", Default::default());
+                }
+            });
+    }
+
     view! {
         <div class=move || {
             if dirt_mode.get() {

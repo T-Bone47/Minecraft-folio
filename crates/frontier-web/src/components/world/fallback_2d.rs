@@ -155,7 +155,7 @@ pub fn WorldFallback() -> impl IntoView {
                                     stroke-dasharray="4 4"
                                 />
                                 <rect x="122" y="235" width="36" height="8" fill="#ffffff" stroke="#000000" stroke-width="1" />
-                                <text x="140" y="230" fill="#f4f4f5" font-size="8" font-weight="bold" text-anchor="middle">
+                                <text x="140" y="255" fill="#f4f4f5" font-size="8" font-weight="bold" text-anchor="middle">
                                     "START / FINISH"
                                 </text>
                                 {FACILITIES

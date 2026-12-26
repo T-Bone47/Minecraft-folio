@@ -449,6 +449,16 @@ fn return_to_spawn_places_player_on_garage_approach_lane() {
 fn campus_stations_keep_garage_in_range_at_approach_and_interior() {
     let stations = CampusStations::from_canonical();
 
+    let spawn = stations
+        .nearest_prompt(-12.0, 7.2)
+        .expect("spawn (-12.0, 7.2) facing garage must return prompt");
+    assert_eq!(
+        spawn.facility,
+        ActiveFacilityKind::Garage,
+        "spawn looking north into Garage must prompt Garage, not Operations HQ"
+    );
+    assert!(spawn.in_range);
+
     let approach = stations
         .nearest_prompt(-12.0, 3.5)
         .expect("garage approach must return prompt");
@@ -460,4 +470,62 @@ fn campus_stations_keep_garage_in_range_at_approach_and_interior() {
         .expect("garage interior (-12.0, -4.4) must stay in range");
     assert_eq!(interior.facility, ActiveFacilityKind::Garage);
     assert!(interior.in_range);
+
+    let ops = stations
+        .nearest_prompt(-12.0, 11.2)
+        .expect("operations approach (-12.0, 11.2) must prompt Operations HQ");
+    assert_eq!(ops.facility, ActiveFacilityKind::Operations);
+    assert!(ops.in_range);
+}
+
+#[test]
+fn outer_rim_pythagorean_columns_are_flattened_without_orphan_pillars() {
+    for (x, z) in [
+        (-48, 20),
+        (48, 20),
+        (-48, -20),
+        (48, -20),
+        (-20, 48),
+        (20, 48),
+        (-20, -48),
+        (20, -48),
+    ] {
+        let col = sample_column(x, z);
+        assert_eq!(
+            col.height, 0,
+            "outer-rim column ({x}, {z}) must be flattened, got height {}",
+            col.height
+        );
+    }
+}
+
+#[test]
+fn same_frame_shutdown_then_switch_scene_keeps_target_mode_and_strips_pending_shutdown() {
+    let mut app = build_headless_test_app(QualityTier::Low);
+    app.update();
+
+    {
+        let mut s = app.world_mut().resource_mut::<WorldStateResource>();
+        s.pending_commands.push(InboundCommand::Shutdown);
+        s.pending_commands
+            .push(InboundCommand::SwitchScene(WorldAppMode::Explore));
+    }
+    app.update();
+    assert_eq!(
+        app.world().resource::<WorldStateResource>().mode,
+        WorldAppMode::Explore
+    );
+
+    frontier_world::bridge::push_global_command(InboundCommand::Shutdown);
+    frontier_world::bridge::push_global_command(InboundCommand::SetQuality(QualityTier::High));
+    frontier_world::bridge::strip_pending_shutdown_commands();
+    let (cmds, _) = frontier_world::bridge::take_global_commands();
+    assert!(
+        cmds.iter().all(|c| !matches!(c, InboundCommand::Shutdown)),
+        "pending Shutdown must be stripped before pushing SwitchScene"
+    );
+    assert!(
+        cmds.iter()
+            .any(|c| matches!(c, InboundCommand::SetQuality(QualityTier::High)))
+    );
 }

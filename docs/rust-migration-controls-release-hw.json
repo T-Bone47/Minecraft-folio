@@ -13,9 +13,5 @@
     "Runtime WebGL context loss exposes fallback"
   ],
   "errors": [],
-  "passed": true,
-  "date": "2026-12-25T19:29:11.524Z",
-  "durationMs": 138103,
-  "softwareGL": false,
-  "exitCode": 0
+  "passed": true
 }

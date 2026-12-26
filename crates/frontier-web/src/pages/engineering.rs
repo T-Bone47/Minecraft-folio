@@ -386,7 +386,12 @@ pub fn EngineeringLabPage() -> impl IntoView {
                                     <option value="regression">"Regression (Lap Time)"</option>
                                     <option value="forecast">"Forecast (Demand)"</option>
                                 </select>
-                                <select class="bg-[#0b0d12] border border-[#3f4756] p-1.5 text-zinc-100"
+                                <select
+                                    class="bg-[#0b0d12] border border-[#3f4756] p-1.5 text-zinc-100"
+                                    prop:value=move || match ml_model.get() {
+                                        ModelId::Stump => "stump",
+                                        ModelId::Linear => "linear",
+                                    }
                                     on:change=move |ev| {
                                         let m = if event_target_value(&ev) == "stump" { ModelId::Stump } else { ModelId::Linear };
                                         let _ = ml_model.try_set(m);

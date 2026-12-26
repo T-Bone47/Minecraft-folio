@@ -18,7 +18,7 @@ pub fn FrontierDirectorLauncher(ui: WorldUiState) -> impl IntoView {
                     <button
                         type="button"
                         on:click=move |_| ui.experience_modal_open.set(true)
-                        class="flex items-center gap-2 px-3 py-1.5 bg-[#D71D35] hover:bg-[#b01428] text-white font-mono text-xs font-bold transition-colors"
+                        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#D71D35] hover:bg-[#b01428] text-white font-mono text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors"
                         title="Open Frontier Director 2.0 Engineering Showcases (Key: P)"
                     >
                         <span>"FRONTIER DIRECTOR"</span>
@@ -33,7 +33,7 @@ pub fn FrontierDirectorLauncher(ui: WorldUiState) -> impl IntoView {
                             ui.active_evidence_layer.set(String::from("problem"));
                             ui.inspector_open.set(true);
                         }
-                        class="flex items-center gap-1 px-2.5 py-1.5 text-zinc-200 hover:text-cyan-300 font-mono text-xs transition-colors"
+                        class="flex items-center gap-1 px-2.5 py-1.5 text-zinc-200 hover:text-cyan-300 font-mono text-[11px] sm:text-xs whitespace-nowrap transition-colors"
                         title="Directly inspect 6-layer engineering proof"
                     >
                         <span>"PROOF MODE"</span>

@@ -157,9 +157,14 @@ pub fn write_seo_files(out_dir: &Path, env: &SiteEnvironment) -> Result<(), Stri
         .map_err(|e| format!("Failed to create SEO output directory: {e}"))?;
     let sitemap = generate_sitemap_xml(env)?;
     let robots = generate_robots_txt(env)?;
+    let sitemap_path = out_dir.join("sitemap.xml");
     if !sitemap.is_empty() {
-        std::fs::write(out_dir.join("sitemap.xml"), sitemap)
+        std::fs::write(&sitemap_path, sitemap)
             .map_err(|e| format!("Failed to write sitemap.xml: {e}"))?;
+    } else if let Err(err) = std::fs::remove_file(&sitemap_path)
+        && err.kind() != std::io::ErrorKind::NotFound
+    {
+        return Err(format!("Failed to remove stale sitemap.xml: {err}"));
     }
     std::fs::write(out_dir.join("robots.txt"), robots)
         .map_err(|e| format!("Failed to write robots.txt: {e}"))?;

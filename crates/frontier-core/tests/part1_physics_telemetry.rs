@@ -1066,6 +1066,28 @@ fn replay_ts_recorded_part1_cases_jsonl() {
             other => panic!("unhandled case type: {other:?}"),
         };
 
+        // Intentional divergence from upstream 0ac043a TS recording at the exact
+        // outer rim radius hypot(x, z) == 52.0: TS used `< TRACK_HALF_WIDTH + 4.5`
+        // leaving 12 orphan height-3 dirt-and-grass pillars around the circuit edge.
+        // Rust uses `<=` in `is_circuit_area` to flatten those rim columns cleanly.
+        match (module, func, label) {
+            ("terrain", "sampleColumn", "col_52_0") => {
+                assert_json_approx(
+                    &actual,
+                    &serde_json::json!({"height": 0, "surfaceY": 0.5, "kind": "grass"}),
+                    1e-9,
+                    &ctx,
+                );
+                continue;
+            }
+            ("terrain", "isCircuitArea", "circ_52_0")
+            | ("terrain", "isFlattenedArea", "flat_52_0") => {
+                assert_json_approx(&actual, &Value::Bool(true), 1e-9, &ctx);
+                continue;
+            }
+            _ => {}
+        }
+
         assert_json_approx(&actual, expected, 1e-9, &ctx);
     }
     assert_eq!(count, 297, "expected all 297 TS-recorded cases to replay");

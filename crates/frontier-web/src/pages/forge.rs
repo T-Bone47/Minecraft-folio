@@ -101,44 +101,51 @@ pub fn ForgePage() -> impl IntoView {
                     </p>
                 </header>
 
-                <section class="flex flex-wrap items-center gap-2">
+                <section class="space-y-2.5">
                     <h2 class="sr-only">"Preset Blueprints"</h2>
-                    {preset_blueprints()
-                        .values()
-                        .map(|preset| {
-                            let p = preset.clone();
-                            let label = preset.name.clone();
-                            view! {
-                                <button
-                                    type="button"
-                                    data-preset-id=preset.id.clone()
-                                    on:click=move |_| {
-                                        let serialized = serialize_blueprint(&p).unwrap_or_default();
-                                        let _ = blueprint.try_set(p.clone());
-                                        let _ = import_json.try_set(serialized);
-                                        let _ = import_feedback.try_set(None);
-                                    }
-                                    class="voxel-btn px-3 py-1.5 text-[10px] font-pixel text-cyan-300 hover:text-white"
-                                >
-                                    {label}
-                                </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        {preset_blueprints()
+                            .values()
+                            .map(|preset| {
+                                let p = preset.clone();
+                                let label = preset.name.clone();
+                                view! {
+                                    <button
+                                        type="button"
+                                        data-preset-id=preset.id.clone()
+                                        on:click=move |_| {
+                                            let serialized = serialize_blueprint(&p).unwrap_or_default();
+                                            let _ = blueprint.try_set(p.clone());
+                                            let _ = import_json.try_set(serialized);
+                                            let _ = import_feedback.try_set(None);
+                                        }
+                                        class="voxel-btn px-3 py-1.5 text-[10px] font-pixel text-cyan-300 hover:text-white"
+                                    >
+                                        {label}
+                                    </button>
+                                }
+                            })
+                            .collect_view()}
+                    </div>
+                    <div class="pt-2.5 border-t border-[#2d333d] flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] text-zinc-400">
+                            "Run deterministic frame trace against the current DAG."
+                        </span>
+                        <button
+                            type="button"
+                            data-testid="forge-run-btn"
+                            disabled=move || !validation.get().valid
+                            on:click=move |_| {
+                                let bp = blueprint.get();
+                                let trace = execute_forge_pipeline(&bp, None);
+                                let _ = last_trace.try_set(Some(trace));
+                                let _ = debrief_open.try_set(true);
                             }
-                        })
-                        .collect_view()}
-                    <button
-                        type="button"
-                        data-testid="forge-run-btn"
-                        disabled=move || !validation.get().valid
-                        on:click=move |_| {
-                            let bp = blueprint.get();
-                            let trace = execute_forge_pipeline(&bp, None);
-                            let _ = last_trace.try_set(Some(trace));
-                            let _ = debrief_open.try_set(true);
-                        }
-                        class="voxel-btn voxel-btn-emerald px-4 py-1.5 text-[10px] font-pixel disabled:opacity-40 disabled:cursor-not-allowed"
-                    >
-                        "RUN SIMULATION & DEBRIEF"
-                    </button>
+                            class="voxel-btn voxel-btn-emerald px-4 py-2 text-[10px] font-pixel disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                        >
+                            "RUN SIMULATION & DEBRIEF"
+                        </button>
+                    </div>
                 </section>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 min-w-0">
@@ -307,21 +314,34 @@ pub fn ForgePage() -> impl IntoView {
                                         <div class="bg-[#0e1015] border border-[#2d333d] p-2">
                                             <svg viewBox=format!("0 0 760 {svg_h}") class="w-full h-auto max-w-full block" role="img" aria-label="Systems Forge directed graph">
                                                 <defs>
-                                                    <marker id="forge-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                                    <marker id="forge-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
                                                         <polygon points="0 0, 8 3, 0 6" fill="#22d3ee" />
                                                     </marker>
                                                 </defs>
                                                 {bp.edges.iter().map(|e| {
                                                     let p1 = pos_map.get(&e.source_node_id).copied().unwrap_or((20.0, 26.0));
                                                     let p2 = pos_map.get(&e.target_node_id).copied().unwrap_or((204.0, 26.0));
+                                                    let sx = p1.0 + 156.0;
+                                                    let sy = p1.1 + 28.0;
+                                                    let tx = p2.0 - 2.0;
+                                                    let ty = p2.1 + 28.0;
+                                                    let d = if (p2.1 - p1.1).abs() < 1.0 && p2.0 > p1.0 + 156.0 {
+                                                        format!("M {sx:.1} {sy:.1} H {tx:.1}")
+                                                    } else {
+                                                        let stub_x = (sx + 12.0).min(752.0);
+                                                        let gap_y = if p2.1 > p1.1 { p1.1 + 74.0 } else { (p1.1 - 16.0).max(8.0) };
+                                                        let entry_x = (p2.0 - 12.0).max(8.0);
+                                                        format!(
+                                                            "M {sx:.1} {sy:.1} H {stub_x:.1} V {gap_y:.1} H {entry_x:.1} V {ty:.1} H {tx:.1}"
+                                                        )
+                                                    };
                                                     view! {
-                                                        <line
-                                                            x1={format!("{:.1}", p1.0 + 156.0)}
-                                                            y1={format!("{:.1}", p1.1 + 28.0)}
-                                                            x2={format!("{:.1}", p2.0)}
-                                                            y2={format!("{:.1}", p2.1 + 28.0)}
+                                                        <path
+                                                            d={d}
+                                                            fill="none"
                                                             stroke="#22d3ee"
                                                             stroke-width="2"
+                                                            stroke-linejoin="miter"
                                                             marker-end="url(#forge-arrow)"
                                                         />
                                                     }

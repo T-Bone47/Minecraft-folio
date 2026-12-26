@@ -103,57 +103,57 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                             </div>
                         </div>
 
-                        <div class="pointer-events-auto hidden sm:flex min-w-0 max-w-[70%] flex-col items-end gap-1.5 sm:pt-7">
-                            <div class="flex flex-wrap justify-end items-center gap-1.5">
+                        <div class="pointer-events-auto hidden sm:flex min-w-0 max-w-[66%] flex-col items-end gap-1.5 sm:pt-7">
+                            <div class="flex flex-wrap justify-end items-center gap-1 bg-[#121418]/80 border border-[#323846] p-1">
                                 <a
                                     href={SITE_ASSETS.resume_pdf}
                                     download="Asish_Oliver_M_Resume.pdf"
-                                    class="mc-btn px-2.5 py-1.5 text-[10px] text-sky-300 hover:text-white font-bold"
+                                    class="mc-btn px-2 py-1 text-[10px] text-sky-300 hover:text-white font-bold whitespace-nowrap"
                                 >
                                     "RESUME"
                                 </a>
                                 <button
                                     type="button"
                                     on:click=move |_| dispatch_command(InboundCommand::StartDroneTour)
-                                    class="mc-btn px-2.5 py-1.5 text-[10px] text-red-300 hover:text-white font-bold"
+                                    class="mc-btn px-2 py-1 text-[10px] text-red-300 hover:text-white font-bold whitespace-nowrap"
                                 >
                                     "[T] TOUR"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=move |_| ui.roleforge_modal_open.set(true)
-                                    class="mc-btn px-2.5 py-1.5 text-[10px] text-amber-300 hover:text-white font-bold"
+                                    class="mc-btn px-2 py-1 text-[10px] text-amber-300 hover:text-white font-bold whitespace-nowrap"
                                 >
                                     "ROLEFORGE"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=move |_| ui.defense_modal_open.set(true)
-                                    class="mc-btn px-2.5 py-1.5 text-[10px] text-rose-300 hover:text-white font-bold"
+                                    class="mc-btn px-2 py-1 text-[10px] text-rose-300 hover:text-white font-bold whitespace-nowrap"
                                 >
                                     "DEFENSE"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=move |_| ui.xray_modal_open.set(true)
-                                    class="mc-btn px-2.5 py-1.5 text-[10px] text-cyan-300 hover:text-white font-bold"
+                                    class="mc-btn px-2 py-1 text-[10px] text-cyan-300 hover:text-white font-bold whitespace-nowrap"
                                 >
                                     "XRAY"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=move |_| ui.multiverse_modal_open.set(true)
-                                    class="mc-btn px-2.5 py-1.5 text-[10px] text-emerald-300 hover:text-white font-bold"
+                                    class="mc-btn px-2 py-1 text-[10px] text-emerald-300 hover:text-white font-bold whitespace-nowrap"
                                 >
                                     "MULTIVERSE"
                                 </button>
                             </div>
 
-                            <div class="flex flex-wrap justify-end items-center gap-1">
+                            <div class="flex flex-wrap justify-end items-center gap-1 bg-[#121418]/80 border border-[#323846] p-1">
                                 <button
                                     type="button"
                                     on:click=move |_| dispatch_command(InboundCommand::TogglePerspective)
-                                    class="mc-btn px-2 py-1 text-[9px] text-amber-300 hover:text-white"
+                                    class="mc-btn px-2 py-1 text-[10px] text-amber-300 hover:text-white whitespace-nowrap"
                                 >
                                     {move || {
                                         let label = if ui.telemetry.get().perspective
@@ -169,28 +169,28 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                                 <button
                                     type="button"
                                     on:click=move |_| ui.profile_modal_open.set(true)
-                                    class="mc-btn px-2 py-1 text-[9px] text-amber-300 hover:text-white"
+                                    class="mc-btn px-2 py-1 text-[10px] text-amber-300 hover:text-white whitespace-nowrap"
                                 >
                                     "PROFILE"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=move |_| app_state.directory_open.set(true)
-                                    class="mc-btn px-2 py-1 text-[9px] text-zinc-200 hover:text-white"
+                                    class="mc-btn px-2 py-1 text-[10px] text-zinc-200 hover:text-white whitespace-nowrap"
                                 >
                                     "[I] PROJECTS"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=move |_| app_state.minimap_open.update(|v| *v = !*v)
-                                    class="mc-btn px-2 py-1 text-[9px] text-zinc-200 hover:text-white"
+                                    class="mc-btn px-2 py-1 text-[10px] text-zinc-200 hover:text-white whitespace-nowrap"
                                 >
                                     "[M] MAP"
                                 </button>
                                 <button
                                     type="button"
                                     on:click=toggle_time
-                                    class="mc-btn px-2 py-1 text-[9px] text-sky-200 hover:text-white"
+                                    class="mc-btn px-2 py-1 text-[10px] text-sky-200 hover:text-white whitespace-nowrap"
                                 >
                                     {move || match ui.telemetry.get().time_of_day {
                                         TimeOfDay::Day => "DAY",
@@ -198,9 +198,6 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                                         TimeOfDay::Night => "NIGHT",
                                     }}
                                 </button>
-                            </div>
-
-                            <div class="flex flex-wrap justify-end items-center gap-1.5 text-[9px] font-mono">
                                 <div class="mc-btn px-1.5 py-0.5 flex items-center gap-1">
                                     {[
                                         (QualityTier::High, "HIGH"),
@@ -215,9 +212,9 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                                                     on:click=move |_| set_quality(tier)
                                                     class=move || {
                                                         if ui.quality.get() == tier {
-                                                            "px-1 text-[8px] text-purple-300 font-bold underline"
+                                                            "px-1 py-0.5 text-[10px] text-purple-300 font-bold underline whitespace-nowrap"
                                                         } else {
-                                                            "px-1 text-[8px] text-zinc-400 hover:text-white"
+                                                            "px-1 py-0.5 text-[10px] text-zinc-300 hover:text-white whitespace-nowrap"
                                                         }
                                                     }
                                                 >
@@ -230,7 +227,7 @@ pub fn WorldHUD(ui: WorldUiState) -> impl IntoView {
                                 <button
                                     type="button"
                                     on:click=move |_| app_state.show_performance_hud.update(|v| *v = !*v)
-                                    class="mc-btn px-1.5 py-0.5 text-[8px] text-zinc-300 hover:text-white"
+                                    class="mc-btn px-2 py-1 text-[10px] text-zinc-200 hover:text-white whitespace-nowrap"
                                 >
                                     "[F3]"
                                 </button>

@@ -2768,7 +2768,7 @@ pub fn generate_evidence_brief(
             "Minecraft-folio",
             "https://github.com/T-Bone47/Minecraft-folio",
             "a7c8e4b",
-            "Next.js 15 App Router & 60 FPS Three.js Voxel Engine",
+            "Rust / Leptos 0.8 & Bevy 0.20 + Rapier3D Voxel Engine",
         ),
     ];
 

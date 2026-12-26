@@ -247,6 +247,17 @@ fn gameplay_blocked_and_escape_priority_work_deterministically() {
         ui.show_boot.set(false);
         assert!(!ui.is_gameplay_blocked_untracked(&app_state));
 
+        // WebGL context loss and active Director showcase block gameplay cleanly.
+        ui.context_lost.set(true);
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
+        assert!(ui.is_gameplay_blocked_tracked(&app_state));
+        ui.context_lost.set(false);
+        ui.showcase_active.set(true);
+        assert!(ui.is_gameplay_blocked_untracked(&app_state));
+        assert!(ui.is_gameplay_blocked_tracked(&app_state));
+        ui.showcase_active.set(false);
+        assert!(!ui.is_gameplay_blocked_untracked(&app_state));
+
         // Opening CLI, Map, or Directory each blocks gameplay consistently.
         app_state.cli_open.set(true);
         assert!(ui.is_gameplay_blocked_untracked(&app_state));

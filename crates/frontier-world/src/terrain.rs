@@ -384,7 +384,8 @@ pub fn spawn_terrain(
             (grass_side, grass_side_mat.clone(), false),
             (grass_bottom, dirt_mat.clone(), false),
             (stone_base, stone_mat.clone(), false),
-            (stone_detail, stone_mat.clone(), true),
+            // Keep elevated stone pillars paired with grass tops so LOD culling never floats grass blocks.
+            (stone_detail, stone_mat.clone(), false),
             (path_mb, path_mat.clone(), true),
             (log_top, log_top_mat.clone(), false),
             (log_side, log_side_mat.clone(), false),

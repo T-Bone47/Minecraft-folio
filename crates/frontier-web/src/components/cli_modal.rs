@@ -2,10 +2,10 @@
 use crate::components::focus;
 use crate::components::voxel_ui::{IconSend, IconTerminal, IconTrash};
 use crate::state::AppState;
-use frontier_core::cli::{autocomplete_cli, execute_cli_command};
+use frontier_core::cli::{autocomplete_cli, execute_cli_command, is_safe_internal_path};
 use leptos::html;
 use leptos::prelude::*;
-use leptos_router::hooks::use_navigate;
+use leptos_router::hooks::{use_location, use_navigate};
 
 pub use crate::components::focus::{TabTrapDecision, decide_focus_trap_tab};
 
@@ -174,7 +174,9 @@ pub fn TerminalWindow(
                     return;
                 }
                 "navigate" => {
-                    if let Some(dest) = action.payload {
+                    if let Some(dest) = action.payload
+                        && is_safe_internal_path(&dest)
+                    {
                         if let Some(cb) = on_navigate {
                             cb.run(dest);
                         }
@@ -409,6 +411,13 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
     let trigger_ref = NodeRef::<html::Button>::new();
     let dialog_ref = NodeRef::<html::Div>::new();
     let navigate = use_navigate();
+    let location = use_location();
+    let is_3d_route = Memo::new(move |_| {
+        let p = location.pathname.get();
+        matches!(p.as_str(), "/world" | "/avatar")
+            || p.starts_with("/world/")
+            || p.starts_with("/avatar/")
+    });
 
     let close_overlay = Callback::new(move |()| {
         let _ = is_open.try_set(false);
@@ -417,7 +426,9 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
     });
 
     let handle_navigate = Callback::new(move |dest: String| {
-        navigate(&dest, Default::default());
+        if is_safe_internal_path(&dest) {
+            navigate(&dest, Default::default());
+        }
     });
 
     let on_dialog_keydown = move |e: web_sys::KeyboardEvent| {
@@ -460,7 +471,13 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
 
     view! {
         <>
-            <div class="fixed bottom-4 right-4 z-50 print:hidden">
+            <div class=move || {
+                if is_3d_route.get() {
+                    "hidden"
+                } else {
+                    "fixed top-[10px] right-2 xl:right-3 z-50 print:hidden"
+                }
+            }>
                 <button
                     id="cli-trigger-btn"
                     node_ref=trigger_ref
@@ -472,7 +489,7 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
                             let _ = is_open.try_set(true);
                         }
                     }
-                    class="min-h-[44px] min-w-[44px] px-3 py-1.5 flex items-center justify-center gap-2 font-pixel text-[10px] bg-[#171A20]/95 border-2 border-[#64C99B]/80 text-[#E8EBED] shadow-[0_4px_12px_rgba(0,0,0,0.85)] hover:bg-[#132920] hover:text-[#64C99B] transition-all hover:scale-105 active:scale-95"
+                    class="h-11 min-w-[44px] px-2 xl:px-3 flex items-center justify-center gap-1.5 font-pixel text-[10px] bg-[#171A20]/95 border-2 border-[#64C99B]/80 text-[#E8EBED] shadow-[2px_2px_0_#000000] hover:bg-[#132920] hover:text-[#64C99B] transition-colors active:translate-y-px"
                     title="Toggle Quake Engineering Shell (` or ~)"
                     aria-label=move || {
                         if is_open.get() {
@@ -483,9 +500,9 @@ pub fn GlobalQuakeTerminal() -> impl IntoView {
                     }
                     aria-expanded=move || if is_open.get() { "true" } else { "false" }
                 >
-                    <IconTerminal class="w-3.5 h-3.5 text-[#64C99B]" />
-                    <span class="hidden sm:inline">
-                        {move || if is_open.get() { "CLOSE SHELL [~]" } else { "CLI SHELL [~]" }}
+                    <IconTerminal class="w-3.5 h-3.5 text-[#64C99B] shrink-0" />
+                    <span class="hidden xl:inline whitespace-nowrap">
+                        {move || if is_open.get() { "CLOSE [~]" } else { "CLI [~]" }}
                     </span>
                 </button>
             </div>

@@ -776,6 +776,45 @@ fn handoff_proofcast_livepulse_dossier_chaos_cli_npc_visitor_contact_resume_mult
         execute_cli_command("silicon --circuit abs").status,
         "success"
     );
+    assert_eq!(
+        execute_cli_command("goto //evil.example").status,
+        "error",
+        "protocol-relative goto must be rejected"
+    );
+    assert!(
+        execute_cli_command("goto //evil.example")
+            .system_action
+            .is_none()
+    );
+    assert_eq!(
+        execute_cli_command("goto /\\evil.example").status,
+        "error",
+        "backslash goto must be rejected"
+    );
+    assert!(
+        execute_cli_command("goto /\\evil.example")
+            .system_action
+            .is_none()
+    );
+    assert_eq!(
+        execute_cli_command("goto /work\nHeader:x").status,
+        "error",
+        "control-character goto must be rejected"
+    );
+    assert_eq!(
+        execute_cli_command("goto /garage")
+            .system_action
+            .and_then(|a| a.payload)
+            .as_deref(),
+        Some("/garage")
+    );
+    assert_eq!(
+        execute_cli_command("goto telemetry")
+            .system_action
+            .and_then(|a| a.payload)
+            .as_deref(),
+        Some("/telemetry")
+    );
 
     // NPC & Visitor
     assert!(campus_workstations().len() >= 10);

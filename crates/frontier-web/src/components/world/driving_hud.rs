@@ -41,7 +41,14 @@ pub fn F1DrivingHUD(ui: WorldUiState) -> impl IntoView {
                                         (d.lap_progress * 100.0).clamp(0.0, 100.0)
                                     )}
                                 </span>
-                                <span>"W accelerate · S brake / reverse · A/D steer · Space brake · R reset"</span>
+                                <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px]">
+                                    <span class="whitespace-nowrap">"W accel"</span>
+                                    <span class="whitespace-nowrap">"S brake/rev"</span>
+                                    <span class="whitespace-nowrap">"A/D steer"</span>
+                                    <span class="whitespace-nowrap">"Space brake"</span>
+                                    <span class="whitespace-nowrap px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 text-amber-300 text-[10px]">"R reset"</span>
+                                    <span class="whitespace-nowrap px-1.5 py-0.5 bg-zinc-800 border border-zinc-600 text-cyan-300 text-[10px]">"C camera"</span>
+                                </div>
                                 <button
                                     type="button"
                                     on:click=move |_| {
@@ -51,7 +58,7 @@ pub fn F1DrivingHUD(ui: WorldUiState) -> impl IntoView {
                                 >
                                     "Reset vehicle"
                                 </button>
-                                <small>"Modernised Chrome Era simulator · fictional circuit · no gear/RPM model · C camera"</small>
+                                <small>"Modernised Chrome Era simulator · fictional circuit · no gear/RPM model"</small>
                             </div>
 
                             <div

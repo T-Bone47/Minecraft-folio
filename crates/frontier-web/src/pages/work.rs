@@ -298,7 +298,11 @@ pub fn WorkPage() -> impl IntoView {
                                                 </span>
                                             </div>
                                             <div class="font-pixel text-[9px] text-zinc-400 mc-text-shadow">
-                                                "TIER: CANONICAL PRODUCTION"
+                                                {match proj.status {
+                                                    ProjectStatus::Completed | ProjectStatus::Active => "TIER: CANONICAL PRODUCTION",
+                                                    ProjectStatus::NearCompletion | ProjectStatus::InDevelopment => "TIER: IN DEVELOPMENT",
+                                                    ProjectStatus::Experimental => "TIER: EXPERIMENTAL PROTOTYPE",
+                                                }}
                                             </div>
                                         </div>
 

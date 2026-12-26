@@ -51,7 +51,8 @@
   color: var(--chrome-white);
 }
 
-.mc-btn-gold {
+.mc-btn-gold,
+.voxel-btn-gold {
   background: linear-gradient(#d71d35, #a51125) !important;
   border-color: #f4b1ba #6c0a18 #6c0a18 #f4b1ba !important;
   color: var(--chrome-white) !important;

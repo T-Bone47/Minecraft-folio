@@ -224,7 +224,15 @@ const MOBILE_PORTALS: [NavLink; 11] = [
 ];
 
 fn link_is_active(current: &str, href: &str) -> bool {
-    current == href || (href != "/" && current.starts_with(href))
+    if current == href {
+        return true;
+    }
+    if href == "/" {
+        return false;
+    }
+    current
+        .strip_prefix(href)
+        .is_some_and(|rest| rest.starts_with('/'))
 }
 
 #[component]
@@ -286,14 +294,14 @@ fn PortfolioNavView(current_path: Memo<String>) -> impl IntoView {
             aria-label="Primary navigation"
             class="border-b-4 border-[#121214] bg-[#222226] sticky top-0 z-40 shadow-[0_4px_0_#000000]"
         >
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
-                <a href="/" class="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0">
-                    <div class="w-5 h-5 bg-[#ff8000] border-2 border-white/60 shadow-[inset_1px_1px_0_#ffb866,inset_-1px_-1px_0_#663000,2px_2px_0_#000] group-hover:rotate-12 transition-transform shrink-0" aria-hidden="true"></div>
+            <div class="w-full max-w-[1600px] mx-auto h-16 pl-2.5 sm:pl-6 pr-[54px] xl:pr-[120px] flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
+                <a href="/" class="flex items-center gap-1.5 sm:gap-2.5 group shrink min-w-0">
+                    <div class="w-4 h-4 min-[360px]:w-5 min-[360px]:h-5 bg-[#ff8000] border-2 border-white/60 shadow-[inset_1px_1px_0_#ffb866,inset_-1px_-1px_0_#663000,2px_2px_0_#000] group-hover:rotate-12 transition-transform shrink-0" aria-hidden="true"></div>
                     <div class="min-w-0">
-                        <div class="font-pixel text-[10px] sm:text-xs text-white mc-text-shadow tracking-wider whitespace-nowrap group-hover:text-[#ff8000] transition-colors">
+                        <div class="font-pixel text-[9px] min-[360px]:text-[10px] sm:text-xs text-white mc-text-shadow tracking-wider whitespace-nowrap truncate group-hover:text-[#ff8000] transition-colors">
                             {brand_name}
                         </div>
-                        <div class="text-[10px] font-mono text-zinc-300 tracking-wider uppercase whitespace-nowrap hidden md:block mt-0.5">
+                        <div class="text-[10px] font-mono text-zinc-300 tracking-wider uppercase whitespace-nowrap hidden 2xl:block mt-0.5">
                             "AI / ML · SOFTWARE ENGINEERING"
                         </div>
                     </div>
@@ -456,12 +464,13 @@ fn PortfolioNavView(current_path: Memo<String>) -> impl IntoView {
 
                     <a
                         href="/world"
-                        class="mc-btn-gold h-8 px-2.5 sm:px-3.5 text-[10px] sm:text-[11px] font-pixel flex items-center gap-1.5 shrink-0 shadow-[0_0_12px_rgba(255,128,0,0.4)]"
+                        aria-label="Enter 3D World"
+                        class="mc-btn-gold h-9 px-2 sm:px-3 text-[10px] sm:text-[11px] font-pixel flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-[0_0_12px_rgba(255,128,0,0.4)]"
                         title="Launch interactive 3D voxel campus"
                     >
                         <IconBox class="w-3.5 h-3.5 text-white shrink-0" />
                         <span class="hidden md:inline">"ENTER 3D WORLD"</span>
-                        <span class="hidden min-[360px]:inline md:hidden">"3D WORLD"</span>
+                        <span class="hidden min-[420px]:inline md:hidden">"3D WORLD"</span>
                     </a>
 
                     <button

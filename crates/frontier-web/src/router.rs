@@ -411,7 +411,9 @@ pub fn resolve_route_meta(pathname: &str) -> RouteMeta {
 pub fn CliPage() -> impl IntoView {
     let navigate = use_navigate();
     let on_nav = Callback::new(move |dest: String| {
-        navigate(&dest, Default::default());
+        if frontier_core::cli::is_safe_internal_path(&dest) {
+            navigate(&dest, Default::default());
+        }
     });
 
     view! {

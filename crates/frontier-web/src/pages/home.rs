@@ -159,7 +159,7 @@ pub fn HomePageBody() -> impl IntoView {
 
             <main
                 id="main-content"
-                class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-16 sm:space-y-24"
+                class="flex-1 max-w-6xl 2xl:max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14 sm:space-y-20"
                 data-testid="frontier-shell"
             >
                 // Hero Section
@@ -171,8 +171,8 @@ pub fn HomePageBody() -> impl IntoView {
                         </div>
 
                         <div>
-                            <h1 class="font-pixel text-xl sm:text-2xl md:text-3xl lg:text-[32px] xl:text-[38px] text-white mc-text-shadow uppercase tracking-tight leading-tight drop-shadow-[3px_3px_0_#000000]">
-                                {identity.name.clone()}
+                            <h1 class="font-pixel text-[15px] min-[360px]:text-lg sm:text-2xl md:text-3xl lg:text-[32px] xl:text-[38px] text-white mc-text-shadow uppercase tracking-tight leading-tight drop-shadow-[3px_3px_0_#000000]">
+                                {identity.name.replace("OLIVER M", "OLIVER\u{00A0}M")}
                             </h1>
                             <div class="font-pixel text-[11px] sm:text-xs text-[#00d2be] mc-text-shadow tracking-wide mt-3 uppercase flex flex-wrap items-center gap-2">
                                 <span>"AI / ML ENGINEER"</span>
@@ -188,11 +188,11 @@ pub fn HomePageBody() -> impl IntoView {
                             )}
                         </p>
 
-                        <div class="space-y-2.5 pt-2">
-                            <div class="flex flex-wrap items-center gap-3">
+                        <div class="space-y-3 pt-1">
+                            <div class="flex flex-wrap items-center gap-2.5">
                                 <a
                                     href="/world"
-                                    class="voxel-btn voxel-btn-gold h-10 px-5 text-xs flex items-center gap-2.5 shadow-[0_0_16px_rgba(255,128,0,0.4)] shrink-0"
+                                    class="voxel-btn voxel-btn-gold h-10 px-5 text-xs flex items-center gap-2 shadow-[0_0_16px_rgba(255,128,0,0.4)] shrink-0 whitespace-nowrap"
                                 >
                                     <IconBox class="w-4 h-4 text-white shrink-0" />
                                     <span>"ENTER 3D WORLD"</span>
@@ -200,28 +200,31 @@ pub fn HomePageBody() -> impl IntoView {
                                 </a>
                                 <a
                                     href="/work"
-                                    class="voxel-btn h-10 px-4 text-xs flex items-center gap-2 shrink-0 text-yellow-300 hover:text-white"
+                                    class="voxel-btn h-10 px-4 text-xs flex items-center gap-2 shrink-0 whitespace-nowrap text-yellow-300 hover:text-white"
                                 >
                                     <span>"CANONICAL SYSTEMS"</span>
                                 </a>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-3">
                                 <a
                                     href="/recruiter"
-                                    class="voxel-btn voxel-btn-emerald h-9 px-3.5 text-xs flex items-center gap-2 shrink-0"
+                                    class="voxel-btn voxel-btn-emerald h-10 px-4 text-xs flex items-center gap-2 shrink-0 whitespace-nowrap"
                                 >
                                     <IconSparkles class="w-3.5 h-3.5 text-emerald-200 shrink-0" />
                                     <span>"RECRUITER PASS (30s)"</span>
                                 </a>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800/80">
+                                <span class="font-pixel text-[10px] text-zinc-400 uppercase tracking-wider mr-1 shrink-0">
+                                    "RESUMES (PDF):"
+                                </span>
                                 <a
                                     href=resume_href
                                     download="Asish_Oliver_M_Resume.pdf"
-                                    class="voxel-btn voxel-btn-cyan h-9 px-3.5 text-xs flex items-center gap-2 shrink-0"
+                                    class="voxel-btn voxel-btn-cyan h-8 px-3 text-[10px] font-pixel flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                                     title="Download Asish Oliver M Resume (PDF)"
                                 >
-                                    <IconFileText class="w-3.5 h-3.5 text-sky-200 shrink-0" />
-                                    <span>"DOWNLOAD RESUME (PDF)"</span>
+                                    <IconFileText class="w-3 h-3 text-sky-200 shrink-0" />
+                                    <span>"FULL RESUME"</span>
                                 </a>
                                 {ROLE_RESUMES
                                     .iter()
@@ -230,43 +233,15 @@ pub fn HomePageBody() -> impl IntoView {
                                             <a
                                                 href=resume.pdf_href.clone()
                                                 download=resume.file_name.clone()
-                                                class="voxel-btn h-9 px-3 text-[11px] flex items-center gap-1.5 text-sky-200 hover:text-white shrink-0"
+                                                class="voxel-btn h-8 px-2.5 text-[10px] font-pixel flex items-center gap-1.5 text-sky-200 hover:text-white shrink-0 whitespace-nowrap"
                                                 title=format!("Download {} (PDF)", resume.short_label)
                                             >
-                                                <IconFileText class="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                                                <IconFileText class="w-3 h-3 text-sky-400 shrink-0" />
                                                 <span>{resume.short_label.clone()}</span>
                                             </a>
                                         }
                                     })
                                     .collect_view()}
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2 pt-1">
-                                <a
-                                    href="/proofcast"
-                                    class="voxel-btn voxel-btn-red h-8 px-3 text-[10px] font-pixel flex items-center gap-1.5 shrink-0"
-                                >
-                                    <span>"WATCH PROOFCAST (60s)"</span>
-                                </a>
-                                <a
-                                    href="/forge"
-                                    class="voxel-btn h-8 px-3 text-[10px] font-pixel flex items-center gap-1.5 text-emerald-300 hover:text-white shrink-0"
-                                >
-                                    <span>"SYSTEMS FORGE"</span>
-                                </a>
-                                <a
-                                    href="/observatory"
-                                    class="voxel-btn h-8 px-3 text-[10px] font-pixel flex items-center gap-1.5 text-sky-300 hover:text-white shrink-0"
-                                >
-                                    <span>"LIVE PULSE"</span>
-                                </a>
-                                <a
-                                    href="/cli"
-                                    class="voxel-btn h-8 px-3 text-[10px] font-pixel flex items-center gap-1.5 text-zinc-200 hover:text-white shrink-0"
-                                >
-                                    <IconTerminal class="w-3 h-3" />
-                                    <span>"CLI SHELL"</span>
-                                </a>
                             </div>
                         </div>
                     </div>
@@ -325,12 +300,34 @@ pub fn HomePageBody() -> impl IntoView {
                                 </div>
                             </div>
 
-                            <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-[10px]">
-                                <span class="text-zinc-400 font-mono">{facilities_label}</span>
-                                <a href="/world" class="text-[#ff8000] hover:text-white font-pixel text-[9px] flex items-center gap-1 mc-text-shadow transition-colors">
-                                    <span>"LAUNCH 3D WORLD"</span>
-                                    <IconChevronRight class="w-3.5 h-3.5" />
-                                </a>
+                            <div class="pt-2 border-t border-zinc-800 space-y-2.5 text-[10px]">
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <a
+                                        href="/proofcast"
+                                        class="voxel-btn h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-amber-300 hover:text-white whitespace-nowrap"
+                                    >
+                                        "PROOFCAST"
+                                    </a>
+                                    <a
+                                        href="/forge"
+                                        class="voxel-btn h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-emerald-300 hover:text-white whitespace-nowrap"
+                                    >
+                                        "FORGE"
+                                    </a>
+                                    <a
+                                        href="/observatory"
+                                        class="voxel-btn h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-sky-300 hover:text-white whitespace-nowrap"
+                                    >
+                                        "LIVE PULSE"
+                                    </a>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-zinc-400 font-mono">{facilities_label}</span>
+                                    <a href="/world" class="text-[#ff8000] hover:text-white font-pixel text-[9px] flex items-center gap-1 mc-text-shadow transition-colors shrink-0">
+                                        <span>"LAUNCH 3D WORLD"</span>
+                                        <IconChevronRight class="w-3.5 h-3.5" />
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </VoxelPanel>

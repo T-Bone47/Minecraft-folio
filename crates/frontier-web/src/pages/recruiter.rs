@@ -49,8 +49,8 @@ pub fn RecruiterPage() -> impl IntoView {
                     </div>
 
                     <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                        <h1 class="font-pixel text-2xl sm:text-4xl text-white mc-text-shadow uppercase tracking-wide">
-                            {identity.name.clone()}
+                        <h1 class="font-pixel text-[15px] min-[360px]:text-xl sm:text-4xl text-white mc-text-shadow uppercase tracking-wide">
+                            {identity.name.replace("OLIVER M", "OLIVER\u{00A0}M")}
                         </h1>
                         <span class="font-pixel text-[10px] text-[#00d2be] mc-text-shadow uppercase">
                             "TRICHY, TAMIL NADU, INDIA"

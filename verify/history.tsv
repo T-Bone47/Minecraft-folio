@@ -35,3 +35,9 @@ ts	id	event	commit	hash	note	result
 2026-12-25T18:13:14Z	content-integrity	mutate	ce6cec6	3b4cf0af930d65af	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/content-integrity.txt	killed 2 of 2
 2026-12-25T18:14:08Z	content-integrity	run	ce6cec6	3b4cf0af930d65af	exit 0, 0.8 s	holds
 2026-12-25T18:14:09Z	content-integrity	sync	ce6cec6	3b4cf0af930d65af	Internalized SourceCore JSON and Python sources into crates/frontier-data/data/sourcecore/ and updated include_str! paths in sourcecore_data.rs	holds
+2026-12-26T05:19:26Z	content-integrity	run	c985feb	1b0d7f492518f74f	exit 0, 10.3 s	holds
+2026-12-26T05:19:37Z	site-origin	run	c985feb	d9930658d70129e6	exit 0, 46.5 s	holds
+2026-12-26T05:20:25Z	terrain-collision	run	c985feb	1d6250fdd8566341	exit 0, 31 s	holds
+2026-12-26T05:21:04Z	content-integrity	sync	c985feb	1b0d7f492518f74f	Updated operations approach_position to [-12.0, 0.0, 11.2] so spawn (-12.0, 7.2) prompts Garage cleanly without overlap; content_integrity passes 6/6.	holds
+2026-12-26T05:21:05Z	site-origin	sync	c985feb	d9930658d70129e6	Preview builds inject noindex, strip canonical link, remove stale sitemap.xml, and eliminate duplicate dossier write; site_origin and preview tests pass.	holds
+2026-12-26T05:21:06Z	terrain-collision	sync	c985feb	1d6250fdd8566341	Changed is_circuit_area outer bound < to <= flattening 12 orphan hypot==52.0 rim pillars; updated col_52_0/circ_52_0/flat_52_0 expectations in part1_physics_telemetry.rs; frontier-core passes 34/34.	holds

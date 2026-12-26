@@ -14,7 +14,7 @@ pub mod textures;
 
 use bridge::{
     InboundCommand, QualityTier, WorldAppMode, is_runtime_running, push_global_command,
-    set_runtime_running,
+    set_runtime_running, strip_pending_shutdown_commands,
 };
 use wasm_bindgen::prelude::*;
 
@@ -44,6 +44,7 @@ pub fn start_campus_world(
     let _ = bridge_handle;
 
     if is_runtime_running() {
+        strip_pending_shutdown_commands();
         push_global_command(InboundCommand::SetGameplayBlocked(false));
         push_global_command(InboundCommand::SetQuality(quality));
         push_global_command(InboundCommand::SwitchScene(WorldAppMode::Explore));
@@ -70,6 +71,7 @@ pub fn start_avatar_preview(canvas_selector: &str, bridge_handle: JsValue) -> Re
     let _ = bridge_handle;
 
     if is_runtime_running() {
+        strip_pending_shutdown_commands();
         push_global_command(InboundCommand::SetGameplayBlocked(false));
         push_global_command(InboundCommand::SwitchScene(WorldAppMode::AvatarPreview));
         return Ok(());

@@ -289,12 +289,21 @@ fn inject_into_shell(
     );
 
     if let Some(origin) = canonical_origin.map(|s| s.trim_end_matches('/')) {
+        out = strip_tag_matching(&out, "<meta ", "name=\"robots\"");
         let href = escape_html(&format!("{origin}{route}"));
         out = replace_or_insert_in_head(
             &out,
             "<link ",
             "rel=\"canonical\"",
             &format!("<link rel=\"canonical\" href=\"{href}\" />"),
+        );
+    } else {
+        out = strip_tag_matching(&out, "<link ", "rel=\"canonical\"");
+        out = replace_or_insert_in_head(
+            &out,
+            "<meta ",
+            "name=\"robots\"",
+            "<meta name=\"robots\" content=\"noindex\" />",
         );
     }
 
@@ -323,14 +332,15 @@ fn html_document(
     let title_esc = escape_html(title);
     let desc_esc = escape_html(description);
     let route_esc = escape_html(route);
-    let canonical_tag = canonical_origin
-        .map(|origin| {
+    let seo_tag = match canonical_origin {
+        Some(origin) => {
             let href = escape_html(&format!("{}{route}", origin.trim_end_matches('/')));
             format!("\n  <link rel=\"canonical\" href=\"{href}\" />")
-        })
-        .unwrap_or_default();
+        }
+        None => "\n  <meta name=\"robots\" content=\"noindex\" />".to_string(),
+    };
     format!(
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{title_esc}</title>\n  <meta name=\"description\" content=\"{desc_esc}\" />\n  <meta property=\"og:title\" content=\"{title_esc}\" />\n  <meta property=\"og:description\" content=\"{desc_esc}\" />\n  <meta property=\"og:image\" content=\"/og-image.png\" />{canonical_tag}\n  <meta data-frontier-route=\"{route_esc}\" />\n</head>\n<body>\n{PRERENDER_START}\n<div id=\"prerender-shell\" data-frontier-prerender=\"true\">\n  <main id=\"frontier-root\">\n{body_html}\n  </main>\n</div>\n{PRERENDER_END}\n</body>\n</html>\n"
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>{title_esc}</title>\n  <meta name=\"description\" content=\"{desc_esc}\" />\n  <meta property=\"og:title\" content=\"{title_esc}\" />\n  <meta property=\"og:description\" content=\"{desc_esc}\" />\n  <meta property=\"og:image\" content=\"/og-image.png\" />{seo_tag}\n  <meta data-frontier-route=\"{route_esc}\" />\n</head>\n<body>\n{PRERENDER_START}\n<div id=\"prerender-shell\" data-frontier-prerender=\"true\">\n  <main id=\"frontier-root\">\n{body_html}\n  </main>\n</div>\n{PRERENDER_END}\n</body>\n</html>\n"
     )
 }
 
@@ -628,6 +638,11 @@ pub fn write_prerendered_shells_with_options(
 
     let mut written = Vec::new();
     for route in prerender_routes() {
+        // `/dossier` maps to `_prerender/dossier-motorsport.html`, written once
+        // by the `DOSSIER_TRACKS` loop below with full track-variant content.
+        if route.path == "/dossier" {
+            continue;
+        }
         let file_path = prerender_output_path(out_dir, &route.path);
         let html = html_document(
             template_ref,

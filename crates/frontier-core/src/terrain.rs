@@ -145,7 +145,7 @@ pub fn is_circuit_area(x: f64, z: f64) -> bool {
     let dx = x / 24.0;
     let dz = z / 18.0;
     let r = (dx * dx + dz * dz).sqrt();
-    (r > 0.65 && r < 1.35) || (x.hypot(z) - TRACK_RADIUS).abs() < TRACK_HALF_WIDTH + 4.5
+    (r > 0.65 && r < 1.35) || (x.hypot(z) - TRACK_RADIUS).abs() <= TRACK_HALF_WIDTH + 4.5
 }
 
 pub fn is_path_area(x: f64, z: f64) -> bool {

@@ -158,7 +158,7 @@ pub static FACILITIES: LazyLock<Vec<FacilityLocation>> = LazyLock::new(|| {
             discipline: "Simulation Game Architecture & Strategic Modelling".to_string(),
             project_slug: Some("f1-race-manager".to_string()),
             coordinates: [-12.0, 0.0, 14.0],
-            approach_position: [-12.0, 0.0, 7.5],
+            approach_position: [-12.0, 0.0, 11.2],
             approach_look_at: [-12.0, 2.0, 14.0],
             camera_position: [-4.0, 4.5, 20.0],
             camera_target: [-12.0, 2.0, 14.0],

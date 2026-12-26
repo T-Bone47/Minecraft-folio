@@ -90,7 +90,7 @@ node scripts/qa-chrome-performance.mjs
 
 ## 5. Isolated Vercel preview deployment (post-review)
 
-Run only after final branch review approves shipping:
+Run only after final branch review approves shipping. Always invoke it from a local checkout containing the prebuilt `dist/` directory. `vercel.json` fails immediately if `dist/index.html` is absent, so a bare Git-triggered cloud build without prebuilt `dist/` cannot deploy.
 
 ```bash
 # Upload prebuilt dist/ plus api/contact.rs without touching the production alias

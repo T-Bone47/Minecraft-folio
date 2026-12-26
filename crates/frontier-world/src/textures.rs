@@ -499,12 +499,12 @@ pub fn generate_texture_rgba(name: &str) -> TextureBuffer {
 }
 
 pub fn generate_sign_rgba(title: &str, subtitle: &str) -> TextureBuffer {
-    let mut buf = TextureBuffer::new(512, 128, parse_hex(&CHROME_ERA.carbon));
-    buf.fill_rect(3, 3, 506, 122, parse_hex(&CHROME_ERA.metal));
-    buf.fill_rect(6, 6, 500, 116, parse_hex(&CHROME_ERA.graphite));
-    buf.fill_rect(8, 8, 7, 112, parse_hex(&CHROME_ERA.red));
-    buf.draw_text_centered(title, 260, 30, 3, parse_hex(&CHROME_ERA.white));
-    buf.draw_text_centered(subtitle, 260, 76, 2, parse_hex(&CHROME_ERA.silver));
+    let mut buf = TextureBuffer::new(512, 128, parse_hex("#111318"));
+    buf.fill_rect(3, 3, 506, 122, parse_hex("#9aa3ad"));
+    buf.fill_rect(6, 6, 500, 116, parse_hex("#1a1f28"));
+    buf.fill_rect(8, 8, 9, 112, parse_hex(&CHROME_ERA.red));
+    buf.draw_text_centered(title, 262, 28, 3, [255, 255, 255, 255]);
+    buf.draw_text_centered(subtitle, 262, 76, 2, [226, 232, 240, 255]);
     buf.flip_vertical();
     buf
 }
@@ -807,9 +807,11 @@ impl MaterialPalette {
         }
         let img = images.add(generate_sign_rgba(title, subtitle).into_bevy_image());
         let handle = materials.add(StandardMaterial {
-            base_color_texture: Some(img),
-            perceptual_roughness: 0.85,
-            metallic: 0.05,
+            base_color_texture: Some(img.clone()),
+            emissive: LinearRgba::rgb(0.65, 0.68, 0.72),
+            emissive_texture: Some(img),
+            perceptual_roughness: 0.75,
+            metallic: 0.08,
             ..default()
         });
         self.materials.insert(key, handle.clone());

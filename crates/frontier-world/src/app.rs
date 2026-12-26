@@ -411,7 +411,7 @@ fn drain_commands_system(
     let mut cmds = std::mem::take(&mut state.pending_commands);
     cmds.extend(global_cmds);
 
-    for cmd in cmds {
+    for (idx, cmd) in cmds.iter().cloned().enumerate() {
         match cmd {
             InboundCommand::SetGameplayBlocked(b) => {
                 state.gameplay_blocked = b;
@@ -673,7 +673,12 @@ fn drain_commands_system(
                 // Keep winit's single global WASM loop alive in an idle parked state so
                 // subsequent route re-entries cleanly resume via SwitchScene instead of
                 // attempting to re-initialize a second winit event loop.
-                wasm_bridge::detach_webgl_context_listeners();
+                let switch_follows = cmds[idx + 1..]
+                    .iter()
+                    .any(|next| matches!(next, InboundCommand::SwitchScene(_)));
+                if !switch_follows {
+                    wasm_bridge::detach_webgl_context_listeners();
+                }
                 state.gameplay_blocked = true;
                 state.touch = crate::bridge::TouchInputState::default();
                 state.vel_x = 0.0;

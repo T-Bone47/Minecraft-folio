@@ -18,16 +18,34 @@ use frontier_data::{FACILITIES, PROFILE_DATA, PROJECT_EXHIBITS, SITE_ASSETS};
 use leptos::prelude::*;
 
 #[cfg(target_arch = "wasm32")]
+fn clear_replay_timeout(timeout_handle: RwSignal<Option<i32>>) {
+    if let Some(id) = timeout_handle.try_get_untracked().flatten() {
+        if let Some(win) = web_sys::window() {
+            win.clear_timeout_with_handle(id);
+        }
+        let _ = timeout_handle.try_set(None);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
 fn schedule_replay_step(
     playing: RwSignal<bool>,
     index: RwSignal<usize>,
     speed: RwSignal<f32>,
     max_len: usize,
+    tick_gen: RwSignal<u64>,
+    timeout_handle: RwSignal<Option<i32>>,
+    expected_gen: u64,
 ) {
     use wasm_bindgen::JsCast;
     use wasm_bindgen::closure::Closure;
-    let delay_ms = (100.0 / speed.get_untracked().max(0.5)).round() as i32;
+    clear_replay_timeout(timeout_handle);
+    let delay_ms = (100.0 / speed.try_get_untracked().unwrap_or(1.0).max(0.5)).round() as i32;
     let cb = Closure::once_into_js(move || {
+        let _ = timeout_handle.try_set(None);
+        if tick_gen.try_get_untracked() != Some(expected_gen) {
+            return;
+        }
         if !playing.try_get_untracked().unwrap_or(false) {
             return;
         }
@@ -37,13 +55,23 @@ fn schedule_replay_step(
             return;
         }
         let _ = index.try_set(next);
-        schedule_replay_step(playing, index, speed, max_len);
+        schedule_replay_step(
+            playing,
+            index,
+            speed,
+            max_len,
+            tick_gen,
+            timeout_handle,
+            expected_gen,
+        );
     });
-    if let Some(win) = web_sys::window() {
-        let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
+    if let Some(win) = web_sys::window()
+        && let Ok(id) = win.set_timeout_with_callback_and_timeout_and_arguments_0(
             cb.as_ref().unchecked_ref(),
             delay_ms,
-        );
+        )
+    {
+        let _ = timeout_handle.try_set(Some(id));
     }
 }
 
@@ -54,16 +82,40 @@ fn LapReplayView(lap: LapRecord) -> impl IntoView {
     let index = RwSignal::new(0_usize);
     let playing = RwSignal::new(false);
     let speed = RwSignal::new(1.0_f32);
+    let tick_gen = RwSignal::new(0_u64);
+    let timeout_handle = RwSignal::new(None::<i32>);
+
+    #[cfg(target_arch = "wasm32")]
+    on_cleanup(move || {
+        let _ = tick_gen.try_update(|g| *g = g.wrapping_add(1));
+        let _ = playing.try_set(false);
+        clear_replay_timeout(timeout_handle);
+    });
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (tick_gen, timeout_handle);
 
     let toggle_play = move |_| {
         let next = !playing.get_untracked();
         playing.set(next);
+        let next_gen = tick_gen.get_untracked().wrapping_add(1);
+        tick_gen.set(next_gen);
+        #[cfg(target_arch = "wasm32")]
+        clear_replay_timeout(timeout_handle);
         if next {
             if index.get_untracked() + 1 >= sample_len {
                 index.set(0);
             }
             #[cfg(target_arch = "wasm32")]
-            schedule_replay_step(playing, index, speed, sample_len);
+            schedule_replay_step(
+                playing,
+                index,
+                speed,
+                sample_len,
+                tick_gen,
+                timeout_handle,
+                next_gen,
+            );
         }
     };
 
