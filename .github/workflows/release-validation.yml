@@ -14,16 +14,12 @@ concurrency:
 
 jobs:
   validate:
-    # Fast, deterministic Rust/WASM workspace gate. Browser gameplay suites run
-    # in qa-suite.yml on a nightly schedule.
+    # Fast, deterministic gate. The browser gameplay suites live in
+    # qa-suite.yml so every push does not spend 30-50 minutes in CI.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
-      CARGO_INCREMENTAL: '0'
-      CARGO_PROFILE_DEV_DEBUG: '0'
-      SITE_ORIGIN: https://asish-engineering-world.vercel.app
-      NODE_ENV: production
-      VERCEL_ENV: production
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -32,24 +28,17 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: Install Rust toolchain and WASM build tools
-        shell: bash
-        run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
-          rustup default stable
-          npm install -g @tailwindcss/cli@4.3.5
-          cargo install --locked trunk
-          WBG_VER=$(awk '/^name = "wasm-bindgen"/{getline; gsub(/"/,"",$3); print $3; exit}' Cargo.lock)
-          cargo install --locked wasm-bindgen-cli --version "$WBG_VER"
-      - name: Install locked Node tooling (Tailwind + Puppeteer)
-        run: npm ci --include=dev
-      - name: Check formatting
-        run: cargo fmt --check
-      - name: Clippy lints
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Workspace tests
-        run: cargo test --workspace
-      - name: Verify generated assets parity
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Behavioral tests
+        run: npm test
+      - name: Verify generated resumes and cursors
         run: npm run assets:verify
-      - name: Release WASM + prerender build
-        run: node scripts/build-release.mjs
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+      - name: Production build
+        run: npm run build
