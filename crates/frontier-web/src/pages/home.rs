@@ -263,15 +263,15 @@ pub fn HomePageBody() -> impl IntoView {
                                 </VoxelBadge>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-3 bg-[#121214] border border-[#27272a] p-3 shadow-inner">
-                                <div>
+                            <div class="grid grid-cols-1 min-[320px]:grid-cols-2 gap-3 bg-[#121214] border border-[#27272a] p-3 shadow-inner">
+                                <div class="min-w-0">
                                     <div class="text-[9px] font-pixel text-zinc-400 uppercase">"PHYSICS ENGINE"</div>
-                                    <div class="font-pixel text-base sm:text-lg text-sky-400 mc-text-shadow mt-1">"60 HZ"</div>
+                                    <div class="font-pixel text-sm min-[360px]:text-base sm:text-lg text-sky-400 mc-text-shadow mt-1">"60 HZ"</div>
                                     <div class="text-[10px] text-zinc-500 font-mono mt-0.5">"Quasi-steady solver"</div>
                                 </div>
-                                <div>
+                                <div class="min-w-0">
                                     <div class="text-[9px] font-pixel text-zinc-400 uppercase">"EXPERIENCES"</div>
-                                    <div class="font-pixel text-base sm:text-lg text-white mc-text-shadow mt-1">"3 PLAYABLE"</div>
+                                    <div class="font-pixel text-xs min-[360px]:text-sm sm:text-lg text-white mc-text-shadow mt-1">"3 PLAYABLE"</div>
                                     <div class="text-[10px] text-zinc-500 font-mono mt-0.5">"Motorsport · ML · Telemetry"</div>
                                 </div>
                             </div>
@@ -301,22 +301,22 @@ pub fn HomePageBody() -> impl IntoView {
                             </div>
 
                             <div class="pt-2 border-t border-zinc-800 space-y-2.5 text-[10px]">
-                                <div class="grid grid-cols-3 gap-1.5">
+                                <div class="flex flex-wrap gap-1.5">
                                     <a
                                         href="/proofcast"
-                                        class="voxel-btn h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-amber-300 hover:text-white whitespace-nowrap"
+                                        class="voxel-btn flex-1 min-w-[88px] h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-amber-300 hover:text-white whitespace-nowrap"
                                     >
                                         "PROOFCAST"
                                     </a>
                                     <a
                                         href="/forge"
-                                        class="voxel-btn h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-emerald-300 hover:text-white whitespace-nowrap"
+                                        class="voxel-btn flex-1 min-w-[88px] h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-emerald-300 hover:text-white whitespace-nowrap"
                                     >
                                         "FORGE"
                                     </a>
                                     <a
                                         href="/observatory"
-                                        class="voxel-btn h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-sky-300 hover:text-white whitespace-nowrap"
+                                        class="voxel-btn flex-1 min-w-[88px] h-8 px-1.5 text-[9px] font-pixel flex items-center justify-center text-center text-sky-300 hover:text-white whitespace-nowrap"
                                     >
                                         "LIVE PULSE"
                                     </a>
@@ -383,8 +383,8 @@ pub fn HomePageBody() -> impl IntoView {
                                         class="p-6 sm:p-7 flex flex-col justify-between hover:border-[#ff8000] transition-all group"
                                     >
                                         <div class="space-y-3">
-                                            <div class="flex items-center justify-between text-xs font-mono border-b border-zinc-800 pb-2 gap-2">
-                                                <span class="font-pixel text-[10px] text-[#ff8000] mc-text-shadow truncate">
+                                            <div class="flex flex-wrap items-center justify-between text-xs font-mono border-b border-zinc-800 pb-2 gap-2">
+                                                <span class="font-pixel text-[10px] text-[#ff8000] mc-text-shadow min-w-0 leading-snug">
                                                     {format!("SYSTEM SPEC // {}", proj.facility)}
                                                 </span>
                                                 <VoxelBadge tone=tone size=VoxelBadgeSize::Sm>

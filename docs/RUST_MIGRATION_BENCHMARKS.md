@@ -13,12 +13,12 @@ The Rust build splits the 2D portfolio shell (`frontier-web`) from the lazy 3D i
 
 | Artifact | Baseline `0ac043a` (`.next/static`) | Migrated Raw | Migrated Gzip (L9) | Migrated Brotli (Q11) |
 | --- | ---: | ---: | ---: | ---: |
-| **Entire `dist/`** (69 files) | `3.84 MB` (`.next/static`, 141 files, server JS excluded) | `20,402,901 B` (`20.40 MB`) | `7,594,941 B` (`7.59 MB`) | `5,150,214 B` (`5.15 MB`) |
-| **Initial `/` download** (5 files) | Multi-chunk JS/CSS + SSR HTML | `3,927,460 B` (`3.93 MB`) | `1,489,509 B` (`1.49 MB`) | `1,081,708 B` (`1.08 MB`) |
-| `frontier-web-*_bg.wasm` | — | `3,739,191 B` | `1,455,193 B` | `1,053,533 B` |
-| `frontier-web-*.js` | — | `65,445 B` | `10,825 B` | `9,162 B` |
-| `generated-*.css` (Tailwind v4) | — | `118,053 B` | `21,531 B` | `17,469 B` |
-| `index.html` (prerendered) | — | `3,551 B` | `1,505 B` | `1,155 B` |
+| **Entire `dist/`** (68 files) | `3.84 MB` (`.next/static`, 141 files, server JS excluded) | `20,405,267 B` (`20.41 MB`) | `7,595,215 B` (`7.60 MB`) | `5,151,479 B` (`5.15 MB`) |
+| **Initial `/` download** (5 files) | Multi-chunk JS/CSS + SSR HTML | `3,929,826 B` (`3.93 MB`) | `1,489,816 B` (`1.49 MB`) | `1,082,917 B` (`1.08 MB`) |
+| `frontier-web-*_bg.wasm` | — | `3,740,814 B` | `1,455,419 B` | `1,054,688 B` |
+| `frontier-web-*.js` | — | `65,549 B` | `10,842 B` | `9,180 B` |
+| `generated-*.css` (Tailwind v4) | — | `118,692 B` | `21,594 B` | `17,504 B` |
+| `index.html` (prerendered) | — | `3,551 B` | `1,506 B` | `1,156 B` |
 | `snippets/.../inline0.js` | — | `1,220 B` | `455 B` | `389 B` |
 | **Lazy `/world` + `/avatar` island** (2 files) | Bundled in `.next/static` chunks | `16,149,868 B` (`16.15 MB`) | `5,937,766 B` (`5.94 MB`) | `3,919,560 B` (`3.92 MB`) |
 | `world-engine/frontier_world_bg.wasm` | — | `16,037,228 B` | `5,921,696 B` | `3,906,026 B` |
@@ -28,8 +28,8 @@ The Rust build splits the 2D portfolio shell (`frontier-web`) from the lazy 3D i
 
 | Scope | JS Bytes (Raw / Gzip / Brotli) | Total Scope Bytes (Raw / Gzip / Brotli) | JS Share (Raw / Gzip / Brotli) |
 | --- | --- | --- | --- |
-| Entire `dist/` (5 `.js` glue/worker files) | `196,036 B` / `33,319 B` / `28,198 B` | `20,402,901 B` / `7,594,941 B` / `5,150,214 B` | **`0.96%`** / **`0.44%`** / **`0.55%`** |
-| Initial `/` download (2 `.js` glue files) | `66,665 B` / `11,280 B` / `9,551 B` | `3,927,460 B` / `1,489,509 B` / `1,081,708 B` | **`1.70%`** / **`0.76%`** / **`0.88%`** |
+| Entire `dist/` (5 `.js` glue/worker files) | `196,140 B` / `33,336 B` / `28,216 B` | `20,405,267 B` / `7,595,215 B` / `5,151,479 B` | **`0.96%`** / **`0.44%`** / **`0.55%`** |
+| Initial `/` download (2 `.js` glue files) | `66,769 B` / `11,297 B` / `9,569 B` | `3,929,826 B` / `1,489,816 B` / `1,082,917 B` | **`1.70%`** / **`0.76%`** / **`0.88%`** |
 | Lazy `/world` island (`frontier_world.js`) | `112,640 B` / `16,070 B` / `13,534 B` | `16,149,868 B` / `5,937,766 B` / `3,919,560 B` | **`0.70%`** / **`0.27%`** / **`0.35%`** |
 
 ### Isolated WASM fetch and instantiate timings (HW GL, cold cache, localhost)
@@ -46,7 +46,7 @@ Recorded in [docs/rust-migration-qa-summary-fix-round-1.json](file:///c:/Users/d
 
 **Honest takeaway on bundle size:**
 - `wasm-opt -Oz --all-features` reduced `frontier_world_bg.wasm` from `23.84 MB` (Task 0 spike) and `19.17 MB` (pre-opt Task 10 build) down to **`16.04 MB` raw / `5.92 MB` gzip / `3.90 MB` brotli**.
-- Total uncompressed bytes are `5.31x` larger in decimal MB (`20.40 MB` `dist/` vs `3.84 MB` `.next/static`). Bevy 0.20.1 and Rapier3D 0.37.0 ship their runtime inside WASM, and `frontier-web` bundles all 9 projects and deterministic engines into one `1.08 MB` brotli module on `/`.
+- Total uncompressed bytes are `5.31x` larger in decimal MB (`20.41 MB` `dist/` vs `3.84 MB` `.next/static`). Bevy 0.20.1 and Rapier3D 0.37.0 ship their runtime inside WASM, and `frontier-web` bundles all 9 projects and deterministic engines into one `1.08 MB` brotli module on `/`.
 - Split-bundle isolation works: `qa-split-bundle-spike.mjs` confirmed `/` makes **0 requests** for `frontier_world_bg.wasm`, and SPA navigation `/world -> / -> /world` makes **0 extra WASM fetches**.
 
 ---

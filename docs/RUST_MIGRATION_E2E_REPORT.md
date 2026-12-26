@@ -15,13 +15,13 @@
 | Lints | `cargo clippy --workspace --all-targets -- -D warnings` | **PASS** (0 warnings) |
 | Unit & integration tests | `cargo test -p <pkg>` (sequential) | **PASS** (**114/114** passed, 0 failed, 0 ignored) |
 | Release 3D WASM | `cargo build -p frontier-world --target wasm32-unknown-unknown --release --lib` + `wasm-bindgen --target web --no-typescript` + `wasm-opt -Oz --all-features` | **PASS** (`16,037,228 B` raw / `5,921,696 B` gz / `3,906,026 B` br) |
-| Release Web Shell | `trunk build --release` | **PASS** (`3,739,191 B` raw / `1,455,193 B` gz / `1,053,533 B` br) |
+| Release Web Shell | `trunk build --release` | **PASS** (`3,740,814 B` raw / `1,455,419 B` gz / `1,054,688 B` br) |
 | SEO / Assets / Prerender | `frontier-tools build-all --out-dir dist` (`SITE_ORIGIN=https://asish-engineering-world.vercel.app`, `NODE_ENV=production`, `VERCEL_ENV=production`) | **PASS** (9 systems, 7 facilities, 42 prerendered/resume files; duplicate `_prerender/dossier-motorsport.html` removed) |
 | Production route & asset check | `scripts/verify-production.mjs <local-url>` | **PASS** (`13/13` pages served, `12/12` assets served, `SYSTEMS = 9`) |
 | `100x verify` mutation ledger | `100x verify status` | **PASS** (`6/6 holds`: `content-integrity`, `site-origin`, `drive-kinematics`, `terrain-collision`, `sourcecore-integrity`, `forge-dag-cycle`) |
-| `100x text lint` (UI copy) | `100x text lint .100x/shots/final/texts.txt --profile ui` | **PASS** (slop `3.2/1k words` *light*, clarity `11.7/1k` *clear*, `937` words, `195` sentences, burstiness `1.44`) |
+| `100x text lint` (UI copy) | `100x text lint .100x/shots/final/texts.txt --profile ui` | **PASS** (slop `4.8/1k words` *light*, clarity `10.3/1k` *clear*, `1,262` words, `259` sentences, burstiness `1.33`) |
 
-Test breakdown (post-fix-wave): `frontier-core` 34, `frontier-data` 7, `frontier-tools` 15, `frontier-wasm-bridge` 4, `frontier-web` 34, `frontier-world` 14, `minecraft-folio-api` 6 (**114 total**).
+Test breakdown (`frontier-web` re-verified post-final-fix): `frontier-web` **37** (2 unit + 35 integration); prior workspace suite (`frontier-core` 34, `frontier-data` 7, `frontier-tools` 15, `frontier-wasm-bridge` 4, `frontier-world` 14, `minecraft-folio-api` 6) = **117 total**.
 
 ---
 
@@ -68,7 +68,9 @@ All suites ran sequentially against the rebuilt `dist/` (`--mute-audio`, zero Ch
 
 ## 4. Responsive Matrix (`100x shots`) & Visual Review
 
-- **Pre-rebuild `100x shots --label final --matrix all-rotate --resize-test`** (`.100x/shots/final/matrix.json`, `.100x/shots/final/contact-sheet.png`): **16/16 captures, `0 broken`, `0 overflow`, `0 brokenImages`, `0 clipped`** across `280×653` through `3440×1440` plus no-reload rotate. (`100x shots` requires Playwright via `100x browsers`, which is not installed in this environment; home page `/` layout/UI did not change during the 3 behavioral parity fixes.)
+- **Sealed `100x shots http://127.0.0.1:3010 --label final --matrix all-rotate --fail-on-broken`** (`.100x/shots/final/matrix.json`, `.100x/shots/final/matrix.json.seal`, `.100x/shots/final/contact-sheet.png`): **15 viewports, 30 states, 24,181 elements looked at (`174.1s`), `0 broken`, `783 weak`, `0 info`** across `280×653` through `3440×1440` plus no-reload rotate (DPR `1x`–`3x`).
+  - Fixed DPR backing-store sync (`sync_canvas_dpr` + resize listener before `prefers_reduced_motion` / `!fine_pointer` early returns, plus timer-paced canvas glow) in `crates/frontier-web/src/components/ambient.rs`.
+  - Fixed narrow-viewport wrapping/truncation in `crates/frontier-web/src/pages/home.rs` (`flex-wrap` playable links & card headers, responsive `3 PLAYABLE` grid) and `crates/frontier-web/src/components/nav.rs` (compact `xl` desktop spacing + `280px` brand scale).
 - **Post-rebuild Puppeteer 16-viewport sweep** on freshly rebuilt `dist/` (`fold-narrow 280×653` through `ultrawide 3440×1440` + `phone-rotated-no-reload 844×390`): **`16/16` viewports, `0` broken (`0` overflow, `0` broken images, `0` duplicate `#prerender-shell`, `0` page errors), `smallNavBtn: []`, tablet drawer toggle verified `44×44` at both `768×1024` and `1024×768`.**
 - **Direct visual inspection (`read_file`):**
   - `docs/screenshots/rust-migration/home-desktop.png` & `home-mobile.png`: crisp pixel typography, balanced hero + Playable Engineering panel, clean CTA stacking, `0` clipping.

@@ -420,3 +420,52 @@ fn contact_fallback_url_and_email_guards_reject_malicious_inputs() {
         );
     }
 }
+
+#[test]
+fn home_playable_links_and_project_headers_wrap_cleanly_at_narrow_viewports() {
+    let html = render_route("/");
+    assert!(
+        html.contains("class=\"flex flex-wrap gap-1.5\""),
+        "Playable engineering link group must wrap cleanly at 320px"
+    );
+    assert_eq!(
+        html.matches("flex-1 min-w-[88px]").count(),
+        3,
+        "All three playable engineering links (PROOFCAST, FORGE, LIVE PULSE) must have flex-1 min-w-[88px]"
+    );
+    assert!(
+        html.contains("class=\"flex flex-wrap items-center justify-between text-xs font-mono border-b border-zinc-800 pb-2 gap-2\""),
+        "Project card header row must use flex-wrap"
+    );
+    assert!(
+        html.contains(
+            "class=\"font-pixel text-[10px] text-[#ff8000] mc-text-shadow min-w-0 leading-snug\""
+        ),
+        "Project card facility label must wrap with min-w-0 leading-snug instead of truncating"
+    );
+    assert!(
+        !html.contains("mc-text-shadow truncate"),
+        "Project card facility label must not truncate"
+    );
+}
+
+#[test]
+fn nav_brand_has_breathing_room_at_1280px_xl() {
+    let html = render_route("/");
+    assert!(
+        html.contains("min-[420px]:shrink-0"),
+        "Nav brand link must protect itself from squeezing at >=420px (including 1280px xl)"
+    );
+    assert!(
+        html.contains("px-2 2xl:px-2.5 text-[10px] 2xl:text-[11px]"),
+        "Primary desktop nav links must use compact xl sizing so brand never truncates at 1280px"
+    );
+    assert!(
+        html.contains("text-[7px] min-[320px]:text-[8px] min-[360px]:text-[10px] sm:text-xs"),
+        "Nav brand text must scale down at 280px fold-narrow so it never truncates"
+    );
+    assert!(
+        html.contains("grid grid-cols-1 min-[320px]:grid-cols-2 gap-3"),
+        "Playable engineering stats grid must stack below 320px so 3 PLAYABLE never spills"
+    );
+}

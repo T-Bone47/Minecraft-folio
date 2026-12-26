@@ -2,6 +2,28 @@ use leptos::html;
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 
+#[allow(dead_code)]
+pub fn compute_canvas_backing_size(width: f64, height: f64, dpr: f64) -> (u32, u32, f64) {
+    let w = if width.is_finite() {
+        width.max(1.0)
+    } else {
+        1280.0
+    };
+    let h = if height.is_finite() {
+        height.max(1.0)
+    } else {
+        720.0
+    };
+    let clamped_dpr = if dpr.is_finite() {
+        dpr.clamp(1.0, 3.0)
+    } else {
+        1.0
+    };
+    let target_w = (w * clamped_dpr).round().max(1.0) as u32;
+    let target_h = (h * clamped_dpr).round().max(1.0) as u32;
+    (target_w, target_h, clamped_dpr)
+}
+
 #[cfg(target_arch = "wasm32")]
 mod fx_runtime {
     use leptos::html;
@@ -48,14 +70,38 @@ mod fx_runtime {
             .is_some_and(|m| m.matches())
     }
 
+    fn sync_canvas_dpr(
+        canvas: &web_sys::HtmlCanvasElement,
+        ctx: &web_sys::CanvasRenderingContext2d,
+    ) -> (f64, f64) {
+        let Some(win) = web_sys::window() else {
+            return (1280.0, 720.0);
+        };
+        let w = win
+            .inner_width()
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(1280.0)
+            .max(1.0);
+        let h = win
+            .inner_height()
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(720.0)
+            .max(1.0);
+        let raw_dpr = win.device_pixel_ratio();
+        let (target_w, target_h, dpr) = super::compute_canvas_backing_size(w, h, raw_dpr);
+        if canvas.width() != target_w || canvas.height() != target_h {
+            canvas.set_width(target_w);
+            canvas.set_height(target_h);
+        }
+        let _ = ctx.set_transform(dpr, 0.0, 0.0, dpr, 0.0, 0.0);
+        ctx.set_image_smoothing_enabled(false);
+        (w, h)
+    }
+
     pub fn start_atmosphere_loop(canvas_ref: NodeRef<html::Canvas>) {
         let Some(canvas) = canvas_ref.get_untracked() else {
-            return;
-        };
-        if prefers_reduced_motion() {
-            return;
-        }
-        let Some(window) = web_sys::window() else {
             return;
         };
         let Some(ctx) = canvas
@@ -67,18 +113,24 @@ mod fx_runtime {
             return;
         };
 
-        let width = window
-            .inner_width()
-            .ok()
-            .and_then(|v| v.as_f64())
-            .unwrap_or(1280.0);
-        let height = window
-            .inner_height()
-            .ok()
-            .and_then(|v| v.as_f64())
-            .unwrap_or(720.0);
-        canvas.set_width(width as u32);
-        canvas.set_height(height as u32);
+        let (width, height) = sync_canvas_dpr(&canvas, &ctx);
+        let canvas_store = StoredValue::new_local(canvas);
+        let ctx_store = StoredValue::new_local(ctx);
+
+        let _resize_handle = window_event_listener(leptos::ev::resize, move |_| {
+            canvas_store.try_with_value(|canvas_el| {
+                ctx_store.try_with_value(|c| {
+                    let _ = sync_canvas_dpr(canvas_el, c);
+                });
+            });
+        });
+
+        if prefers_reduced_motion() {
+            return;
+        }
+        let Some(window) = web_sys::window() else {
+            return;
+        };
 
         let palette: [(&'static str, &'static str); 6] = [
             ("#ff8000", "rgba(255,128,0,0.8)"),
@@ -112,46 +164,53 @@ mod fx_runtime {
                 .collect::<Vec<_>>(),
         );
         let anim_id = StoredValue::new_local(None::<i32>);
+        let timeout_id = StoredValue::new_local(None::<i32>);
         let stopped = StoredValue::new_local(false);
         let time = StoredValue::new_local(0.0_f64);
         let raf_cb = StoredValue::new_local(None::<Closure<dyn FnMut()>>);
-        let canvas_store = StoredValue::new_local(canvas);
-        let ctx_store = StoredValue::new_local(ctx);
+        let timer_cb = StoredValue::new_local(None::<Closure<dyn FnMut()>>);
 
-        raf_cb.set_value(Some(Closure::new(move || {
+        timer_cb.set_value(Some(Closure::new(move || {
+            let _ = timeout_id.try_set_value(None);
             if stopped.try_get_value().unwrap_or(true) {
                 return;
             }
             let Some(win) = web_sys::window() else {
                 return;
             };
-            let w = win
-                .inner_width()
-                .ok()
-                .and_then(|v| v.as_f64())
-                .unwrap_or(1280.0);
-            let h = win
-                .inner_height()
-                .ok()
-                .and_then(|v| v.as_f64())
-                .unwrap_or(720.0);
-            let t = time.try_get_value().unwrap_or(0.0) + 0.02;
-            let _ = time.try_set_value(t);
-
-            canvas_store.try_with_value(|canvas_el| {
-                if canvas_el.width() != w as u32 || canvas_el.height() != h as u32 {
-                    canvas_el.set_width(w as u32);
-                    canvas_el.set_height(h as u32);
+            raf_cb.try_with_value(|slot| {
+                if let Some(cb) = slot.as_ref()
+                    && let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
+                {
+                    let _ = anim_id.try_set_value(Some(id));
                 }
             });
+        })));
+
+        raf_cb.set_value(Some(Closure::new(move || {
+            let _ = anim_id.try_set_value(None);
+            if stopped.try_get_value().unwrap_or(true) {
+                return;
+            }
+            let Some(win) = web_sys::window() else {
+                return;
+            };
+            let t = time.try_get_value().unwrap_or(0.0) + 0.06;
+            let _ = time.try_set_value(t);
+
+            let (w, h) = canvas_store
+                .try_with_value(|canvas_el| {
+                    ctx_store.try_with_value(|c| sync_canvas_dpr(canvas_el, c))
+                })
+                .flatten()
+                .unwrap_or((1280.0, 720.0));
 
             ctx_store.try_with_value(|c| {
                 c.clear_rect(0.0, 0.0, w, h);
-                c.set_image_smoothing_enabled(false);
                 particles.try_update_value(|list| {
                     for p in list.iter_mut() {
-                        p.y += p.vy;
-                        p.x += p.vx + (t + p.phase).sin() * 0.4;
+                        p.y += p.vy * 2.0;
+                        p.x += p.vx * 2.0 + (t + p.phase).sin() * 0.4;
                         if p.y < -10.0 {
                             p.y = h + 10.0;
                             p.x = js_sys::Math::random() * w;
@@ -164,22 +223,28 @@ mod fx_runtime {
                         }
                         let alpha =
                             (p.base_alpha + (t * 2.0 + p.phase).sin() * 0.25).clamp(0.1, 0.95);
+                        let px = p.x.round();
+                        let py = p.y.round();
                         c.save();
-                        c.set_global_alpha(alpha);
-                        c.set_shadow_color(p.glow);
-                        c.set_shadow_blur(if p.size >= 3.0 { 6.0 } else { 3.0 });
+                        c.set_fill_style_str(p.glow);
+                        c.set_global_alpha(alpha * 0.35);
+                        c.fill_rect(px - 1.0, py - 1.0, p.size + 2.0, p.size + 2.0);
                         c.set_fill_style_str(p.color);
-                        c.fill_rect(p.x.round(), p.y.round(), p.size, p.size);
+                        c.set_global_alpha(alpha);
+                        c.fill_rect(px, py, p.size, p.size);
                         c.restore();
                     }
                 });
             });
 
-            raf_cb.try_with_value(|slot| {
+            timer_cb.try_with_value(|slot| {
                 if let Some(cb) = slot.as_ref()
-                    && let Ok(id) = win.request_animation_frame(cb.as_ref().unchecked_ref())
+                    && let Ok(tid) = win.set_timeout_with_callback_and_timeout_and_arguments_0(
+                        cb.as_ref().unchecked_ref(),
+                        66,
+                    )
                 {
-                    let _ = anim_id.try_set_value(Some(id));
+                    let _ = timeout_id.try_set_value(Some(tid));
                 }
             });
         })));
@@ -194,12 +259,16 @@ mod fx_runtime {
 
         on_cleanup(move || {
             let _ = stopped.try_set_value(true);
-            if let Some(Some(id)) = anim_id.try_update_value(|v| v.take())
-                && let Some(win) = web_sys::window()
-            {
-                let _ = win.cancel_animation_frame(id);
+            if let Some(win) = web_sys::window() {
+                if let Some(Some(id)) = anim_id.try_update_value(|v| v.take()) {
+                    let _ = win.cancel_animation_frame(id);
+                }
+                if let Some(Some(tid)) = timeout_id.try_update_value(|v| v.take()) {
+                    win.clear_timeout_with_handle(tid);
+                }
             }
             let _ = raf_cb.try_update_value(|v| v.take());
+            let _ = timer_cb.try_update_value(|v| v.take());
         });
     }
 
@@ -207,9 +276,6 @@ mod fx_runtime {
         let Some(canvas) = canvas_ref.get_untracked() else {
             return;
         };
-        if !fine_pointer() || prefers_reduced_motion() {
-            return;
-        }
         let Some(ctx) = canvas
             .get_context("2d")
             .ok()
@@ -219,28 +285,26 @@ mod fx_runtime {
             return;
         };
 
-        if let Some(win) = web_sys::window() {
-            let w = win
-                .inner_width()
-                .ok()
-                .and_then(|v| v.as_f64())
-                .unwrap_or(1280.0);
-            let h = win
-                .inner_height()
-                .ok()
-                .and_then(|v| v.as_f64())
-                .unwrap_or(720.0);
-            canvas.set_width(w as u32);
-            canvas.set_height(h as u32);
-            ctx.set_image_smoothing_enabled(false);
+        let _ = sync_canvas_dpr(&canvas, &ctx);
+        let canvas_store = StoredValue::new_local(canvas);
+        let ctx_store = StoredValue::new_local(ctx);
+
+        let _resize_handle = window_event_listener(leptos::ev::resize, move |_| {
+            canvas_store.try_with_value(|c| {
+                ctx_store.try_with_value(|ctx| {
+                    let _ = sync_canvas_dpr(c, ctx);
+                });
+            });
+        });
+
+        if !fine_pointer() || prefers_reduced_motion() {
+            return;
         }
 
         let sparks = StoredValue::new_local(Vec::<Spark>::new());
         let raf_id = StoredValue::new_local(None::<i32>);
         let raf_cb = StoredValue::new_local(None::<Closure<dyn FnMut()>>);
         let last_pos = StoredValue::new_local((-1000.0_f64, -1000.0_f64));
-        let canvas_store = StoredValue::new_local(canvas);
-        let ctx_store = StoredValue::new_local(ctx);
 
         raf_cb.set_value(Some(Closure::new(move || {
             let _ = raf_id.try_set_value(None);
@@ -248,7 +312,8 @@ mod fx_runtime {
                 return;
             };
             let (w, h) = canvas_store
-                .try_with_value(|c| (c.width() as f64, c.height() as f64))
+                .try_with_value(|c| ctx_store.try_with_value(|ctx| sync_canvas_dpr(c, ctx)))
+                .flatten()
                 .unwrap_or((0.0, 0.0));
             let mut has_remaining = false;
             ctx_store.try_with_value(|c| {
@@ -330,25 +395,6 @@ mod fx_runtime {
                     {
                         let _ = raf_id.try_set_value(Some(id));
                     }
-                });
-            }
-        });
-
-        let _resize_handle = window_event_listener(leptos::ev::resize, move |_| {
-            if let Some(win) = web_sys::window() {
-                let w = win
-                    .inner_width()
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(1280.0);
-                let h = win
-                    .inner_height()
-                    .ok()
-                    .and_then(|v| v.as_f64())
-                    .unwrap_or(720.0);
-                canvas_store.try_with_value(|c| {
-                    c.set_width(w as u32);
-                    c.set_height(h as u32);
                 });
             }
         });
@@ -445,5 +491,34 @@ pub fn CursorTelemetryFX() -> impl IntoView {
                 <canvas node_ref=canvas_ref class="w-full h-full block"></canvas>
             </Show>
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::compute_canvas_backing_size;
+
+    #[test]
+    fn canvas_backing_size_scales_and_clamps_dpr_across_phone_and_desktop() {
+        assert_eq!(
+            compute_canvas_backing_size(320.0, 568.0, 2.0),
+            (640, 1136, 2.0)
+        );
+        assert_eq!(
+            compute_canvas_backing_size(390.0, 844.0, 3.0),
+            (1170, 2532, 3.0)
+        );
+        assert_eq!(
+            compute_canvas_backing_size(1280.0, 720.0, 4.5),
+            (3840, 2160, 3.0)
+        );
+        assert_eq!(
+            compute_canvas_backing_size(844.0, 390.0, 0.5),
+            (844, 390, 1.0)
+        );
+        assert_eq!(
+            compute_canvas_backing_size(0.0, -10.0, f64::NAN),
+            (1, 1, 1.0)
+        );
     }
 }

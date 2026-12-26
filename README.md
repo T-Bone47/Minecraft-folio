@@ -43,7 +43,7 @@ See [`docs/RUST_MIGRATION_ARCHITECTURE.md`](docs/RUST_MIGRATION_ARCHITECTURE.md)
 
 - Initial `/` download: `3.93 MB` raw, `1.49 MB` gzip, `1.08 MB` brotli (`0` requests for `frontier_world_bg.wasm`).
 - Lazy `/world` and `/avatar` island: `16.15 MB` raw, `5.94 MB` gzip, `3.92 MB` brotli after `wasm-opt -Oz --all-features`.
-- Entire `dist/` JS share: `0.96%` raw (`196,036 B` / `20,402,901 B`), `0.55%` brotli (`28,198 B` / `5,150,214 B`).
+- Entire `dist/` JS share: `0.96%` raw (`196,140 B` / `20,405,267 B`), `0.55%` brotli (`28,216 B` / `5,151,479 B`).
 - 3D `/world` HW GL (Intel UHD Graphics, D3D11): `LOW 17.30 ms` (`57 FPS`), `MED 19.26 ms` (`57 FPS`), `HIGH 20.16 ms` (`53 FPS`), and `0` long frames (`>50 ms`). JS heap sits at `6.71–7.16 MiB` (`~85%` lower than baseline JS heap).
 - 2D `/` desktop CLS: `0.245 -> 0.000`, and HTML transfer drops `26,987 B -> 3,851 B`. Tradeoff: cold-cache WASM compile raises localhost SW-GL LCP (`504 ms -> 848 ms`) and long tasks (`66 ms -> 354 ms`).
 - Verification: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (`114/114` post-retirement), `100x verify status` (`6/6 holds`).
