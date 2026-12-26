@@ -1,0 +1,23 @@
+[build]
+target = "crates/frontier-web/index.html"
+dist = "dist"
+
+[[hooks]]
+stage = "pre_build"
+command = "node"
+command_arguments = ["scripts/build-tailwind.mjs"]
+
+[watch]
+watch = [
+    "crates/frontier-web/src",
+    "crates/frontier-web/style",
+    "crates/frontier-web/index.html",
+    "crates/frontier-core",
+    "crates/frontier-data",
+    "static-bridge",
+]
+ignore = ["crates/frontier-web/style/generated.css"]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 3005

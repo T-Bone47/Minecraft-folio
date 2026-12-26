@@ -5,60 +5,23 @@
   "engines": {
     "node": "24.x"
   },
-  "description": "ASISH OLIVER M — Engineering World: Interactive Minecraft-inspired 3D motorsport & software systems portfolio",
+  "description": "ASISH OLIVER M — Engineering World: Interactive Rust/WASM 3D motorsport & software systems portfolio",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "trunk serve",
+    "build": "node scripts/build-release.mjs",
     "verify:prod": "node scripts/verify-production.mjs",
-    "lint": "eslint .",
-    "resume:build": "tsx scripts/generate-role-resumes.ts",
-    "assets:verify": "tsx scripts/verify-generated-assets.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/**/*.test.ts",
-    "sourcecore:build": "node scripts/sourcecore/build-capsules.mjs",
-    "sourcecore:reference": "node scripts/sourcecore/run-native-reference.mjs",
-    "sourcecore:verify": "node scripts/sourcecore/verify-capsules.mjs",
-    "test:qa": "node scripts/qa-frontier.mjs && node scripts/qa-stations.mjs && node scripts/qa-controls.mjs",
-    "test:drive": "node scripts/qa-frontier.mjs",
-    "test:stations": "node scripts/qa-stations.mjs",
-    "test:controls": "node scripts/qa-controls.mjs",
-    "test:visitors": "node scripts/qa-visitors.mjs"
-  },
-  "dependencies": {
-    "@react-three/drei": "^10.7.8",
-    "@react-three/fiber": "^9.7.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.475.0",
-    "next": "^15.5.29",
-    "react": "19.2.0",
-    "react-dom": "19.2.0",
-    "tailwind-merge": "^3.0.1",
-    "three": "^0.180.0",
-    "zustand": "^5.0.3"
+    "test": "cargo test --workspace",
+    "assets:verify": "cargo test -p frontier-tools --test asset_parity",
+    "lint": "cargo clippy --workspace --all-targets -- -D warnings"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "^22.13.0",
-    "@types/react": "19.2.0",
-    "@types/react-dom": "19.2.0",
-    "@types/three": "^0.180.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
     "postcss": "^8.5.0",
     "puppeteer-core": "^25.16.0",
-    "tailwindcss": "^4.0.0",
-    "tsx": "^4.23.15",
-    "typescript": "^5.8.0"
+    "tailwindcss": "^4.3.5"
   },
   "overrides": {
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
-    },
-    "next": {
-      "postcss": "8.5.32"
-    },
     "ws": "8.23.1",
     "cross-spawn": "7.1.2"
   }

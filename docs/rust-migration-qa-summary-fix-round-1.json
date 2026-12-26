@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-25T18:00:56.185Z",
+  "results": [
+    {
+      "script": "scripts/qa-shell-a11y.mjs",
+      "args": [],
+      "env": {
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 0,
+      "durationMs": 230343
+    },
+    {
+      "script": "scripts/qa-task9-world-hud.mjs",
+      "args": [],
+      "env": {
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 0,
+      "durationMs": 194470
+    },
+    {
+      "script": "scripts/qa-controls-release.mjs",
+      "args": [],
+      "env": {
+        "QA_URL": "http://127.0.0.1:56635",
+        "QA_SOFTWARE_GL": "0"
+      },
+      "exitCode": 1,
+      "durationMs": 67464
+    },
+    {
+      "script": "scripts/e2e-all-routes-audit.mjs",
+      "args": [],
+      "env": {
+        "QA_URL": "http://127.0.0.1:56635",
+        "QA_SOFTWARE_GL": "1"
+      },
+      "exitCode": 0,
+      "durationMs": 100529
+    }
+  ],
+  "wasmInit": {
+    "measuredAt": "2026-12-25T18:00:33.693Z",
+    "home": {
+      "timings": [
+        {
+          "method": "instantiateStreaming",
+          "ms": 14.100000001490116,
+          "atMs": 2360.5
+        }
+      ],
+      "resources": [
+        {
+          "name": "frontier-web-3bda04a32a11ba25_bg.wasm",
+          "fetchMs": 36.4,
+          "transferSize": 3742091,
+          "decodedBodySize": 3741791
+        }
+      ]
+    },
+    "world": {
+      "canvasCount": 1,
+      "canvasIds": [
+        "frontier-world-canvas"
+      ],
+      "timings": [
+        {
+          "method": "instantiateStreaming",
+          "ms": 17.30000000447035,
+          "atMs": 128.30000000447035
+        },
+        {
+          "method": "instantiateStreaming",
+          "ms": 154,
+          "atMs": 377.30000000447035
+        }
+      ],
+      "resources": [
+        {
+          "name": "frontier-web-3bda04a32a11ba25_bg.wasm",
+          "fetchMs": 36.1,
+          "transferSize": 3742091,
+          "decodedBodySize": 3741791
+        },
+        {
+          "name": "frontier_world_bg.wasm",
+          "fetchMs": 123.6,
+          "transferSize": 16036649,
+          "decodedBodySize": 16036349
+        }
+      ]
+    }
+  },
+  "viewportSweep": {
+    "total": 16,
+    "broken": 0,
+    "smallNavBtn": [],
+    "tabletToggle": {
+      "w": 44,
+      "h": 44
+    },
+    "tabletLandToggle": {
+      "w": 44,
+      "h": 44
+    }
+  }
+}

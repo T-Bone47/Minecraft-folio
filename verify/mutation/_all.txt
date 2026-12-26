@@ -1,0 +1,18 @@
+mutate --all
+0 of 6 properties measured in 0 runs. Properties with the same command, the same covered code and the same level are one run.
+6 properties were not measured. Each is listed below with the reason.
+
+not measured
+  content-integrity. content-integrity covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+  site-origin. site-origin covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+  drive-kinematics. drive-kinematics covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+  terrain-collision. terrain-collision covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+  sourcecore-integrity. sourcecore-integrity covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+  forge-dag-cycle. forge-dag-cycle covers no JavaScript or TypeScript code outside tests and verify/, which are the files this command edits on its own. Name a covered file with --file, or write the edits yourself and pass them with --edits <file>
+
+A property with no code to edit is measured on its own: 100x verify mutate <property> --edits <file>. --all takes no --edits and no --file.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.

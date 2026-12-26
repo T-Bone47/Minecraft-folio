@@ -1,0 +1,145 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node -e \"if(!require('fs').existsSync('dist/index.html')){console.error('Prebuilt Trunk dist/index.html missing');process.exit(1)}\"",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/recruite", "destination": "/recruiter", "permanent": true },
+    { "source": "/recuiter", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruit", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruiters", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruiting", "destination": "/recruiter", "permanent": true },
+    { "source": "/recrutier", "destination": "/recruiter", "permanent": true },
+    { "source": "/recuriter", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruitor", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruter", "destination": "/recruiter", "permanent": true },
+    { "source": "/recruiterr", "destination": "/recruiter", "permanent": true }
+  ],
+  "rewrites": [
+    {
+      "source": "/recruiter",
+      "has": [{ "type": "query", "key": "role", "value": "ai-ml" }],
+      "destination": "/_prerender/recruiter-ai-ml.html"
+    },
+    {
+      "source": "/recruiter",
+      "has": [{ "type": "query", "key": "role", "value": "software-engineering" }],
+      "destination": "/_prerender/recruiter-software-engineering.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "motorsport" }],
+      "destination": "/_prerender/dossier-motorsport.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "systems" }],
+      "destination": "/_prerender/dossier-systems.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "aiml" }],
+      "destination": "/_prerender/dossier-aiml.html"
+    },
+    {
+      "source": "/dossier",
+      "has": [{ "type": "query", "key": "track", "value": "architect" }],
+      "destination": "/_prerender/dossier-architect.html"
+    },
+    { "source": "/recruiter", "destination": "/_prerender/recruiter.html" },
+    { "source": "/recruiter/opengraph-image", "destination": "/og-image.png" },
+    { "source": "/dossier", "destination": "/_prerender/dossier-motorsport.html" },
+    { "source": "/world", "destination": "/_prerender/world.html" },
+    { "source": "/avatar", "destination": "/index.html" },
+    { "source": "/chaos", "destination": "/index.html" },
+    { "source": "/cli", "destination": "/index.html" },
+    { "source": "/engineering/:path*", "destination": "/index.html" },
+    { "source": "/experience", "destination": "/index.html" },
+    { "source": "/experience/:path*", "destination": "/index.html" },
+    { "source": "/forge", "destination": "/index.html" },
+    { "source": "/garage", "destination": "/index.html" },
+    { "source": "/handoff/:path*", "destination": "/index.html" },
+    { "source": "/multiverse", "destination": "/index.html" },
+    { "source": "/multiverse/:path*", "destination": "/index.html" },
+    { "source": "/proofcast", "destination": "/index.html" },
+    { "source": "/proofcast/:path*", "destination": "/index.html" },
+    { "source": "/roleforge", "destination": "/index.html" },
+    { "source": "/roleforge/:path*", "destination": "/index.html" },
+    { "source": "/silicon", "destination": "/index.html" },
+    { "source": "/sourcecore", "destination": "/index.html" },
+    { "source": "/sourcecore/:path*", "destination": "/index.html" },
+    { "source": "/strategy", "destination": "/index.html" },
+    { "source": "/telemetry", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_Resume.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Resume.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_Recruiter_Summary.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Recruiter_Summary.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_AI_ML_Intern_Resume_2026.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_AI_ML_Intern_Resume_2026.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline; filename=\"Asish_Oliver_M_Offshore_Minds_Software_Engineer_Intern_Resume_Verified.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/recruiter/opengraph-image",
+      "headers": [
+        { "key": "Content-Type", "value": "image/png" },
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    },
+    {
+      "source": "/resume.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/resume/ai-ml.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/resume/software-engineering.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
+  ]
+}

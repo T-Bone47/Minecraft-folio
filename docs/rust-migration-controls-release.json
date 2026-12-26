@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "V changes perspective without moving the player",
+    "Trusted click acquires pointer lock and mouse-look receives input",
+    "Map releases pointer lock, freezes movement and returns to spawn"
+  ],
+  "errors": []
+}

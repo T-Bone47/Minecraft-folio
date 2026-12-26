@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: cargo test -p frontier-core --test part2_engines sourcecore_integrity_allowlist_and_conformance_rules
+# defect: crates/frontier-core/src/sourcecore.rs:884 edit: let passed = packaged.is_some() && actual.as_deref() == Some(expected.as_str()) && pinned_ok; becomes let passed = packaged.is_some();
+# exit: 101
+# digest: 30e9628a41027493
+FAIL  sourcecore-integrity. a planted defect made the check fail at crates/frontier-core/src/sourcecore.rs:884: edit: let passed = packaged.is_some() && actual.as_deref() == Some(expected.as_str()) && pinned_ok; becomes let passed = packaged.is_some(); (exit 101)
+Compiling frontier-core v0.1.0 (<project>\crates\frontier-core)
+warning: unused variable: `pinned_ok`
+   --> crates\frontier-core\src\sourcecore.rs:878:13
+    |
+878 |         let pinned_ok = allowlisted.is_some_and(|cid| {
+    |             ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_pinned_ok`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `frontier-core` (lib) generated 1 warning (run `cargo fix --lib -p frontier-core` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 8.10s
+     Running tests\part2_engines.rs (target\debug\build\frontier-core/4a72904896f2a5fc\out\part2_engines-4a72904896f2a5fc.exe)
+
+running 1 test
+test sourcecore_integrity_allowlist_and_conformance_rules ... FAILED
+
+failures:
+
+---- sourcecore_integrity_allowlist_and_conformance_rules stdout ----
+
+thread 'sourcecore_integrity_allowlist_and_conformance_rules' (3992) panicked at crates\frontier-core\tests\part2_engines.rs:617:5:
+assertion failed: !verify_capsule_integrity(&tampered).passed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    sourcecore_integrity_allowlist_and_conformance_rules
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p frontier-core --test part2_engines`

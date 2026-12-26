@@ -1,14 +1,21 @@
-import { launchBrowser, qaBaseURL } from "./qa-browser.mjs";
+import { launchBrowser } from "./qa-browser.mjs";
+import { startVercelStaticServer } from "./serve-dist.mjs";
 import fs from "node:fs";
-import assert from "node:assert/strict";
 
-const targetUrl = process.env.QA_URL || qaBaseURL;
+const externalUrl = process.env.QA_URL || "";
+const managedServer = externalUrl ? null : await startVercelStaticServer();
+const targetUrl = (externalUrl || managedServer.url).replace(/\/+$/, "");
+
+const SCREENSHOT_DIR = process.env.QA_SCREENSHOT_DIR || "docs/screenshots/rust-migration";
+const REPORT_PATH = process.env.QA_AUDIT_REPORT || "docs/rust-migration-e2e-audit-results.json";
+
 console.log(`\n============================================================`);
 console.log(`  STARTING E2E AUDIT & FRONTEND VERIFICATION`);
 console.log(`  Target Origin: ${targetUrl}`);
+console.log(`  Screenshots  : ${SCREENSHOT_DIR}`);
 console.log(`============================================================\n`);
 
-fs.mkdirSync("docs/screenshots/e2e", { recursive: true });
+fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 const ROUTES_TO_AUDIT = [
   { path: "/", name: "home" },
@@ -48,7 +55,7 @@ const auditReport = {
   globalIssues: [],
 };
 
-const browser = await launchBrowser({ args: ["--no-sandbox"] });
+const browser = await launchBrowser({ args: ["--no-sandbox", "--mute-audio"] });
 
 try {
   for (const route of ROUTES_TO_AUDIT) {
@@ -64,6 +71,7 @@ try {
         consoleErrors: [],
         pageErrors: [],
         hasOverflow: false,
+        hasDuplicatePrerender: false,
         cls: 0,
       };
 
@@ -78,8 +86,12 @@ try {
       page.on("console", (msg) => {
         if (msg.type() === "error") {
           const text = msg.text();
-          // Filter known benign non-fatal browser logs if any
-          if (!text.includes("favicon") && !text.includes("Download the React DevTools")) {
+          if (
+            !text.includes("favicon") &&
+            !text.includes("Download the React DevTools") &&
+            !text.includes("fonts.googleapis.com") &&
+            !text.includes("fonts.gstatic.com")
+          ) {
             routeResult.consoleErrors.push(text);
           }
         }
@@ -90,93 +102,102 @@ try {
         const response = await page.goto(fullUrl, { waitUntil: "networkidle2", timeout: 30000 });
         routeResult.httpStatus = response ? response.status() : 0;
 
-        await wait(600);
+        await page.waitForSelector("#main-content", { timeout: 15000 });
+        await wait(450);
 
-        // Check horizontal overflow
-        const overflow = await page.evaluate(() => {
+        const layoutInfo = await page.evaluate(() => {
           const docEl = document.documentElement;
           const body = document.body;
           const scrollW = Math.max(docEl.scrollWidth, body.scrollWidth);
           const clientW = window.innerWidth;
-          return scrollW > clientW + 2; // Allow 2px tolerance for subpixel scrollbars
+          return {
+            hasOverflow: scrollW > clientW + 2,
+            hasDuplicatePrerender: Boolean(document.getElementById("prerender-shell")),
+          };
         });
-        routeResult.hasOverflow = overflow;
+        routeResult.hasOverflow = layoutInfo.hasOverflow;
+        routeResult.hasDuplicatePrerender = layoutInfo.hasDuplicatePrerender;
 
-        // Route-specific interactive tests on Desktop
         if (vp.device === "desktop") {
           if (route.name === "garage") {
-            // Click Monza Vmax Trim preset
             await page.evaluate(() => {
-              const btn = [...document.querySelectorAll('button')].find(b => b.textContent?.includes('Monza') || b.title?.includes('Monza'));
+              const btn = [...document.querySelectorAll("button")].find(
+                (b) => b.textContent?.includes("Monza") || b.title?.includes("Monza")
+              );
               if (btn) btn.click();
             });
-            await wait(300);
+            await wait(250);
           } else if (route.name === "strategy") {
-            // Click second strategy pill
             await page.evaluate(() => {
-              const btn = [...document.querySelectorAll('button')].find(b => b.textContent?.includes('2-Stop') || b.textContent?.includes('Soft'));
+              const btn = [...document.querySelectorAll("button")].find(
+                (b) => b.textContent?.includes("2-Stop") || b.textContent?.includes("Soft")
+              );
               if (btn) btn.click();
             });
-            await wait(300);
+            await wait(250);
           } else if (route.name === "chaos") {
-            // Click a scenario button
             await page.evaluate(() => {
-              const btn = [...document.querySelectorAll('button')].find(b => b.textContent?.includes('Silverstone') || b.textContent?.includes('Surge'));
+              const btn = [...document.querySelectorAll("button")].find(
+                (b) => b.textContent?.includes("Silverstone") || b.textContent?.includes("Surge")
+              );
               if (btn) btn.click();
             });
-            await wait(300);
+            await wait(250);
           } else if (route.name === "dossier") {
-            // Click Systems track tab
             await page.evaluate(() => {
-              const btn = [...document.querySelectorAll('button')].find(b => b.textContent?.toLowerCase().includes('systems'));
+              const btn = [...document.querySelectorAll("button")].find((b) =>
+                b.textContent?.toLowerCase().includes("systems")
+              );
               if (btn) btn.click();
             });
-            await wait(300);
+            await wait(250);
           } else if (route.name === "silicon") {
-            // Flip a redstone lever
             await page.evaluate(() => {
-              const btn = [...document.querySelectorAll('button')].find(b => b.textContent?.includes('ON') || b.textContent?.includes('OFF'));
+              const btn = [...document.querySelectorAll("button")].find(
+                (b) => b.textContent?.includes("ON") || b.textContent?.includes("OFF")
+              );
               if (btn) btn.click();
             });
-            await wait(300);
+            await wait(250);
           }
 
-          // Test Quake CLI hotkey toggle (~ / `)
           if (route.name === "home") {
             await page.keyboard.press("`");
-            await wait(400);
-            const shellOpen = await page.evaluate(() => {
-              return !!document.querySelector("input[placeholder*='Type command']");
-            });
+            await wait(350);
+            const shellOpen = await page.evaluate(() =>
+              Boolean(document.querySelector("input.cli-prompt-input, input[placeholder*='Type command']"))
+            );
             if (shellOpen) {
               await page.keyboard.press("Escape");
-              await wait(300);
+              await wait(250);
             }
           }
         }
 
-        // Take screenshot
-        const screenshotPath = `docs/screenshots/e2e/${route.name}-${vp.device}.png`;
+        const screenshotPath = `${SCREENSHOT_DIR}/${route.name}-${vp.device}.png`;
         await page.screenshot({ path: screenshotPath, fullPage: false });
 
-        // Evaluate PASS / FAIL
         if (
           routeResult.httpStatus !== 200 ||
+          routeResult.consoleErrors.length > 0 ||
           routeResult.pageErrors.length > 0 ||
-          routeResult.hasOverflow
+          routeResult.hasOverflow ||
+          routeResult.hasDuplicatePrerender
         ) {
           routeResult.status = "FAIL";
           auditReport.failedChecks++;
-          console.error(`❌ FAIL: ${checkId} (HTTP ${routeResult.httpStatus}, overflow: ${routeResult.hasOverflow}, errors: ${routeResult.pageErrors.length})`);
+          console.error(
+            `FAIL: ${checkId} (HTTP ${routeResult.httpStatus}, overflow: ${routeResult.hasOverflow}, dupPrerender: ${routeResult.hasDuplicatePrerender}, consoleErr: ${routeResult.consoleErrors.length}, pageErr: ${routeResult.pageErrors.length})`
+          );
         } else {
           auditReport.passedChecks++;
-          console.log(`✅ PASS: ${checkId} (HTTP 200, 0 overflow, 0 page errors)`);
+          console.log(`PASS: ${checkId} (HTTP 200, 0 overflow, 0 errors)`);
         }
       } catch (err) {
         routeResult.status = "FAIL";
         routeResult.pageErrors.push(String(err));
         auditReport.failedChecks++;
-        console.error(`❌ EXCEPTION on ${checkId}:`, err.message);
+        console.error(`EXCEPTION on ${checkId}:`, err.message);
       } finally {
         await page.close();
         auditReport.routesAudited.push(routeResult);
@@ -185,7 +206,10 @@ try {
   }
 } finally {
   await browser.close();
-  fs.writeFileSync("docs/e2e-audit-results.json", JSON.stringify(auditReport, null, 2));
+  if (managedServer) {
+    managedServer.server.close();
+  }
+  fs.writeFileSync(REPORT_PATH, JSON.stringify(auditReport, null, 2));
 
   console.log(`\n============================================================`);
   console.log(`  E2E AUDIT SUMMARY:`);
@@ -193,4 +217,8 @@ try {
   console.log(`  Passed       : ${auditReport.passedChecks}`);
   console.log(`  Failed       : ${auditReport.failedChecks}`);
   console.log(`============================================================\n`);
+
+  if (auditReport.failedChecks > 0) {
+    process.exit(1);
+  }
 }

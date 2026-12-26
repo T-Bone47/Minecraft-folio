@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25T17:01:48.227Z",
+  "checks": [
+    "Walking changes player position",
+    "Perspective switching retains exploration",
+    "Map blocks locomotion"
+  ],
+  "errors": [],
+  "softwareGL": true,
+  "failure": "TimeoutError: Waiting failed: 30000ms exceeded",
+  "driver": {
+    "last": null,
+    "samples": [],
+    "frames": 0,
+    "wallMs": 0,
+    "remainingState": null,
+    "instruments": null
+  }
+}

@@ -1,0 +1,47 @@
+# made by 100x verify mutate
+# command: cargo test -p frontier-data --test content_integrity
+# defect: crates/frontier-data/src/projects.rs:243 edit: Mutating canonical project slug must fail content_integrity
+# exit: 101
+# digest: 7dd2e096704c7838
+FAIL  content-integrity. a planted defect made the check fail at crates/frontier-data/src/projects.rs:243: edit: Mutating canonical project slug must fail content_integrity (exit 101)
+Compiling frontier-data v0.1.0 (<project>\crates\frontier-data)
+    Finished `test` profile [unoptimized] target(s) in 11.02s
+     Running tests\content_integrity.rs (target\debug\build\frontier-data/32c94b055b7f4a0d\out\content_integrity-32c94b055b7f4a0d.exe)
+
+running 6 tests
+test silicon_circuits_match_deterministic_truth_tables ... ok
+test handoff_integrity_reports_zero_problems_and_withholds_unapproved_claims ... ok
+test canonical_projects_and_facilities_match_spec ... FAILED
+test validate_content_reports_zero_problems ... FAILED
+test sourcecore_embedded_json_deserializes_cleanly ... ok
+test canonical_chrome_era_resumes_and_site_structs_deserialize_roundtrip ... ok
+
+failures:
+
+---- canonical_projects_and_facilities_match_spec stdout ----
+
+thread 'canonical_projects_and_facilities_match_spec' (40872) panicked at crates\frontier-data\tests\content_integrity.rs:30:5:
+assertion `left == right` failed
+  left: ["live-f1-broken", "f1-lap-time-simulator", "racemind-ai", "f1-race-manager", "ea-fc-intelligence", "football-intelligence-os", "vyaparpulse", "saksham", "racewise"]
+ right: ["live-f1-intelligence", "f1-lap-time-simulator", "racemind-ai", "f1-race-manager", "ea-fc-intelligence", "football-intelligence-os", "vyaparpulse", "saksham", "racewise"]
+
+---- validate_content_reports_zero_problems stdout ----
+
+thread 'validate_content_reports_zero_problems' (36984) panicked at crates\frontier-data\tests\content_integrity.rs:16:5:
+Expected 0 content problems, got: [
+    ContentProblem {
+        project: "telemetry",
+        field: "projectSlug",
+        message: "Facility \"telemetry\" points at unknown project \"live-f1-intelligence\"",
+    },
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    canonical_projects_and_facilities_match_spec
+    validate_content_reports_zero_problems
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p frontier-data --test content_integrity`

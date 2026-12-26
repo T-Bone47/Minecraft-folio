@@ -2,11 +2,11 @@
 /**
  * Verifies a deployed origin, not a local build.
  *
- * The browser QA suite (scripts/qa-*.mjs) runs against `next start` on localhost
- * inside CI, so nothing has ever tested the artifact that is actually serving.
- * This script closes that gap: it fetches the real origin and asserts route
- * status, the count copy derived from lib/siteFacts.ts, and the absence of the
- * stale counts that used to live in nine different files.
+ * The browser QA suite (scripts/qa-*.mjs) runs against `scripts/serve-dist.mjs`
+ * on localhost inside CI, so nothing has ever tested the artifact that is
+ * actually serving. This script closes that gap: it fetches the real origin
+ * and asserts route status, the count copy derived from crates/frontier-data,
+ * and the absence of the stale counts that used to live in nine different files.
  *
  * Usage:
  *   node scripts/verify-production.mjs [origin]
@@ -22,9 +22,9 @@ const ORIGIN = (
   "https://asish-engineering-world.vercel.app"
 ).replace(/\/+$/, "");
 
-/** Must match lib/siteFacts.ts; tests/copy-counts.test.ts enforces the source. */
+/** Must match crates/frontier-data and crates/frontier-tools asset_parity tests. */
 const FACILITIES = 7;
-const SYSTEMS = 7;
+const SYSTEMS = 9;
 
 const STALE = [
   /\ball 6 campus facilities\b/i,
@@ -40,7 +40,7 @@ const STALE = [
 
 /**
  * Every rendered count claim on the page must equal what the data holds.
- * Tolerates the markup Next.js emits between a number and its noun.
+ * Tolerates any inline markup emitted between a number and its noun.
  */
 const CLAIM = /(\d+)\s+(?:(?:canonical|interactive|engineering|public)\s+){0,3}(systems|facilit(?:y|ies))/gi;
 
@@ -50,13 +50,13 @@ const SUBSET_QUALIFIER = /\b(top|first|featured|selected|flagship|any|each)\s*$/
 const PAGES = [
   { path: "/", expect: [new RegExp(`${FACILITIES} INTERACTIVE FACILITIES`)], counts: true },
   { path: "/about", expect: [/trigger all 7 facilities/], counts: true },
-  { path: "/work", expect: [/CANONICAL REPOSITORIES/, /nine canonical engineering systems/], counts: true },
+  { path: "/work", expect: [/CANONICAL REPOSITORIES/, new RegExp(`${SYSTEMS} ENGINEERING SYSTEMS`)], counts: true },
   { path: "/recruiter", expect: [new RegExp(`ALL ${SYSTEMS} SYSTEMS`), /Expected 2029/i], counts: true },
   { path: "/recruiter?role=ai-ml", expect: [/ROLE-TARGETED RESUMES/, /SELECTED LINK FOCUS/], counts: false },
   { path: "/recruiter?role=software-engineering", expect: [/ROLE-TARGETED RESUMES/, /SELECTED LINK FOCUS/], counts: false },
   { path: "/profile", expect: [/SEVEN ENGINEERING FACILITIES/], counts: true },
   { path: "/dossier?track=architect", expect: [new RegExp(`${FACILITIES} campus facilities`)], counts: false },
-  { path: "/observatory", expect: [/BUILD-TIME SNAPSHOT/], counts: false },
+  { path: "/observatory", expect: [/(?:BUILD-TIME|STATIC) SNAPSHOT/], counts: false },
   { path: "/handoff", expect: [], counts: false },
   { path: "/handoff/ownership", expect: [], counts: false },
   { path: "/contact", expect: [/mailto:dreamteamoliver@gmail\.com/, /linkedin\.com\/in\/asish-oliver/], counts: false },

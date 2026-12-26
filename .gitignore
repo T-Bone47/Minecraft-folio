@@ -2,6 +2,11 @@
 .next/
 out/
 dist/
+/dist
+/target
+crates/*/target
+.superpowers/
+.100x/
 build/
 coverage/
 *.log
@@ -25,3 +30,4 @@ public/world/spawn-mclaren-garage.jpg
 # Python bytecode from the SourceCore native reference harness
 __pycache__/
 *.pyc
+crates/frontier-web/style/generated.css

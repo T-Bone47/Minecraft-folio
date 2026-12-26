@@ -1,0 +1,28 @@
+# made by 100x verify mutate
+# command: cargo test -p frontier-tools --test asset_parity site_origin_sitemap_and_robots_enforce_production_rules
+# defect: crates/frontier-tools/src/sitemap_gen.rs:39 edit: Allowing http instead of https must fail site_origin_sitemap_and_robots_enforce_production_rules
+# exit: 101
+# digest: b3cb99f7023b252c
+FAIL  site-origin. a planted defect made the check fail at crates/frontier-tools/src/sitemap_gen.rs:39: edit: Allowing http instead of https must fail site_origin_sitemap_and_robots_enforce_production_rules (exit 101)
+Compiling frontier-tools v0.1.0 (<project>\crates\frontier-tools)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running tests\asset_parity.rs (target\debug\build\frontier-tools/7283ecee850ba177\out\asset_parity-7283ecee850ba177.exe)
+
+running 1 test
+test site_origin_sitemap_and_robots_enforce_production_rules ... FAILED
+
+failures:
+
+---- site_origin_sitemap_and_robots_enforce_production_rules stdout ----
+
+thread 'site_origin_sitemap_and_robots_enforce_production_rules' (8136) panicked at crates\frontier-tools\tests\asset_parity.rs:169:44:
+called `Result::unwrap()` on an `Err` value: "SITE_ORIGIN must be a public HTTPS origin without a path, query, credentials or fragment."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    site_origin_sitemap_and_robots_enforce_production_rules
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p frontier-tools --test asset_parity`
