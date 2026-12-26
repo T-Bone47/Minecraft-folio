@@ -1,0 +1,31 @@
+# made by 100x verify mutate
+# command: cargo test -p frontier-wasm-bridge
+# defect: crates/frontier-wasm-bridge/src/part2_exports.rs:61 edit: Disabling WASM payload byte-size ceiling must fail boundary guard tests.
+# exit: 101
+# digest: 16a04913295953c2
+FAIL  wasm-bridge-boundaries. a planted defect made the check fail at crates/frontier-wasm-bridge/src/part2_exports.rs:61: edit: Disabling WASM payload byte-size ceiling must fail boundary guard tests. (exit 101)
+Compiling frontier-wasm-bridge v0.1.0 (<project>\crates\frontier-wasm-bridge)
+    Finished `test` profile [unoptimized] target(s) in 17.92s
+     Running unittests src\lib.rs (<project>\target\debug\build\frontier-wasm-bridge/ac929546dd88e4e4\out\frontier_wasm_bridge-ac929546dd88e4e4.exe)
+
+running 4 tests
+test part1_exports::tests::part1_wasm_json_wrappers_roundtrip ... ok
+test part2_exports::tests::part2_wasm_helpers_roundtrip_valid_requests ... ok
+test part2_exports::tests::part2_wasm_helpers_reject_bad_json_unknown_enums_and_oversized_inputs ... FAILED
+test part1_exports::tests::part1_wasm_boundary_guards_and_actionable_insights ... ok
+
+failures:
+
+---- part2_exports::tests::part2_wasm_helpers_reject_bad_json_unknown_enums_and_oversized_inputs stdout ----
+
+thread 'part2_exports::tests::part2_wasm_helpers_reject_bad_json_unknown_enums_and_oversized_inputs' (19020) panicked at crates\frontier-wasm-bridge\src\part2_exports.rs:998:9:
+assertion failed: roleforge_sanitize_str(&"a".repeat(MAX_JSON_INPUT_BYTES + 1)).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    part2_exports::tests::part2_wasm_helpers_reject_bad_json_unknown_enums_and_oversized_inputs
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p frontier-wasm-bridge --lib`
