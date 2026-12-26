@@ -74,8 +74,12 @@ function resolveWasmOpt() {
       }
     }
   } else {
-    const cacheDir = path.join(os.homedir(), ".cache", "trunk");
-    if (fs.existsSync(cacheDir)) {
+    const xdgCache = process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), ".cache");
+    for (const cacheDir of [
+      path.join(xdgCache, "trunk"),
+      path.join(xdgCache, "trunkrs", "trunk", "cache"),
+    ]) {
+      if (!fs.existsSync(cacheDir)) continue;
       const entries = fs
         .readdirSync(cacheDir, { withFileTypes: true })
         .filter((d) => d.isDirectory() && d.name.startsWith("wasm-opt-"))

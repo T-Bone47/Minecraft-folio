@@ -38,7 +38,6 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
           rustup default stable
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
           npm install -g @tailwindcss/cli@4.3.5
           cargo install --locked trunk
           WBG_VER=$(awk '/^name = "wasm-bindgen"/{getline; gsub(/"/,"",$3); print $3; exit}' Cargo.lock)
